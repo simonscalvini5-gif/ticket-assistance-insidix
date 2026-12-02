@@ -13,7 +13,7 @@ pilote l'atelier avec un dashboard et règle tout le site depuis la rubrique **P
 3. [Installation en local](#3-installation-en-local)
 4. [Variables d'environnement](#4-variables-denvironnement)
 5. [Comptes](#5-comptes)
-6. [Déploiement (Supabase + Vercel)](#6-déploiement-supabase--vercel)
+6. [Déploiement (Supabase + Netlify)](#6-déploiement-supabase--netlify)
 7. [E-mails](#7-e-mails)
 8. [Tests et qualité](#8-tests-et-qualité)
 9. [Sécurité](#9-sécurité)

@@ -11,7 +11,7 @@ flowchart LR
   subgraph Navigateur["PC · tablette d'atelier · smartphone"]
     UI["Next.js (React 19)<br/>Tailwind · Framer Motion · R3F · Recharts"]
   end
-  subgraph Vercel["Vercel (serveur Next.js)"]
+  subgraph Netlify["Netlify (serveur Next.js)"]
     SC["Server Components<br/>(lecture avec la session de l'utilisateur)"]
     SA["Server Actions<br/>(écritures, validation zod)"]
     PX["proxy.ts<br/>(session + redirections)"]
