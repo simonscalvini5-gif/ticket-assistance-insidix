@@ -1,0 +1,30 @@
+import { publicEnv } from "@/lib/env";
+
+/** Données d'exemple pour l'aperçu et l'e-mail de test des modèles. */
+export const SAMPLE_VARS: Record<string, string> = {
+  numero: "TDM-2026-0042",
+  titre: "Panne presse 3",
+  type: "Panne / problème machine",
+  criticite: "Critique",
+  CRITICITE: "CRITIQUE",
+  delai_cible: "1 h",
+  localisation: "Emboutissage › Ligne presses › Presse 3",
+  production_arretee: "OUI",
+  description: "Constat :\nLa presse s'est arrêtée en position basse.",
+  resume: "TDM-2026-0042 – Panne presse 3\nType : Panne / problème machine\nCriticité : Critique",
+  createur: "Julien Martin",
+  statut: "En cours",
+  ancien_statut: "Pris en charge",
+  details: "",
+  destinataire: "Julien",
+  auteur: "Claire Dubois",
+  commentaire: "Le technicien passe dans 10 minutes.",
+  message: "Pouvez-vous nous indiquer le délai d'intervention ?",
+  expediteur: "Claire Dubois",
+  lien: `${publicEnv.appUrl}/tickets/TDM-2026-0042`,
+  lien_reponse: `${publicEnv.appUrl}/reponse/exemple`,
+  expiration: "9 déc. 2026 à 10:00",
+  prenom: "Julien",
+  nom: "Martin",
+  email: "julien.martin@exemple.fr",
+};
