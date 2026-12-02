@@ -1,0 +1,25 @@
+# dépendances
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# environnement (secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# divers
+.DS_Store
+npm-debug.log*
+/coverage
+/test-results
+/playwright-report
