@@ -1,5 +1,5 @@
 import { Clock, CircleCheck, TriangleAlert, Timer } from "lucide-react";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, nowMs } from "@/lib/format";
 import { slaState, type TicketStatus } from "@/lib/tickets/status";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ export function SlaIndicator({
 }) {
   const state = slaState(ticket);
   if (state === "none") return null;
-  const now = Date.now();
+  const now = nowMs();
   const due = ticket.due_at ? new Date(ticket.due_at).getTime() : now;
   const map = {
     met: { icon: CircleCheck, text: "Dans les délais", cls: "text-emerald-700 dark:text-emerald-400" },

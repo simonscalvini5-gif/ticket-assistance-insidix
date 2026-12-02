@@ -12,7 +12,7 @@ import { SlaIndicator } from "@/components/tickets/sla-indicator";
 import { CriticalityBadge, StatusBadge, TypeBadge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { can, requireUser } from "@/lib/auth";
-import { formatDateTime, formatDuration, formatNumber, minutesBetween } from "@/lib/format";
+import { formatDateTime, formatDuration, formatNumber, minutesBetween, nowMs } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { fieldOptions } from "@/lib/tickets/form";
 import { getTicketByNumber, ticketLocation } from "@/lib/tickets/queries";
@@ -313,7 +313,7 @@ export default async function TicketPage({ params }: Params) {
 
           {perms.edit && (requests.data ?? []).length > 0 && (
             <SideCard icon={<History className="size-4" />} title="Demandes d'informations">
-              <InfoRequestList items={requests.data ?? []} />
+              <InfoRequestList items={(requests.data ?? []).map((r) => ({ ...r, expired: new Date(r.expires_at).getTime() < nowMs() }))} />
             </SideCard>
           )}
         </aside>

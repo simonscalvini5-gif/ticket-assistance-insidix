@@ -74,9 +74,6 @@ function rand() {
   seedState = (seedState * 1664525 + 1013904223) % 4294967296;
   return seedState / 4294967296;
 }
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(rand() * arr.length)];
-}
 function between(min: number, max: number) {
   return Math.round(min + rand() * (max - min));
 }

@@ -2,6 +2,11 @@ import { format, formatDistanceToNowStrict } from "date-fns";
 import { fr } from "date-fns/locale";
 
 /** Durée lisible : 45 min, 1 h 30, 2 j, 2 sem. */
+/** Heure courante pour les composants serveur (rendus à chaque requête). */
+export function nowMs() {
+  return Date.now();
+}
+
 export function formatDuration(minutes: number | null | undefined): string {
   if (minutes == null || !Number.isFinite(minutes)) return "—";
   const m = Math.round(Math.abs(minutes));

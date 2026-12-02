@@ -5,7 +5,7 @@ import { DataTools } from "@/components/settings/data-tools";
 import { Section } from "@/components/settings/section";
 import { buttonClasses } from "@/components/ui/button";
 import { requirePermission } from "@/lib/auth";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, nowMs } from "@/lib/format";
 import { DEFAULT_GENERAL, type GeneralSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -71,7 +71,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
 
   const { data: general } = await supabase.from("app_settings").select("value").eq("key", "general").maybeSingle();
   const g = { ...DEFAULT_GENERAL, ...((general?.value ?? {}) as Partial<GeneralSettings>) };
-  const before = new Date(Date.now() - g.archive_after_days * 24 * 3600_000).toISOString();
+  const before = new Date(nowMs() - g.archive_after_days * 24 * 3600_000).toISOString();
 
   let logQuery = supabase.from("audit_log").select("id, actor_name, action, entity, entity_id, details, created_at", { count: "exact" }).order("created_at", { ascending: false });
   if (entity) logQuery = logQuery.eq("entity", entity);

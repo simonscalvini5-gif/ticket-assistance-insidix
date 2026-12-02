@@ -1,7 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { Suspense, useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
 function gearShape(teeth: number, outer: number, inner: number, hole: number) {
@@ -74,8 +74,12 @@ function Gear({
 }
 
 function LogoHub({ url, depth }: { url: string; depth: number }) {
-  const texture = useLoader(THREE.TextureLoader, url);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  // Texture créée et configurée au même endroit (chargement asynchrone géré par Three.js)
+  const texture = useMemo(() => {
+    const t = new THREE.TextureLoader().load(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [url]);
   return (
     <mesh position={[0, 0, depth / 2 + 0.07]}>
       <planeGeometry args={[1.05, 1.05]} />
@@ -99,9 +103,7 @@ function Scene({ color, logoUrl }: { color: string; logoUrl: string }) {
     <group ref={group}>
       <group>
         <Gear teeth={16} radius={1.3} depth={0.35} color={color} speed={mainSpeed} position={[0, 0, 0]} hole={0} />
-        <Suspense fallback={null}>
-          <LogoHub url={logoUrl} depth={0.35} />
-        </Suspense>
+        <LogoHub url={logoUrl} depth={0.35} />
       </group>
       <Gear teeth={10} radius={0.82} depth={0.3} color="#e2e8f0" speed={-mainSpeed * 1.6} position={[1.93, 0.98, -0.12]} metalness={0.45} />
       <Gear teeth={8} radius={0.62} depth={0.26} color="#a5b4fc" speed={-mainSpeed * 2} position={[-1.5, -1.3, -0.2]} metalness={0.45} />

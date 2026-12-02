@@ -467,7 +467,7 @@ export function TicketWizard(props: Props) {
       </AnimatePresence>
 
       {/* Navigation */}
-      <div className="sticky bottom-24 z-30 mt-8 lg:bottom-4">
+      <div className="sticky bottom-3 z-30 mt-8 pb-[env(safe-area-inset-bottom)] lg:bottom-4">
         <div className="glass-strong flex items-center gap-3 rounded-3xl p-2.5">
           {stepIndex > 0 ? (
             <Button variant="ghost" size="lg" onClick={() => goTo(stepIndex - 1)} disabled={busy} icon={<ArrowLeft className="size-5" />}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LoadingScreen } from "./loading-screen";
 
 const KEY = "tdm-splash";
@@ -9,16 +9,19 @@ const KEY = "tdm-splash";
 /** Écran de démarrage affiché au lancement du site (une fois par session de navigation). */
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
+  // Décision prise une seule fois (les effets peuvent s'exécuter deux fois en développement)
+  const alreadyShown = useRef<boolean | null>(null);
 
   useEffect(() => {
-    let alreadyShown = false;
-    try {
-      alreadyShown = sessionStorage.getItem(KEY) === "1";
-      sessionStorage.setItem(KEY, "1");
-    } catch {
-      /* stockage indisponible : on affiche l'écran normalement */
+    if (alreadyShown.current === null) {
+      try {
+        alreadyShown.current = sessionStorage.getItem(KEY) === "1";
+        sessionStorage.setItem(KEY, "1");
+      } catch {
+        alreadyShown.current = false; // stockage indisponible : on affiche l'écran normalement
+      }
     }
-    const t = setTimeout(() => setVisible(false), alreadyShown ? 0 : 1300);
+    const t = setTimeout(() => setVisible(false), alreadyShown.current ? 0 : 1300);
     return () => clearTimeout(t);
   }, []);
 

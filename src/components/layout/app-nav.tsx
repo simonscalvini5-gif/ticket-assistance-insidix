@@ -51,6 +51,8 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
 /** Barre d'onglets en bas d'écran (smartphone, tablette) : grosses zones tactiles. */
 export function MobileNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  // Mode « focus » pendant la création d'un ticket : la barre d'actions de l'assistant prend la place
+  if (pathname === "/tickets/nouveau") return null;
   return (
     <nav
       className="glass-strong fixed inset-x-3 bottom-3 z-40 flex items-stretch justify-around rounded-3xl px-1 pb-[max(env(safe-area-inset-bottom),0.25rem)] pt-1 lg:hidden"

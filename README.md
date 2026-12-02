@@ -1,1 +1,231 @@
-# ticket-assistance-insidix
+# TDM Assistance — gestion des tickets de l'atelier
+
+Site interne privé pour l'entreprise TDM : les opérateurs signalent un problème, demandent de
+l'aide ou proposent une amélioration en moins de 2 minutes ; le Bureau Méthode traite les tickets,
+pilote l'atelier avec un dashboard et règle tout le site depuis la rubrique **Paramètres**.
+
+> Architecture détaillée, modèle de données et règles de sécurité : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Sommaire
+
+1. [Fonctionnalités](#1-fonctionnalités)
+2. [Stack technique](#2-stack-technique)
+3. [Installation en local](#3-installation-en-local)
+4. [Variables d'environnement](#4-variables-denvironnement)
+5. [Comptes](#5-comptes)
+6. [Déploiement (Supabase + Vercel)](#6-déploiement-supabase--vercel)
+7. [E-mails](#7-e-mails)
+8. [Tests et qualité](#8-tests-et-qualité)
+9. [Sécurité](#9-sécurité)
+10. [Maintenance et personnalisation](#10-maintenance-et-personnalisation)
+11. [Dépannage](#11-dépannage)
+
+---
+
+## 1. Fonctionnalités
+
+| Page | Contenu |
+| --- | --- |
+| **Chargement** | Logo TDM animé (pulsation + rotation 3D) sur fond dégradé, barre de progression ; au lancement et pendant les transitions longues |
+| **Connexion** `/connexion` | Engrenage 3D animé, message de bienvenue, e-mail + mot de passe, « mot de passe oublié » |
+| **Accueil opérateur** `/accueil` | Gros bouton « Créer un ticket », accès rapide par type, « Mes tickets » (en cours / terminés) avec statut en couleur et délai |
+| **Création** `/tickets/nouveau` | Assistant en 6 étapes : type → criticité → localisation → description → impact → photos et récapitulatif. Cartes cliquables géantes (gants, tablettes), passage automatique à l'étape suivante, atelier prérempli, brouillon sauvegardé, photo/vidéo directe depuis la tablette ou le téléphone |
+| **Détail** `/tickets/TDM-2026-0042` | Informations, impact, délais, résolution, photos (galerie), historique complet et commentaires ; pour le Bureau Méthode : statut, résolution (cause, action, temps passé, date), rejet motivé, assignation, modification, **Demander des infos**, **Transférer** |
+| **Réponse externe** `/reponse/<jeton>` | Page sans compte ouverte depuis l'e-mail : la réponse s'ajoute à l'historique et le ticket repasse « En cours » |
+| **Bureau Méthode** `/methode` | Tous les tickets : recherche, filtres (statut, criticité, catégorie, atelier, poste, machine, personne, dates, retard, archives), tri, assignation directe, export Excel |
+| **Dashboard** `/methode/dashboard` | KPI en cartes 3D (ouverts, critiques, délai de prise en charge, délai de résolution, % de respect des délais, temps d'arrêt…), graphiques (évolution, catégories, criticité, postes/machines, top 5 récurrents, suggestions proposées vs réalisées…), filtres période/atelier/catégorie/criticité, exports **Excel** et **PDF** |
+| **Paramètres** `/methode/parametres` | Utilisateurs, rôles et droits, listes de l'atelier, criticité et délais, formulaire de ticket, e-mails et notifications, apparence, dashboard, données (export complet, archivage, journal des actions) |
+
+Statuts : Nouveau → Pris en charge → En attente d'infos → En cours → Résolu → Clôturé (ou Rejeté avec motif).
+Numérotation automatique : `TDM-AAAA-0001` (préfixe réglable).
+
+Le site est en français, responsive (PC, tablette d'atelier, smartphone), en mode clair et sombre.
+
+## 2. Stack technique
+
+- **Next.js 16** (App Router, Server Actions, `proxy.ts`) + **TypeScript** + **Tailwind CSS 4**
+- **Supabase** : authentification, PostgreSQL avec **RLS par rôle**, stockage des photos
+- **Resend** (API) ou **SMTP** pour les e-mails
+- **Framer Motion** (animations, cartes inclinables), **React Three Fiber** (engrenage 3D)
+- **Recharts** (graphiques), **ExcelJS** (exports .xlsx), **jsPDF** (export PDF)
+- **Vitest** (tests unitaires et tests d'intégration de la sécurité)
+
+## 3. Installation en local
+
+Prérequis : **Node.js 20.9+** et **Docker** (pour la base Supabase locale).
+
+```bash
+git clone <url-du-depot> tdm-tickets && cd tdm-tickets
+npm install
+
+# 1. Base de données locale (PostgreSQL, Auth, Storage, boîte mail de test)
+npx supabase start          # applique automatiquement les migrations de supabase/migrations
+npx supabase status         # affiche l'URL et les clés à recopier
+
+# 2. Configuration
+cp .env.example .env.local  # puis renseignez les clés affichées par « supabase status »
+
+# 3. Données de démonstration (14 comptes, 30 tickets)
+npm run seed
+
+# 4. Lancement
+npm run dev                 # http://localhost:3000
+```
+
+En local, les e-mails sont capturés par **Mailpit** : http://127.0.0.1:54324
+(dans `.env.local` : `SMTP_HOST=127.0.0.1`, `SMTP_PORT=54325`, `SMTP_SECURE=false`).
+
+Repartir de zéro : `npx supabase db reset && npm run seed`.
+
+## 4. Variables d'environnement
+
+Toutes les adresses et clés sont dans `.env.local` (local) ou dans les variables du projet Vercel
+(production) — **jamais dans le code**. Modèle complet : [`.env.example`](.env.example).
+
+| Variable | Obligatoire | Rôle |
+| --- | :-: | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | ✔ | URL du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✔ | Clé publique (anon) — les droits sont contrôlés par la RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✔ | Clé secrète, **côté serveur uniquement** (comptes, liens de réponse, envoi d'e-mails) |
+| `NEXT_PUBLIC_APP_URL` | ✔ | URL publique du site (liens dans les e-mails) |
+| `EMAIL_FROM` | ✔ | Expéditeur, ex. `TDM Assistance <tickets@votre-domaine.fr>` |
+| `RESEND_API_KEY` | ✔* | Clé Resend (prioritaire si renseignée) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | ✔* | Serveur SMTP (si pas de Resend) |
+| `DEFAULT_NOTIFICATION_RECIPIENTS` | | Destinataires initiaux des nouveaux tickets (séparés par des virgules) ; modifiables ensuite dans Paramètres › E-mails |
+| `SEED_ADMINS` | seed | Administrateurs créés par `npm run seed`, ex. `Simon Scalvini <simon.scalvini@insidix.com>, Morgan Depontieux <morgan.depontieux@insidix.com>` |
+| `SEED_TEST_EMAIL_DOMAIN`, `SEED_DEFAULT_PASSWORD` | seed | Comptes de démonstration uniquement |
+
+\* Resend **ou** SMTP. Sans aucun des deux, les e-mails sont simplement affichés dans la console du serveur.
+
+## 5. Comptes
+
+Il n'y a **aucune inscription publique** : les comptes sont créés par un administrateur
+(ou une personne du Bureau Méthode ayant le droit « Paramètres »).
+
+### Créer un compte (usage normal)
+
+**Paramètres › Utilisateurs › Ajouter un compte** : nom, prénom, e-mail, rôle, atelier.
+La personne reçoit un e-mail d'invitation et choisit son mot de passe (lien valable 24 h).
+Depuis la même page : modifier, changer le rôle, désactiver/réactiver, supprimer (confirmation
+obligatoire ; ses tickets restent dans l'historique), envoyer un lien de réinitialisation.
+Il est impossible de supprimer ou de rétrograder le dernier administrateur.
+
+### Premiers administrateurs (production)
+
+```bash
+npm run seed -- --prod
+```
+
+Crée uniquement les administrateurs de `SEED_ADMINS` **sans mot de passe** et affiche pour chacun un
+lien pour choisir le mot de passe, ainsi que les destinataires automatiques par défaut.
+
+### Comptes de démonstration (`npm run seed`)
+
+Mot de passe commun : valeur de `SEED_DEFAULT_PASSWORD` (par défaut `Tdm-Demo-2026!`).
+
+| Rôle | Comptes |
+| --- | --- |
+| Administrateurs | ceux de `SEED_ADMINS` (Simon Scalvini, Morgan Depontieux) |
+| Bureau Méthode | `claire.dubois@example.com` (avec le droit « Paramètres »), `karim.benali@example.com` |
+| Opérateurs | `julien.martin@`, `sophie.bernard@`, `thomas.petit@`, `camille.robert@`, `nicolas.richard@`, `laura.durand@`, `mehdi.lefebvre@`, `elodie.moreau@`, `antoine.simon@`, `ines.laurent@` + `example.com` |
+
+Le script crée aussi 5 ateliers, leurs postes et machines, un carnet de contacts et 30 tickets variés
+(tous statuts, criticités, impacts, résolutions, demandes d'infos).
+⚠ Ne lancez jamais le mode démonstration sur la base de production.
+
+## 6. Déploiement (Supabase + Vercel)
+
+### Supabase
+
+1. Créez un projet sur [supabase.com](https://supabase.com) (région Europe conseillée).
+2. Appliquez le schéma :
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref-du-projet>
+   npx supabase db push        # migrations : tables, RLS, fonctions, stockage, données de référence
+   ```
+3. **Authentication › Sign In / Providers** : laissez *Email* activé, **désactivez « Allow new users to sign up »**.
+4. **Authentication › URL Configuration** : *Site URL* = l'URL du site ; *Redirect URLs* : `https://votre-site.fr/**`.
+5. **Authentication › Emails** (ou *Providers › Email*) : durée de validité des liens (OTP) = `86400` s
+   pour que les invitations restent valables 24 h.
+6. Récupérez l'URL et les clés dans **Project Settings › API**.
+
+### Vercel
+
+1. Importez le dépôt sur [vercel.com](https://vercel.com) (framework détecté : Next.js, aucune commande à changer).
+2. Renseignez les variables d'environnement (section 4) avec `NEXT_PUBLIC_APP_URL` = l'URL Vercel ou votre domaine.
+3. Déployez, puis lancez une fois en local, avec les variables de production :
+   ```bash
+   npm run seed -- --prod
+   ```
+4. Ouvrez les liens affichés pour choisir les mots de passe des administrateurs, puis créez les autres
+   comptes depuis **Paramètres › Utilisateurs**.
+
+## 7. E-mails
+
+| Événement | Destinataires |
+| --- | --- |
+| Création de ticket | destinataires automatiques (objet `[CRITIQUE] TDM-2026-0042 – Panne presse 3`, photos jointes, lien direct) |
+| Changement de statut / nouveau commentaire | créateur du ticket |
+| Demander des infos | personne choisie ou saisie — lien sécurisé sans compte (jeton à usage limité) |
+| Réponse reçue | personne qui a demandé les infos |
+| Transférer | personne choisie (ticket complet + photos) |
+| Invitation / mot de passe oublié | utilisateur concerné |
+
+Objets et textes modifiables dans **Paramètres › E-mails et notifications** (variables `{numero}`,
+`{titre}`, `{criticite}`, `{lien}`…), avec aperçu et envoi de test. Chaque notification peut y être
+désactivée (sauf invitation, mot de passe, demande d'infos et transfert).
+
+**Resend** : vérifiez votre domaine d'envoi dans Resend, puis utilisez une adresse de ce domaine dans `EMAIL_FROM`.
+
+## 8. Tests et qualité
+
+```bash
+npm run lint              # ESLint
+npm run typecheck         # TypeScript
+npm test                  # tests unitaires (KPI du dashboard, trame du formulaire, modèles d'e-mails)
+npm run test:integration  # sécurité RLS sur la base locale (après « supabase start » et « npm run seed »)
+npm run build             # build de production
+```
+
+Les tests d'intégration vérifient notamment : un opérateur ne voit que ses tickets, ne peut ni changer
+un statut ni se promouvoir administrateur ; la numérotation et le statut initial sont imposés par la
+base ; le dernier administrateur ne peut pas être supprimé ; les paramètres sont protégés.
+
+## 9. Sécurité
+
+- **RLS sur toutes les tables** : un opérateur ne voit que ses tickets (et ceux qui lui sont assignés) ;
+  Bureau Méthode et administrateurs voient tout. Les droits fins (assigner, clôturer, supprimer…)
+  sont vérifiés par la base, champ par champ.
+- **Déclencheurs** : auteur des commentaires et pièces jointes imposé, numérotation, horodatages,
+  historique complet de chaque ticket, journal des modifications de paramètres.
+- **Clé `service_role`** uniquement côté serveur, pour les opérations qui l'exigent, toujours après
+  vérification des droits de l'utilisateur.
+- **Liens de réponse externes** : jeton aléatoire de 256 bits, seule son empreinte SHA-256 est stockée,
+  expiration et nombre d'utilisations limités, désactivables, pages non indexées.
+- Toutes les pages sont protégées par `proxy.ts` (redirection vers `/connexion`) ; un compte désactivé
+  est déconnecté et bloqué côté authentification.
+
+## 10. Maintenance et personnalisation
+
+- **Logo** : remplacez `public/logo-tdm.png` (le fichier actuel est un logo provisoire), ou téléversez-le
+  dans **Paramètres › Apparence** (avec le nom du site, le message d'accueil et la couleur principale).
+- **Listes, criticités, champs du formulaire, droits, e-mails, dashboard** : tout se règle dans
+  **Paramètres**, sans toucher au code.
+- **Évolution du schéma** : ajoutez une migration dans `supabase/migrations/`, appliquez-la
+  (`npx supabase db reset` en local, `npx supabase db push` en production), puis régénérez les types :
+  `npm run db:types`.
+- **Fichier Excel de référence du dashboard** : non fourni à ce jour. Le dashboard et ses exports
+  reprennent les indicateurs du cahier des charges ; la structure de l'export `.xlsx` sera alignée sur
+  le fichier dès réception (`src/app/api/export/dashboard/route.ts`).
+
+## 11. Dépannage
+
+| Symptôme | Solution |
+| --- | --- |
+| « Configuration manquante » au démarrage | Vérifiez `.env.local` (URL et clés Supabase) |
+| Aucun e-mail reçu | En local : Mailpit (http://127.0.0.1:54324) ; sinon vérifiez `RESEND_API_KEY` / SMTP et `EMAIL_FROM` ; regardez les journaux du serveur |
+| « Ce lien n'est plus valide » à l'invitation | Le lien a expiré (24 h) : **Paramètres › Utilisateurs › Mot de passe** renvoie un nouveau lien |
+| « E-mail ou mot de passe incorrect » pour un nouvel utilisateur | Il doit d'abord choisir son mot de passe via le lien reçu |
+| Une photo ne s'envoie pas | 50 Mo maximum par fichier ; formats image, vidéo ou PDF |
+| Impossible de supprimer un atelier, un type… | Il est utilisé par des tickets : masquez-le |

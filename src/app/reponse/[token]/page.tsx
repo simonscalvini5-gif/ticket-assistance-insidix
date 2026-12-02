@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Clock, LinkIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand/logo";
 import { CriticalityBadge } from "@/components/ui/badge";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, nowMs } from "@/lib/format";
 import { getAppearance } from "@/lib/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTicketById, ticketDescriptionText, ticketLocation } from "@/lib/tickets/queries";
@@ -27,7 +27,7 @@ export default async function ResponsePage({ params }: { params: Promise<{ token
         .maybeSingle()
     : { data: null };
 
-  const usable = request && !request.revoked && new Date(request.expires_at).getTime() > Date.now() && request.use_count < request.max_uses;
+  const usable = request && !request.revoked && new Date(request.expires_at).getTime() > nowMs() && request.use_count < request.max_uses;
   const { data: ticket } = usable ? await getTicketById(admin, request.ticket_id) : { data: null };
 
   return (

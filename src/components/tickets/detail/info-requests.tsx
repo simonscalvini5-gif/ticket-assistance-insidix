@@ -18,6 +18,7 @@ type Item = {
   max_uses: number;
   revoked: boolean;
   requested_by_name: string | null;
+  expired: boolean;
 };
 
 export function InfoRequestList({ items }: { items: Item[] }) {
@@ -26,7 +27,7 @@ export function InfoRequestList({ items }: { items: Item[] }) {
   return (
     <ul className="space-y-3">
       {items.map((r) => {
-        const expired = new Date(r.expires_at).getTime() < Date.now();
+        const expired = r.expired;
         const exhausted = r.use_count >= r.max_uses;
         const state = r.revoked ? "Désactivé" : r.answered_at ? (exhausted || expired ? "Répondu" : "Répondu · lien actif") : expired ? "Expiré" : "En attente";
         const active = !r.revoked && !expired && !exhausted;

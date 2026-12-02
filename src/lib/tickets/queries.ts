@@ -11,7 +11,9 @@ export const TICKET_SELECT =
 export const TICKET_LIST_SELECT =
   "id, number, title, status, created_at, updated_at, due_at, taken_at, resolved_at, closed_at, target_minutes, production_stopped, downtime_minutes, archived, created_by, created_by_name, assigned_to, request_type:request_types(id, code, label, icon, color, is_suggestion), criticality:criticality_levels(id, code, label, color, emoji, target_minutes, position), workshop:workshops(id, name), workstation:workstations(id, name), machine:machines(id, name), assignee:profiles!tickets_assigned_to_fkey(id, first_name, last_name, email)";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- utilisé pour dériver les types
 const fullQuery = (c: Client) => c.from("tickets").select(TICKET_SELECT);
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- utilisé pour dériver les types
 const listQuery = (c: Client) => c.from("tickets").select(TICKET_LIST_SELECT);
 
 export type TicketFull = QueryData<ReturnType<typeof fullQuery>>[number];
