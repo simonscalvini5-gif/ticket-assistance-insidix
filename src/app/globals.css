@@ -24,6 +24,12 @@
   --blob-1: color-mix(in oklab, var(--brand) 30%, transparent);
   --blob-2: rgb(139 92 246 / 0.22);
   --blob-3: rgb(6 182 212 / 0.2);
+  /* Séries de graphiques (palette validée daltonisme, mode clair) */
+  --series-1: #257de0;
+  --series-2: #00b894;
+  --series-3: #6a4ce2;
+  --series-4: #f47230;
+  --grid: rgb(15 23 42 / 0.07);
   color-scheme: light;
 }
 
@@ -44,6 +50,11 @@
   --blob-1: color-mix(in oklab, var(--brand) 38%, transparent);
   --blob-2: rgb(139 92 246 / 0.26);
   --blob-3: rgb(6 182 212 / 0.18);
+  --series-1: #338ced;
+  --series-2: #00a888;
+  --series-3: #9887ef;
+  --series-4: #e76624;
+  --grid: rgb(255 255 255 / 0.07);
   color-scheme: dark;
 }
 
