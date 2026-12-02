@@ -27,7 +27,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   site_name: "TDM Assistance",
   welcome_message:
     "Bienvenue sur l'espace tickets de l'atelier TDM. Signalez un problème ou proposez une amélioration en moins de 2 minutes.",
-  primary_color: "#2563eb",
+  primary_color: "#1f3f84",
   logo_url: null,
 };
 

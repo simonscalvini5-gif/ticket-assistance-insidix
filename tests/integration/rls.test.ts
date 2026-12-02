@@ -148,6 +148,27 @@ describe("Sécurité par rôle (RLS)", () => {
     if (others.length) await admin.from("profiles").update({ active: true }).in("id", others.map((a) => a.id));
   });
 
+  it("indicateurs Méthodes : lecture et saisie réservées au Bureau Méthode", async () => {
+    const { data: opDocs } = await operator.from("method_documents").select("id");
+    expect(opDocs).toEqual([]);
+    const { data: machine } = await admin.from("machines").select("id").limit(1).single();
+    const { error: opErr } = await operator.from("nonconformities").insert({ machine_id: machine!.id, created_on: "2026-11-02" });
+    expect(opErr).not.toBeNull();
+    const { data: nc, error } = await methode.from("nonconformities").insert({ machine_id: machine!.id, created_on: "2026-11-02" }).select("number, created_by").single();
+    expect(error).toBeNull();
+    expect(nc!.number).toMatch(/^NC-2026-\d{3}$/);
+    expect(nc!.created_by).not.toBeNull();
+    const { data: ctrl, error: e2 } = await methode
+      .from("quality_controls")
+      .insert({ machine_id: machine!.id, controlled: 10, anomalies: { a: 2, b: 1 } })
+      .select("id, anomalies_total")
+      .single();
+    expect(e2).toBeNull();
+    expect(ctrl!.anomalies_total).toBe(3);
+    await admin.from("quality_controls").delete().eq("id", ctrl!.id);
+    await admin.from("nonconformities").delete().eq("number", nc!.number);
+  });
+
   it("l'apparence est lisible sans être connecté, pas le reste", async () => {
     const anonClient = createClient<Database>(url, anon, { auth: { persistSession: false } });
     const { data } = await anonClient.from("app_settings").select("key");

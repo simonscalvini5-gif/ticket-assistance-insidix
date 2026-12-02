@@ -91,6 +91,8 @@ export async function createTicket(draft: TicketDraft) {
       workshop_id: has("workshop_id") && isUuid(draft.workshop_id) ? draft.workshop_id : null,
       workstation_id: has("workstation_id") && isUuid(draft.workstation_id) ? draft.workstation_id : null,
       machine_id: has("machine_id") && isUuid(draft.machine_id) ? draft.machine_id : null,
+      version_id: has("version_id") && isUuid(draft.version_id) ? draft.version_id : null,
+      requesting_service_id: has("requesting_service_id") && isUuid(draft.requesting_service_id) ? draft.requesting_service_id : null,
       part_reference: has("part_reference") ? text(draft.part_reference, 120) : null,
       title: (text(draft.title, 120) ?? "").slice(0, 120),
       description: has("description") ? text(draft.description) : null,

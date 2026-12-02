@@ -22,6 +22,7 @@ export function ListEditor({
   items,
   parent,
   field = "name",
+  extra,
 }: {
   table: ListTable;
   title: string;
@@ -29,6 +30,8 @@ export function ListEditor({
   items: Item[];
   parent?: Parent;
   field?: "name" | "label";
+  /** Valeurs fixes ajoutées à chaque enregistrement (ex. { list: "version" }) */
+  extra?: Record<string, string>;
 }) {
   const { pending, run } = useRun();
   const [filter, setFilter] = useState("");
@@ -36,7 +39,7 @@ export function ListEditor({
   const [newParent, setNewParent] = useState<string>("");
   const shown = parent && filter ? items.filter((i) => (filter === "none" ? !i.parent : i.parent === filter)) : items;
 
-  const values = (name: string, parentId: string | null) => (parent ? { [field]: name, [parent.key]: parentId } : { [field]: name });
+  const values = (name: string, parentId: string | null) => ({ ...(extra ?? {}), ...(parent ? { [field]: name, [parent.key]: parentId } : { [field]: name }) });
 
   function add() {
     if (!newName.trim()) return;

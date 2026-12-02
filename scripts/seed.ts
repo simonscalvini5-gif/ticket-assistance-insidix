@@ -139,44 +139,17 @@ async function ensureRecipients() {
 // ---------------------------------------------------------------------------
 // Listes de l'atelier (démo)
 // ---------------------------------------------------------------------------
-const LAYOUT: { workshop: string; stations: { name: string; machines: string[] }[] }[] = [
-  {
-    workshop: "Emboutissage",
-    stations: [
-      { name: "Ligne presses", machines: ["Presse 1", "Presse 2", "Presse 3", "Presse 4"] },
-      { name: "Changement d'outils", machines: ["Pont roulant 5 t", "Table de bridage"] },
-    ],
-  },
-  {
-    workshop: "Usinage",
-    stations: [
-      { name: "Tournage", machines: ["Tour CN Mazak", "Tour CN Okuma"] },
-      { name: "Fraisage", machines: ["Centre d'usinage DMG", "Fraiseuse Huron"] },
-      { name: "Ébavurage", machines: ["Ébavureuse"] },
-    ],
-  },
-  {
-    workshop: "Soudure",
-    stations: [
-      { name: "Cellule robot", machines: ["Robot de soudure R1", "Robot de soudure R2"] },
-      { name: "Soudure manuelle", machines: ["Poste TIG", "Poste MIG"] },
-    ],
-  },
-  {
-    workshop: "Assemblage",
-    stations: [
-      { name: "Poste A1", machines: ["Visseuse asservie", "Presse à sertir"] },
-      { name: "Poste A2", machines: ["Banc de test étanchéité"] },
-    ],
-  },
-  {
-    workshop: "Contrôle & Expédition",
-    stations: [
-      { name: "Contrôle final", machines: ["Machine 3D Zeiss", "Banc de mesure"] },
-      { name: "Expédition", machines: ["Filmeuse", "Imprimante étiquettes"] },
-    ],
-  },
+const LAYOUT: { workshop: string; stations: string[] }[] = [
+  { workshop: "Montage mécanique", stations: ["Montage axes", "Châssis & capotage"] },
+  { workshop: "Intégration optique", stations: ["Banc optique", "Montage FOVs"] },
+  { workshop: "Enceinte thermique", stations: ["Intégration enceinte"] },
+  { workshop: "Électrique & câblage", stations: ["Armoire électrique", "Câblage"] },
+  { workshop: "Tests & calibration", stations: ["Banc de calibration", "Contrôle final"] },
+  { workshop: "Logistique", stations: ["Réception", "Expédition"] },
 ];
+
+/** Machines TDM (liste « Machines » du classeur Indicateurs Méthodes) : communes à tous les postes. */
+const MACHINES = ["CP2", "Machine B", "Machine C", "Machine D", "Machine E", "Machine F"];
 
 async function ensureLayout() {
   const { count } = await db.from("workshops").select("id", { count: "exact", head: true });
@@ -184,20 +157,18 @@ async function ensureLayout() {
     for (const [wi, w] of LAYOUT.entries()) {
       const { data: ws, error } = await db.from("workshops").insert({ name: w.workshop, position: wi + 1 }).select("id").single();
       if (error) throw error;
-      for (const [si, s] of w.stations.entries()) {
-        const { data: st, error: e2 } = await db
-          .from("workstations")
-          .insert({ name: s.name, workshop_id: ws.id, position: si + 1 })
-          .select("id")
-          .single();
-        if (e2) throw e2;
-        const { error: e3 } = await db
-          .from("machines")
-          .insert(s.machines.map((m, mi) => ({ name: m, workstation_id: st.id, position: mi + 1 })));
-        if (e3) throw e3;
-      }
+      const { error: e2 } = await db.from("workstations").insert(w.stations.map((name, si) => ({ name, workshop_id: ws.id, position: si + 1 })));
+      if (e2) throw e2;
     }
-    console.log("✔ Ateliers, postes et machines de démonstration créés");
+    console.log("✔ Ateliers et postes créés");
+  }
+  const { data: existing } = await db.from("machines").select("name");
+  const known = new Set((existing ?? []).map((m) => m.name));
+  const missing = MACHINES.filter((m) => !known.has(m));
+  if (missing.length) {
+    const { error } = await db.from("machines").insert(missing.map((name, i) => ({ name, position: known.size + i + 1 })));
+    if (error) throw error;
+    console.log(`✔ Machines : ${MACHINES.join(", ")}`);
   }
 }
 
@@ -205,11 +176,11 @@ async function ensureContacts() {
   const { count } = await db.from("contacts").select("id", { count: "exact", head: true });
   if ((count ?? 0) > 0) return;
   const { error } = await db.from("contacts").insert([
-    { name: "Service maintenance", email: `maintenance@${DOMAIN}`, category: "maintenance", organization: "TDM" },
-    { name: "Support informatique", email: `support.informatique@${DOMAIN}`, category: "interne", organization: "TDM" },
-    { name: "Responsable qualité", email: `qualite@${DOMAIN}`, category: "interne", organization: "TDM" },
-    { name: "Outilpro – SAV outillage", email: `sav@outilpro.${DOMAIN}`, category: "fournisseur", organization: "Outilpro" },
-    { name: "Hydrauservice – dépannage", email: `depannage@hydrauservice.${DOMAIN}`, category: "maintenance", organization: "Hydrauservice" },
+    { name: "Bureau d'études", email: `be@${DOMAIN}`, category: "interne", organization: "Insidix" },
+    { name: "Service maintenance", email: `maintenance@${DOMAIN}`, category: "maintenance", organization: "Insidix" },
+    { name: "Responsable qualité", email: `qualite@${DOMAIN}`, category: "interne", organization: "Insidix" },
+    { name: "Achats", email: `achats@${DOMAIN}`, category: "interne", organization: "Insidix" },
+    { name: "Visserie Pro – service client", email: `contact@visseriepro.${DOMAIN}`, category: "fournisseur", organization: "Visserie Pro" },
   ]);
   if (error) throw error;
   console.log("✔ Carnet de contacts de démonstration créé");
@@ -222,6 +193,7 @@ type Scenario = {
   type: string;
   crit: "critique" | "haute" | "moyenne" | "basse";
   machine?: string;
+  version?: string;
   station?: string;
   title: string;
   description?: string;
@@ -243,36 +215,36 @@ type Scenario = {
 };
 
 const SCENARIOS: Scenario[] = [
-  { type: "panne_machine", crit: "critique", machine: "Presse 3", title: "Presse 3 bloquée en position basse", description: "La presse s'est arrêtée en position basse, impossible de remonter le coulisseau. Alarme hydraulique au pupitre.", tried: "Réarmement du pupitre, arrêt d'urgence relâché.", frequency: "premiere_fois", stopped: true, downtime: 95, parts: 40, scrapped: 6, people: 3, part: "OF-24518", status: "cloture", cause: "Défaut électrique", action: "Remplacement du capteur de position haute et réglage de la came.", comment: "Capteur commandé en double pour le stock." },
-  { type: "panne_machine", crit: "haute", machine: "Presse 2", title: "Fuite d'huile sur le vérin de la presse 2", description: "Flaque d'huile sous la presse, le niveau baisse en cours de poste.", tried: "Absorbant posé, niveau complété.", frequency: "recurrent", stopped: false, downtime: 20, people: 1, status: "resolu", cause: "Usure / casse mécanique", action: "Remplacement du joint de tige du vérin principal." },
-  { type: "qualite", crit: "moyenne", machine: "Presse 1", title: "Bavures sur pièces réf. 2045-B", description: "Bavures importantes sur le bord découpé, environ 1 pièce sur 5.", tried: "Contrôle 100 % mis en place.", frequency: "recurrent", parts: 120, scrapped: 35, part: "2045-B", status: "en_cours", comment: "Contrôle de l'outil prévu au prochain changement de série." },
-  { type: "process", crit: "moyenne", station: "Poste A2", title: "Gamme de montage obsolète au poste A2", description: "La gamme affichée ne correspond plus à la nouvelle version du produit (indice C).", frequency: "permanent", people: 2, status: "pris_en_charge" },
-  { type: "outillage", crit: "haute", machine: "Presse 4", title: "Poinçon cassé sur l'outil OP20", description: "Poinçon de 8 mm cassé net, pièces sans trou.", tried: "Arrêt de la production sur cette référence.", frequency: "premiere_fois", stopped: true, downtime: 180, parts: 60, scrapped: 60, people: 2, part: "OF-24602", status: "cloture", cause: "Outillage défectueux", action: "Remplacement du poinçon et affûtage de la matrice." },
-  { type: "informatique", crit: "moyenne", machine: "Imprimante étiquettes", title: "Imprimante étiquettes hors ligne", description: "Les étiquettes d'expédition ne sortent plus, message « hors ligne ».", tried: "Redémarrage de l'imprimante.", frequency: "occasionnel", people: 2, status: "resolu", cause: "Logiciel / informatique", action: "Réinstallation du pilote et adresse IP fixe." },
-  { type: "securite", crit: "critique", machine: "Tour CN Mazak", title: "Carter de protection desserré sur le tour CN", description: "Le carter vibre et une vis manque, risque de projection.", frequency: "premiere_fois", stopped: true, downtime: 45, people: 1, status: "cloture", cause: "Usure / casse mécanique", action: "Fixation remplacée, contrôle des autres carters." },
-  { type: "assistance", crit: "haute", machine: "Robot de soudure R1", title: "Besoin d'aide pour le réglage du robot R1", description: "Nouvelle référence à souder, le programme ne trouve pas le point de départ.", frequency: "premiere_fois", stopped: true, downtime: 60, people: 1, status: "en_cours" },
-  { type: "suggestion", crit: "basse", station: "Poste A1", title: "Ajouter un support pour les gabarits", current: "Les gabarits sont posés sur l'établi et tombent régulièrement.", proposal: "Fixer un support mural à 3 emplacements à côté du poste.", gains: ["temps", "securite"], status: "cloture", action: "Support installé par la maintenance." },
-  { type: "suggestion", crit: "basse", station: "Contrôle final", title: "Éclairage LED au poste de contrôle", current: "L'éclairage est faible, les défauts d'aspect sont difficiles à voir.", proposal: "Installer une rampe LED 5000 K au-dessus du marbre.", gains: ["qualite"], status: "en_cours" },
-  { type: "panne_machine", crit: "haute", machine: "Presse 3", title: "Presse 3 : défaut graissage centralisé", description: "Alarme graissage toutes les 2 heures.", tried: "Remplissage du réservoir.", frequency: "recurrent", stopped: true, downtime: 30, people: 3, status: "resolu", cause: "Réglage / paramétrage", action: "Purge du circuit et réglage du cycle de graissage." },
-  { type: "qualite", crit: "haute", machine: "Robot de soudure R2", title: "Cordons de soudure poreux", description: "Porosités visibles sur les cordons depuis le changement de bobine.", tried: "Vérification du débit de gaz.", frequency: "recurrent", parts: 80, scrapped: 12, part: "OF-24650", status: "en_attente_infos", comment: "Demande envoyée au fournisseur de fil pour le certificat matière." },
-  { type: "outillage", crit: "moyenne", machine: "Visseuse asservie", title: "Embout de visseuse usé", description: "L'embout glisse sur les vis, couple non atteint.", frequency: "occasionnel", parts: 15, status: "nouveau" },
-  { type: "informatique", crit: "basse", station: "Contrôle final", title: "Accès au logiciel de mesure pour un intérimaire", description: "Le nouvel intérimaire n'a pas de compte sur le logiciel de la machine 3D.", frequency: "premiere_fois", people: 1, status: "nouveau" },
-  { type: "process", crit: "haute", station: "Ligne presses", title: "Attente chariot entre presse 2 et presse 3", description: "Les bacs s'accumulent, la presse 3 attend régulièrement l'approvisionnement.", frequency: "recurrent", downtime: 25, people: 2, status: "en_cours" },
-  { type: "securite", crit: "haute", station: "Expédition", title: "Palettes stockées dans l'allée piétonne", description: "Palettes en attente d'expédition qui débordent sur le marquage piéton.", frequency: "recurrent", people: 4, status: "resolu", cause: "Méthode / mode opératoire", action: "Nouvelle zone tampon marquée au sol." },
-  { type: "panne_machine", crit: "critique", machine: "Centre d'usinage DMG", title: "Centre d'usinage DMG : broche bloquée", description: "Alarme broche, impossible de relancer le cycle.", tried: "Mise hors tension 5 min.", frequency: "premiere_fois", stopped: true, downtime: 240, parts: 25, scrapped: 3, people: 2, status: "en_attente_infos", comment: "En attente du diagnostic du constructeur." },
-  { type: "suggestion", crit: "basse", station: "Tournage", title: "Chariot d'outils dédié au tournage", current: "Les opérateurs vont chercher les outils au magasin à chaque changement.", proposal: "Un chariot avec les outils les plus utilisés à côté des tours.", gains: ["temps", "cout"], status: "nouveau" },
-  { type: "qualite", crit: "moyenne", machine: "Banc de test étanchéité", title: "Faux rejets au banc d'étanchéité", description: "Pièces rejetées puis bonnes au second passage.", tried: "Nettoyage des joints du banc.", frequency: "recurrent", parts: 40, status: "pris_en_charge" },
-  { type: "assistance", crit: "moyenne", station: "Soudure manuelle", title: "Formation au nouveau poste TIG", description: "Deux opérateurs ont besoin d'une formation sur le nouveau générateur.", people: 2, status: "cloture", cause: "Manque de formation", action: "Formation de 2 h réalisée par le fournisseur." },
-  { type: "panne_machine", crit: "moyenne", machine: "Filmeuse", title: "Filmeuse : le film se déchire", description: "Le film casse à chaque début de cycle.", tried: "Changement de rouleau.", frequency: "recurrent", downtime: 15, people: 1, status: "nouveau" },
-  { type: "suggestion", crit: "basse", station: "Ligne presses", title: "Affichage du planning de production sur écran", current: "Le planning papier est mis à jour une fois par jour.", proposal: "Un écran en bout de ligne avec le planning en temps réel.", gains: ["temps", "qualite"], status: "rejete" },
-  { type: "outillage", crit: "haute", machine: "Presse 1", title: "Outil de découpe ébréché", description: "Ébréchure visible sur l'arête de coupe, bavures en hausse.", frequency: "premiere_fois", stopped: true, downtime: 70, parts: 30, scrapped: 10, status: "resolu", cause: "Usure / casse mécanique", action: "Rectification de l'outil." },
-  { type: "informatique", crit: "haute", station: "Contrôle final", title: "Logiciel de mesure 3D ne démarre plus", description: "Message d'erreur de licence au démarrage.", frequency: "premiere_fois", stopped: true, downtime: 120, people: 2, status: "cloture", cause: "Logiciel / informatique", action: "Renouvellement de la licence et redémarrage du serveur." },
-  { type: "securite", crit: "moyenne", station: "Poste A1", title: "Plan de travail trop bas au poste A1", description: "Posture penchée pendant tout le poste, douleurs au dos.", frequency: "permanent", people: 3, status: "pris_en_charge" },
-  { type: "panne_machine", crit: "haute", machine: "Presse 3", title: "Presse 3 : arrêt intempestif en cycle", description: "La presse s'arrête en cours de cycle sans message.", frequency: "recurrent", stopped: true, downtime: 50, parts: 20, people: 3, status: "en_cours" },
-  { type: "process", crit: "basse", station: "Expédition", title: "Bons de livraison en double", description: "Deux bons sont imprimés pour chaque palette.", frequency: "permanent", status: "nouveau" },
-  { type: "suggestion", crit: "basse", station: "Cellule robot", title: "Bac de récupération des chutes de fil", current: "Les chutes de fil tombent au sol autour du robot.", proposal: "Un bac aimanté sous la torche.", gains: ["securite", "qualite"], status: "en_attente_infos" },
-  { type: "qualite", crit: "critique", machine: "Presse 2", title: "Pièces fissurées après emboutissage", description: "Fissures au niveau du rayon, lot complet suspect.", tried: "Lot bloqué en zone rouge.", frequency: "premiere_fois", stopped: true, downtime: 150, parts: 300, scrapped: 85, people: 4, part: "OF-24711", status: "resolu", cause: "Matière / composant non conforme", action: "Lot matière refusé, retour fournisseur, nouveau lot validé." },
-  { type: "assistance", crit: "moyenne", machine: "Tour CN Okuma", title: "Aide pour transférer un programme sur le tour", description: "La clé USB n'est pas reconnue par la commande numérique.", frequency: "premiere_fois", people: 1, status: "nouveau" },
+  { type: "qualite", crit: "critique", machine: "CP2", version: "A", station: "Châssis & capotage", title: "Vis CHC au lieu de BHC sur le capotage CP2", description: "La nomenclature appelle des vis CHC M4x10 alors que le capot impose des BHC : impossible de refermer le capotage.", tried: "Montage provisoire avec les BHC du stock tampon.", frequency: "premiere_fois", stopped: true, downtime: 120, parts: 1, people: 2, part: "OF-26-0412", status: "cloture", cause: "Nomenclature", action: "Nomenclature corrigée (BHC M4x10) et vue Composer mise à jour.", comment: "Vérifier les autres capots de la série." },
+  { type: "assistance", crit: "haute", machine: "CP2", version: "A", station: "Montage FOVs", title: "Montage FOVs : aide pour l'alignement", description: "Les deux FOVs ne sont pas alignés après serrage, l'image se décale au test.", frequency: "premiere_fois", stopped: true, downtime: 90, people: 1, status: "resolu", cause: "Méthode / process", action: "Démonstration au poste et ajout d'une étape de pré-serrage dans la gamme." },
+  { type: "process", crit: "moyenne", machine: "CP2", version: "A", station: "Montage axes", title: "Gamme axe caméra : étape de graissage manquante", description: "La gamme passe directement du montage du chariot au capotage, sans graissage de la vis à billes.", frequency: "permanent", people: 2, status: "en_cours", comment: "Mise à jour de la gamme en cours avec le BE." },
+  { type: "outillage", crit: "haute", station: "Montage axes", title: "Clé dynamométrique hors étalonnage", description: "L'étiquette d'étalonnage de la clé 2-10 N·m est périmée depuis 3 semaines.", frequency: "premiere_fois", people: 3, status: "cloture", cause: "Outillage", action: "Clé remplacée, étalonnage planifié dans la GMAO." },
+  { type: "informatique", crit: "moyenne", machine: "CP2", version: "A", station: "Intégration enceinte", title: "Composer : vue éclatée de l'enceinte non à jour", description: "La vue éclatée SOLIDWORKS Composer montre l'ancien support de ventilateur.", frequency: "recurrent", people: 1, status: "resolu", cause: "Logiciel / informatique", action: "Publication Composer régénérée depuis la maquette à jour." },
+  { type: "securite", crit: "critique", station: "Châssis & capotage", title: "Élingue du palan abîmée", description: "Fils coupés sur l'élingue utilisée pour poser le châssis.", frequency: "premiere_fois", stopped: true, downtime: 45, people: 2, status: "cloture", cause: "Outillage", action: "Élingue mise au rebut, contrôle des accessoires de levage." },
+  { type: "panne_machine", crit: "haute", machine: "Machine B", version: "V2", station: "Banc de calibration", title: "Banc de calibration : capteur 3D ne répond plus", description: "Le capteur 3D n'est plus détecté par le logiciel de calibration.", tried: "Redémarrage du PC et du banc.", frequency: "premiere_fois", stopped: true, downtime: 180, people: 2, status: "resolu", cause: "Réglage / paramétrage", action: "Adresse IP du capteur reconfigurée." },
+  { type: "qualite", crit: "moyenne", station: "Réception", title: "Rayures sur capots peints à réception", description: "3 capots sur 10 présentent des rayures, emballage insuffisant.", frequency: "occasionnel", parts: 10, scrapped: 3, status: "en_attente_infos", comment: "Photos envoyées au fournisseur." },
+  { type: "suggestion", crit: "basse", station: "Montage axes", title: "Kit de visserie préparé par machine", current: "Chaque monteur prélève la visserie dans les bacs au fil du montage.", proposal: "Préparer un kit de visserie par machine et par sous-ensemble à partir de la nomenclature.", gains: ["temps", "qualite"], status: "cloture", action: "Kits préparés par la logistique depuis septembre." },
+  { type: "suggestion", crit: "basse", station: "Montage FOVs", title: "Écran au poste FOVs pour afficher la gamme", current: "La gamme est imprimée et souvent dans une ancienne version.", proposal: "Un écran au poste affichant la gamme et la vue Composer à jour.", gains: ["qualite", "temps"], status: "en_cours" },
+  { type: "panne_machine", crit: "critique", machine: "CP2", version: "A", station: "Banc de calibration", title: "Enceinte thermique : régulation en défaut au test", description: "La température dépasse la consigne de 8 °C pendant le cycle de test.", tried: "Vérification des sondes.", frequency: "premiere_fois", stopped: true, downtime: 240, people: 2, status: "en_attente_infos", comment: "En attente du retour du fournisseur de régulateur." },
+  { type: "qualite", crit: "haute", machine: "Machine C", version: "A", station: "Câblage", title: "Câble capteur 3D trop court", description: "Le câble de 1,5 m de la nomenclature ne permet pas d'atteindre l'armoire.", frequency: "recurrent", parts: 4, scrapped: 4, status: "cloture", cause: "Nomenclature", action: "Référence remplacée par un câble de 2 m." },
+  { type: "process", crit: "moyenne", machine: "CP2", version: "A", station: "Intégration enceinte", title: "Ordre de montage enceinte / capotage à inverser", description: "Le capotage gêne l'accès aux vis de l'enceinte : il faut démonter puis remonter.", frequency: "permanent", downtime: 30, people: 1, status: "pris_en_charge" },
+  { type: "informatique", crit: "basse", station: "Réception", title: "Accès à l'ERP pour l'intérimaire", description: "Le nouvel intérimaire n'a pas de compte pour saisir les réceptions.", people: 1, status: "nouveau" },
+  { type: "outillage", crit: "moyenne", station: "Châssis & capotage", title: "Gabarit de perçage des capots usé", description: "Les trous de fixation sont décalés de 0,5 mm.", frequency: "recurrent", parts: 6, scrapped: 2, status: "nouveau" },
+  { type: "assistance", crit: "moyenne", machine: "Machine B", version: "V2", station: "Banc optique", title: "Interprétation de la tolérance du support projecteur", description: "La cote 42 ± 0,05 n'indique pas la référence de mesure.", status: "resolu", cause: "Plan / cotation", action: "Plan repris par le BE (indice C) avec la référence A." },
+  { type: "securite", crit: "haute", station: "Armoire électrique", title: "Armoire électrique laissée ouverte sous tension", description: "Porte de l'armoire ouverte en fin de poste avec l'alimentation active.", frequency: "occasionnel", people: 4, status: "cloture", cause: "Méthode / process", action: "Consigne affichée et ajout d'un point de contrôle en fin de poste." },
+  { type: "suggestion", crit: "basse", station: "Intégration enceinte", title: "Chariot dédié pour l'enceinte thermique", current: "L'enceinte est déplacée à deux personnes entre les postes.", proposal: "Un chariot à hauteur réglable dédié à l'enceinte.", gains: ["securite", "temps"], status: "nouveau" },
+  { type: "panne_machine", crit: "moyenne", station: "Montage axes", title: "Visseuse électrique : batterie HS", description: "La batterie ne tient plus la charge plus de 20 minutes.", frequency: "recurrent", downtime: 15, people: 1, status: "resolu", cause: "Outillage", action: "Deux batteries neuves commandées et livrées." },
+  { type: "qualite", crit: "critique", machine: "Machine C", version: "V2", station: "Contrôle final", title: "Défaut de planéité du plateau de mesure", description: "Planéité mesurée à 35 µm pour 20 µm demandés.", frequency: "premiere_fois", stopped: true, downtime: 300, parts: 1, people: 2, status: "en_cours", comment: "Plateau renvoyé au fournisseur pour rectification." },
+  { type: "process", crit: "haute", machine: "Machine D", version: "V2", station: "Armoire électrique", title: "Gamme de câblage : schéma à l'indice B", description: "La gamme renvoie au schéma indice B alors que l'armoire est à l'indice C.", frequency: "permanent", people: 2, status: "en_cours" },
+  { type: "informatique", crit: "haute", station: "Banc de calibration", title: "Logiciel de calibration : licence expirée", description: "Message de licence au démarrage, calibration impossible.", stopped: true, downtime: 120, people: 2, status: "cloture", cause: "Logiciel / informatique", action: "Licence renouvelée et date d'échéance ajoutée au planning." },
+  { type: "assistance", crit: "basse", machine: "Machine B", version: "V2", station: "Montage axes", title: "Formation sur les nouveautés de la version V2", description: "Deux monteurs n'ont jamais monté de V2.", people: 2, status: "cloture", cause: "Formation", action: "Formation de 2 h réalisée par le Bureau Méthode." },
+  { type: "suggestion", crit: "basse", station: "Réception", title: "Étiquettes code-barres sur les bacs de visserie", current: "Les références sont écrites à la main sur les bacs.", proposal: "Étiquettes code-barres imprimées depuis l'ERP.", gains: ["qualite"], status: "rejete" },
+  { type: "outillage", crit: "haute", station: "Montage FOVs", title: "Clé Allen 2,5 mm manquante sur le chariot", description: "Clé introuvable : montage des FOVs bloqué.", stopped: true, downtime: 25, people: 1, status: "resolu", cause: "Outillage", action: "Clé remplacée et shadow board installé." },
+  { type: "panne_machine", crit: "haute", machine: "CP2", version: "A", station: "Banc optique", title: "Projecteur : image floue après montage", description: "Le projecteur ne fait plus la mise au point sur toute la zone de mesure.", frequency: "premiere_fois", stopped: true, downtime: 60, people: 1, status: "en_cours" },
+  { type: "process", crit: "basse", machine: "Machine E", version: "V3", station: "Montage axes", title: "Doublon de référence dans la nomenclature V3", description: "La même vis apparaît deux fois avec des quantités différentes.", status: "nouveau" },
+  { type: "qualite", crit: "haute", machine: "Machine D", version: "V2", station: "Câblage", title: "Connecteur M12 non conforme", description: "Le détrompage du connecteur livré ne correspond pas au plan.", frequency: "premiere_fois", parts: 12, scrapped: 12, status: "pris_en_charge" },
+  { type: "securite", crit: "moyenne", station: "Câblage", title: "Éclairage insuffisant au poste câblage", description: "Difficile de lire les repères des fils en fin de journée.", frequency: "permanent", people: 2, status: "nouveau" },
+  { type: "assistance", crit: "moyenne", machine: "CP2", version: "A", station: "Intégration enceinte", title: "Mise à jour de la gamme après modification BE", description: "Le BE a modifié la fixation de l'enceinte : la gamme doit suivre.", status: "nouveau" },
 ];
 
 const OPERATORS = [
@@ -293,6 +265,9 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
     return;
   }
 
+  const { data: refs } = await db.from("ref_items").select("id, list, label");
+  const versions = (refs ?? []).filter((r) => r.list === "version");
+  const services = (refs ?? []).filter((r) => r.list === "service");
   const [{ data: types }, { data: crits }, { data: causes }, { data: machines }, { data: stations }] = await Promise.all([
     db.from("request_types").select("id, code"),
     db.from("criticality_levels").select("id, code, target_minutes"),
@@ -311,11 +286,9 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
     const type = types.find((t) => t.code === s.type)!;
     const crit = crits.find((c) => c.code === s.crit)!;
     const machine = s.machine ? machines.find((m) => m.name === s.machine) : undefined;
-    const station = machine
-      ? stations.find((st) => st.id === machine.workstation_id)
-      : s.station
-        ? stations.find((st) => st.name === s.station)
-        : undefined;
+    const station = s.station ? stations.find((st) => st.name === s.station) : undefined;
+    const version = s.version ? versions.find((v) => v.label === s.version) : undefined;
+    const service = services.find((v) => v.label === (s.type === "qualite" ? "Qualité" : s.station === "Réception" ? "Logistique" : "Production"));
     const creator = ops[i % ops.length];
     const handler = methode[i % methode.length];
     const createdAt = new Date(now - offsets[i]);
@@ -345,6 +318,8 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
         workshop_id: station?.workshop_id ?? creator.workshopId,
         workstation_id: station?.id ?? null,
         machine_id: machine?.id ?? null,
+        version_id: version?.id ?? null,
+        requesting_service_id: service?.id ?? null,
         part_reference: s.part ?? null,
         title: s.title,
         description: s.description ?? null,
@@ -364,7 +339,7 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
         taken_at: takenAt?.toISOString() ?? null,
         resolved_at: resolvedAt?.toISOString() ?? null,
         closed_at: closedAt?.toISOString() ?? null,
-        rejection_reason: s.status === "rejete" ? "Projet déjà prévu dans le plan d'investissement informatique 2027." : null,
+        rejection_reason: s.status === "rejete" ? "Déjà prévu dans le projet ERP 2027 (étiquetage automatique des emplacements)." : null,
         resolution_cause_id: cause?.id ?? null,
         resolution_action: s.action ?? null,
         time_spent_minutes: resolvedAt ? between(20, 240) : null,
@@ -392,7 +367,7 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
       events.push({ ticket_id: ticket.id, actor_id: handler.id, actor_name: handler.name, type: "status_changed", data: { from: "resolu", to: "cloture" }, created_at: closedAt.toISOString() });
     }
     if (s.status === "rejete" && closedAt) {
-      events.push({ ticket_id: ticket.id, actor_id: handler.id, actor_name: handler.name, type: "rejected", data: { from: "nouveau", to: "rejete", reason: "Projet déjà prévu dans le plan d'investissement informatique 2027." }, created_at: closedAt.toISOString() });
+      events.push({ ticket_id: ticket.id, actor_id: handler.id, actor_name: handler.name, type: "rejected", data: { from: "nouveau", to: "rejete", reason: "Déjà prévu dans le projet ERP 2027 (étiquetage automatique des emplacements)." }, created_at: closedAt.toISOString() });
     }
     if (events.length) {
       const { error: evErr } = await db.from("ticket_events").insert(events);
@@ -408,18 +383,69 @@ async function seedTickets(ops: { id: string; name: string; workshopId: string |
       await db.from("info_requests").insert({
         ticket_id: ticket.id,
         token_hash: `demo-${ticket.id}`,
-        recipient_email: `maintenance@${DOMAIN}`,
-        recipient_name: "Service maintenance",
-        message: "Pouvez-vous nous indiquer le délai d'intervention ?",
+        recipient_email: `be@${DOMAIN}`,
+        recipient_name: "Bureau d'études",
+        message: "Pouvez-vous nous confirmer la référence à utiliser ?",
         requested_by: handler.id,
         requested_by_name: handler.name,
         expires_at: new Date(now - HOUR).toISOString(),
         created_at: new Date((takenAt ?? createdAt).getTime() + 20 * 60_000).toISOString(),
       });
-      await db.from("ticket_events").insert({ ticket_id: ticket.id, actor_id: handler.id, actor_name: handler.name, type: "info_requested", data: { email: `maintenance@${DOMAIN}`, name: "Service maintenance" }, created_at: new Date((takenAt ?? createdAt).getTime() + 20 * 60_000).toISOString() });
+      await db.from("ticket_events").insert({ ticket_id: ticket.id, actor_id: handler.id, actor_name: handler.name, type: "info_requested", data: { email: `be@${DOMAIN}`, name: "Bureau d'études" }, created_at: new Date((takenAt ?? createdAt).getTime() + 20 * 60_000).toISOString() });
     }
   }
   console.log(`✔ ${SCENARIOS.length} tickets de démonstration créés`);
+}
+
+// ---------------------------------------------------------------------------
+// Indicateurs : quelques non-conformités et demandes de démonstration
+// (les documents et contrôles viennent du classeur Excel : npm run import:excel)
+// ---------------------------------------------------------------------------
+async function seedIndicators() {
+  const { count } = await db.from("nonconformities").select("id", { count: "exact", head: true });
+  if ((count ?? 0) > 0) return;
+  const [{ data: machines }, { data: refs }, { data: tickets }] = await Promise.all([
+    db.from("machines").select("id, name"),
+    db.from("ref_items").select("id, list, label"),
+    db.from("tickets").select("id, number, title"),
+  ]);
+  const m = (name: string) => machines!.find((x) => x.name === name)!.id;
+  const r = (list: string, label: string) => refs!.find((x) => x.list === list && x.label === label)?.id ?? null;
+  const t = (title: string) => tickets!.find((x) => x.title === title)?.id ?? null;
+  const year = new Date().getFullYear();
+  const d = (month: number, day: number) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const ncs = [
+    { machine: "CP2", version: "A", cause: "Nomenclature", origin: "Production", description: "Vis CHC au lieu de BHC sur le capotage", created: d(8, 18), closed: d(8, 29), action: "Nomenclature corrigée", ticket: "Vis CHC au lieu de BHC sur le capotage CP2" },
+    { machine: "Machine C", version: "A", cause: "Nomenclature", origin: "Production", description: "Câble capteur 3D trop court", created: d(9, 2), closed: d(9, 19), action: "Référence de câble remplacée", ticket: "Câble capteur 3D trop court" },
+    { machine: "CP2", version: "A", cause: "Gamme de montage", origin: "Production", description: "Étape de graissage absente de la gamme axe caméra", created: d(9, 15), closed: d(10, 6), action: "Gamme mise à jour" },
+    { machine: "Machine B", version: "V2", cause: "Plan / cotation", origin: "Audit interne", description: "Tolérance du support projecteur sans référence", created: d(9, 24), closed: d(10, 14), action: "Plan indice C" },
+    { machine: "Machine D", version: "V2", cause: "Méthode / process", origin: "Client", description: "Schéma d'armoire à l'indice B livré avec la machine", created: d(10, 3), closed: d(11, 12), action: "Dossier client remplacé" },
+    { machine: "Machine C", version: "V2", cause: "Outillage", origin: "Contrôle réception", description: "Plateau de mesure hors planéité", created: d(10, 21), closed: null, action: "Retour fournisseur en cours", ticket: "Défaut de planéité du plateau de mesure" },
+    { machine: "Machine D", version: "V2", cause: "Nomenclature", origin: "Fournisseur", description: "Connecteur M12 au mauvais détrompage", created: d(11, 4), closed: d(11, 20), action: "Référence fournisseur corrigée", ticket: "Connecteur M12 non conforme" },
+    { machine: "CP2", version: "A", cause: "Gamme de montage", origin: "Production", description: "Ordre de montage enceinte / capotage", created: d(11, 13), closed: null, action: "Analyse en cours" },
+    { machine: "Machine E", version: "V3", cause: "Nomenclature", origin: "Production", description: "Doublon de référence dans la nomenclature V3", created: d(11, 25), closed: null, action: "" },
+  ];
+  const { error } = await db.from("nonconformities").insert(
+    ncs.map((n) => ({
+      machine_id: m(n.machine),
+      version_id: r("version", n.version),
+      cause_id: r("nc_cause", n.cause),
+      origin_id: r("nc_origin", n.origin),
+      description: n.description,
+      created_on: n.created,
+      closed_on: n.closed,
+      action: n.action || null,
+      ticket_id: n.ticket ? t(n.ticket) : null,
+    })),
+  );
+  if (error) throw error;
+  const { error: e2 } = await db.from("method_requests").insert([
+    { number: "DEM-001", requested_on: d(10, 1), service_id: r("service", "Achats"), subject: "Liste des pièces à approvisionner pour 3 CP2", closed_on: d(10, 6) },
+    { number: "DEM-002", requested_on: d(10, 20), service_id: r("service", "Qualité"), subject: "Plan de contrôle du plateau de mesure", closed_on: d(11, 3) },
+    { number: "DEM-003", requested_on: d(11, 17), service_id: r("service", "Bureau d'études"), subject: "Revue de la gamme V3 avant lancement", closed_on: null },
+  ]);
+  if (e2) throw e2;
+  console.log(`✔ ${ncs.length} non-conformités et 3 demandes de démonstration`);
 }
 
 // ---------------------------------------------------------------------------
@@ -473,6 +499,13 @@ async function main() {
 
   await ensureContacts();
   await seedTickets(ops, methode);
+  await seedIndicators();
+
+  const excelArg = process.argv.indexOf("--excel");
+  if (excelArg > 0 && process.argv[excelArg + 1]) {
+    const { importExcelFile } = await import("./import-excel");
+    await importExcelFile(db, process.argv[excelArg + 1], { replace: false, importSettings: true });
+  }
 
   console.log(`\nMot de passe de tous les comptes de démonstration : ${PASSWORD}`);
   console.log("⚠ En production, utilisez « npm run seed -- --prod » (aucun mot de passe de démonstration).");

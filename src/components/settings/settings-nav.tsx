@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Database, Gauge, LayoutDashboard, ListChecks, Mail, Palette, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { Database, Gauge, LayoutDashboard, ListChecks, Mail, Palette, ScrollText, ShieldCheck, Target, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS_SECTIONS = [
@@ -13,7 +13,8 @@ export const SETTINGS_SECTIONS = [
   { href: "formulaire", label: "Formulaire de ticket", icon: ScrollText, hint: "Champs de la trame" },
   { href: "emails", label: "E-mails et notifications", icon: Mail, hint: "Destinataires, contacts, modèles" },
   { href: "apparence", label: "Apparence", icon: Palette, hint: "Logo, nom, couleur" },
-  { href: "dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "KPI, graphiques, objectifs" },
+  { href: "indicateurs", label: "Indicateurs Méthodes", icon: Target, hint: "Objectifs, seuils, listes" },
+  { href: "dashboard", label: "Dashboard tickets", icon: LayoutDashboard, hint: "KPI, graphiques, objectifs" },
   { href: "donnees", label: "Données", icon: Database, hint: "Export, archivage, journal" },
 ] as const;
 

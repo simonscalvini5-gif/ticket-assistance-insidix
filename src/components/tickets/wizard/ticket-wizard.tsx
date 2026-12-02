@@ -36,7 +36,7 @@ type Props = WizardLists & {
   types: WizardType[];
   criticalities: WizardCriticality[];
   fields: FormField[];
-  defaults: Pick<TicketDraft, "workshop_id" | "workstation_id" | "machine_id">;
+  defaults: Pick<TicketDraft, "workshop_id" | "workstation_id" | "machine_id" | "version_id" | "requesting_service_id">;
   preselectedTypeId?: string | null;
 };
 
@@ -48,7 +48,7 @@ export function TicketWizard(props: Props) {
   const { types, criticalities, fields, userId } = props;
   const router = useRouter();
   const draftKey = `tdm-brouillon-${userId}`;
-  const lists: WizardLists = { workshops: props.workshops, workstations: props.workstations, machines: props.machines };
+  const lists: WizardLists = { versions: props.versions, services: props.services, workshops: props.workshops, workstations: props.workstations, machines: props.machines };
 
   const [draft, setDraft] = useState<TicketDraft>(() => ({
     ...emptyDraft(),
@@ -540,7 +540,8 @@ function Recap({
   steps: WizardStep[];
 }) {
   const name = (arr: { id: string; name: string }[], id: string | null) => arr.find((x) => x.id === id)?.name;
-  const location = [name(lists.workshops, draft.workshop_id), name(lists.workstations, draft.workstation_id), name(lists.machines, draft.machine_id)]
+  const version = lists.versions.find((v) => v.id === draft.version_id)?.label;
+  const location = [name(lists.workshops, draft.workshop_id), name(lists.workstations, draft.workstation_id), name(lists.machines, draft.machine_id), version ? `version ${version}` : null]
     .filter(Boolean)
     .join(" › ");
 
@@ -551,7 +552,10 @@ function Recap({
         case "workshop_id":
         case "workstation_id":
         case "machine_id":
+        case "version_id":
           return null;
+        case "requesting_service_id":
+          return lists.services.find((x) => x.id === draft.requesting_service_id)?.label ?? null;
         case "started_at":
           return draft.started_at ? formatDateTime(draft.started_at) : null;
         case "frequency":

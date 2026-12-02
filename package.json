@@ -12,9 +12,12 @@
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
-    "test:integration": "INTEGRATION=1 vitest run tests/integration"
+    "test:integration": "INTEGRATION=1 vitest run tests/integration",
+    "import:excel": "tsx scripts/import-excel.ts"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-semi-condensed": "^5.3.0",
     "@react-three/fiber": "^9.8.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

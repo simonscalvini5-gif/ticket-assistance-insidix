@@ -56,6 +56,10 @@ const LIST_SCHEMAS = {
     color: hex,
     is_suggestion: z.boolean(),
   }),
+  ref_items: z.object({
+    label: z.string().trim().min(1, "Libellé obligatoire.").max(80),
+    list: z.enum(["version", "anomaly_cause", "nc_cause", "nc_origin", "service"]),
+  }),
   criticality_levels: z.object({
     label: z.string().trim().min(1, "Libellé obligatoire.").max(40),
     description: z.string().trim().max(200).nullable(),
@@ -73,6 +77,7 @@ const SECTION: Record<ListTable, string> = {
   resolution_causes: "listes",
   request_types: "listes",
   criticality_levels: "criticite",
+  ref_items: "indicateurs",
 };
 
 function slug(s: string) {
@@ -355,10 +360,18 @@ const generalSchema = z.object({
   archive_after_days: z.number().int().min(7).max(3650),
 });
 
-export async function saveAppSettings(key: "appearance" | "dashboard" | "general", value: unknown) {
+const indicatorItem = z.object({ objective: z.number().min(0).max(100000), alert: z.number().min(0).max(100000), sense: z.enum(["hausse", "baisse"]) });
+const indicatorsSchema = z.object({
+  year: z.number().int().min(2000).max(2100),
+  delay_mode: z.enum(["calendaires", "ouvres"]),
+  include_suggestions: z.boolean(),
+  items: z.record(z.enum(["delai_respect", "qualite_anomalies", "reactivite_delai", "reactivite_attente", "nc_delai", "nc_volume", "nc_ratio"]), indicatorItem),
+});
+
+export async function saveAppSettings(key: "appearance" | "dashboard" | "general" | "indicators", value: unknown) {
   return runAction(async () => {
     await assertPermission("access_settings");
-    const schema = key === "appearance" ? appearanceSchema : key === "dashboard" ? dashboardSchema : generalSchema;
+    const schema = key === "appearance" ? appearanceSchema : key === "dashboard" ? dashboardSchema : key === "indicators" ? indicatorsSchema : generalSchema;
     const parsed = schema.safeParse(value);
     if (!parsed.success) throw new ActionError(parsed.error.issues[0].message);
     const supabase = await createClient();
@@ -368,6 +381,7 @@ export async function saveAppSettings(key: "appearance" | "dashboard" | "general
     const { error } = await supabase.from("app_settings").update({ value: merged as NonNullable<Json> }).eq("key", key);
     if (error) throw new ActionError(friendlyError(error));
     revalidatePath("/", "layout");
+    revalidatePath("/methode/dashboard");
   }, "Réglages enregistrés");
 }
 

@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AppFooter } from "@/components/layout/app-footer";
 import { AppHeader } from "@/components/layout/app-header";
 import { MobileNav } from "@/components/layout/app-nav";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
@@ -13,7 +14,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <AppHeader user={user} appearance={appearance} items={items} />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-32 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
+      <AppFooter siteName={appearance.site_name} />
       <MobileNav items={items} />
       <Suspense>
         <QueryToasts />

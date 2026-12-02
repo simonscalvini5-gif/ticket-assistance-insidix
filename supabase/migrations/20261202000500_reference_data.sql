@@ -46,15 +46,15 @@ insert into public.criticality_levels (code, label, description, emoji, color, t
 
 -- Causes de résolution
 insert into public.resolution_causes (label, position) values
-  ('Usure / casse mécanique', 1),
-  ('Défaut électrique', 2),
-  ('Réglage / paramétrage', 3),
-  ('Erreur de manipulation', 4),
-  ('Matière / composant non conforme', 5),
-  ('Outillage défectueux', 6),
-  ('Méthode / mode opératoire', 7),
+  ('Nomenclature', 1),
+  ('Gamme de montage', 2),
+  ('Plan / cotation', 3),
+  ('Méthode / process', 4),
+  ('Outillage', 5),
+  ('Composant / fournisseur', 6),
+  ('Réglage / paramétrage', 7),
   ('Logiciel / informatique', 8),
-  ('Manque de formation', 9),
+  ('Formation', 9),
   ('Autre', 10);
 
 -- Trame du formulaire (champs natifs ; les champs personnalisés s'ajoutent depuis « Paramètres »)
@@ -134,7 +134,7 @@ insert into public.app_settings (key, value) values
   ('appearance', jsonb_build_object(
     'site_name', 'TDM Assistance',
     'welcome_message', 'Bienvenue sur l''espace tickets de l''atelier TDM. Signalez un problème ou proposez une amélioration en moins de 2 minutes.',
-    'primary_color', '#2563eb',
+    'primary_color', '#1f3f84',
     'logo_url', null
   )),
   ('dashboard', jsonb_build_object(

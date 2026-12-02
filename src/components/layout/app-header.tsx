@@ -7,15 +7,20 @@ import { DesktopNav } from "./app-nav";
 import type { NavItem } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
+/** En-tête blanc (charte TDM by Insidix) : logo, navigation centrée soulignée en jaune, compte. */
 export function AppHeader({ user, appearance, items }: { user: CurrentUser; appearance: Appearance; items: NavItem[] }) {
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
-      <div className="glass mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-3xl pl-3 pr-2 sm:pl-4">
-        <Link href="/" className="min-w-0 rounded-xl" aria-label="Accueil">
-          <BrandLogo logoUrl={appearance.logo_url} siteName={appearance.site_name} size={40} className="[&>span]:hidden sm:[&>span]:inline" />
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/90 dark:bg-[#0b1730]/95">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-4 sm:px-6 lg:h-[84px] lg:px-8">
+        <Link href="/" className="shrink-0 rounded-lg" aria-label="Accueil">
+          <BrandLogo logoUrl={appearance.logo_url} height={40} className="hidden dark:hidden sm:block" />
+          <BrandLogo logoUrl={appearance.logo_url} height={32} className="sm:hidden dark:hidden" />
+          <BrandLogo variant="white" height={36} className="hidden dark:block" />
         </Link>
         <DesktopNav items={items} />
-        <UserMenu name={user.fullName} email={user.email} roleLabel={ROLE_LABELS[user.role]} />
+        <div className="ml-auto lg:ml-0">
+          <UserMenu name={user.fullName} email={user.email} roleLabel={ROLE_LABELS[user.role]} />
+        </div>
       </div>
     </header>
   );

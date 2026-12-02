@@ -10,6 +10,8 @@ import { ChipPicker, NumberStepper, YesNo } from "./inputs";
 import { PhotoPicker } from "./photo-picker";
 
 export type WizardLists = {
+  versions: { id: string; label: string }[];
+  services: { id: string; label: string }[];
   workshops: { id: string; name: string }[];
   workstations: { id: string; name: string; workshop_id: string | null }[];
   machines: { id: string; name: string; workstation_id: string | null }[];
@@ -89,6 +91,32 @@ export function FieldRenderer({ field, draft, update, error, lists, files, setFi
           />,
         );
       }
+      case "version_id":
+        if (lists.versions.length === 0) return null;
+        return wrap(
+          <ChipPicker
+            ariaLabel={field.label}
+            columns="grid-cols-3 sm:grid-cols-4 lg:grid-cols-6"
+            options={lists.versions.map((v) => ({ value: v.id, label: v.label }))}
+            value={draft.version_id}
+            allowNone={!required}
+            noneLabel="Je ne sais pas"
+            onChange={(v) => update({ version_id: (v as string | null) ?? null })}
+          />,
+        );
+      case "requesting_service_id":
+        if (lists.services.length === 0) return null;
+        return wrap(
+          <ChipPicker
+            ariaLabel={field.label}
+            columns="grid-cols-2 sm:grid-cols-3"
+            options={lists.services.map((v) => ({ value: v.id, label: v.label }))}
+            value={draft.requesting_service_id}
+            allowNone={!required}
+            noneLabel="Non précisé"
+            onChange={(v) => update({ requesting_service_id: (v as string | null) ?? null })}
+          />,
+        );
       case "title":
         return wrap(
           <div className="relative">

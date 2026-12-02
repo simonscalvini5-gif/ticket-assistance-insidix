@@ -74,6 +74,7 @@ function Gear({
 }
 
 function LogoHub({ url, depth }: { url: string; depth: number }) {
+  // Moyeu : disque blanc portant le logo TDM (texture carrée dédiée)
   // Texture créée et configurée au même endroit (chargement asynchrone géré par Three.js)
   const texture = useMemo(() => {
     const t = new THREE.TextureLoader().load(url);
@@ -82,13 +83,13 @@ function LogoHub({ url, depth }: { url: string; depth: number }) {
   }, [url]);
   return (
     <mesh position={[0, 0, depth / 2 + 0.07]}>
-      <planeGeometry args={[1.05, 1.05]} />
+      <circleGeometry args={[0.78, 64]} />
       <meshBasicMaterial map={texture} transparent toneMapped={false} />
     </mesh>
   );
 }
 
-function Scene({ color, logoUrl }: { color: string; logoUrl: string }) {
+function Scene({ logoUrl }: { logoUrl: string }) {
   const group = useRef<THREE.Group>(null);
   const mainSpeed = 0.35;
   useFrame((state) => {
@@ -102,17 +103,17 @@ function Scene({ color, logoUrl }: { color: string; logoUrl: string }) {
   return (
     <group ref={group}>
       <group>
-        <Gear teeth={16} radius={1.3} depth={0.35} color={color} speed={mainSpeed} position={[0, 0, 0]} hole={0} />
+        <Gear teeth={16} radius={1.3} depth={0.35} color="#dfe6f2" speed={mainSpeed} position={[0, 0, 0]} hole={0} metalness={0.55} />
         <LogoHub url={logoUrl} depth={0.35} />
       </group>
-      <Gear teeth={10} radius={0.82} depth={0.3} color="#e2e8f0" speed={-mainSpeed * 1.6} position={[1.93, 0.98, -0.12]} metalness={0.45} />
-      <Gear teeth={8} radius={0.62} depth={0.26} color="#a5b4fc" speed={-mainSpeed * 2} position={[-1.5, -1.3, -0.2]} metalness={0.45} />
+      <Gear teeth={10} radius={0.82} depth={0.3} color="#f2b705" speed={-mainSpeed * 1.6} position={[1.93, 0.98, -0.12]} metalness={0.35} />
+      <Gear teeth={8} radius={0.62} depth={0.26} color="#7fb2e5" speed={-mainSpeed * 2} position={[-1.5, -1.3, -0.2]} metalness={0.45} />
     </group>
   );
 }
 
 /** Engrenage 3D animé (page d'accueil / connexion). Suit légèrement le pointeur. */
-export default function Gear3D({ color = "#2563eb", logoUrl = "/logo-tdm.png" }: { color?: string; logoUrl?: string }) {
+export default function Gear3D({ color = "#1f3f84", logoUrl = "/logo-hub.png" }: { color?: string; logoUrl?: string }) {
   return (
     <Canvas
       dpr={[1, 2]}
@@ -123,9 +124,10 @@ export default function Gear3D({ color = "#2563eb", logoUrl = "/logo-tdm.png" }:
       <ambientLight intensity={0.75} />
       <directionalLight position={[4, 5, 6]} intensity={2.4} />
       <directionalLight position={[-5, -2, 3]} intensity={0.9} color="#a5b4fc" />
-      <pointLight position={[0, 0, 3]} intensity={12} distance={8} color={color} />
+      <pointLight position={[0, 0, 3]} intensity={10} distance={8} color="#9cc4ff" />
+      <pointLight position={[-3, 2, 2]} intensity={6} distance={9} color={color} />
       <hemisphereLight args={["#ffffff", "#1e293b", 0.6]} />
-      <Scene color={color} logoUrl={logoUrl} />
+      <Scene logoUrl={logoUrl} />
     </Canvas>
   );
 }

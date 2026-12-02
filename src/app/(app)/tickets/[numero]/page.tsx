@@ -38,6 +38,7 @@ export default async function TicketPage({ params }: Params) {
     assign: can(user, "assign_ticket"),
     close: can(user, "close_ticket"),
     delete: can(user, "delete_ticket"),
+    indicators: can(user, "manage_indicators"),
   };
   const isStaff = perms.edit || perms.assign || perms.close;
 
@@ -274,7 +275,9 @@ export default async function TicketPage({ params }: Params) {
 
           <SideCard icon={<MapPin className="size-4" />} title="Localisation">
             <Info label="Atelier › poste › machine" value={ticketLocation(ticket)} />
+            <Info label="Version" value={ticket.version?.label} />
             <Info label="Référence pièce / OF" value={ticket.part_reference} />
+            <Info label="Service demandeur" value={ticket.service?.label} />
           </SideCard>
 
           {!isSuggestion && (

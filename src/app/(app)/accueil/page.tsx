@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CircleCheck, Inbox, ListTodo, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, CircleCheck, Inbox, ListTodo, Plus } from "lucide-react";
 import { TicketCard } from "@/components/tickets/ticket-card";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
-import { EmptyState } from "@/components/ui/misc";
+import { EmptyState, PageHeader } from "@/components/ui/misc";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { can, requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
@@ -43,44 +43,39 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="space-y-8">
-      <section className="flex flex-col gap-1">
-        <p className="text-sm font-semibold capitalize text-subtle">{formatDate(new Date(), "EEEE d MMMM")}</p>
-        <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-4xl">
-          {hello} <span className="text-brand-gradient">{user.firstName || user.fullName}</span> 👋
-        </h1>
-      </section>
-
-      {can(user, "create_ticket") && (
-        <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <Link href="/tickets/nouveau" className="block rounded-4xl" aria-label="Créer un ticket">
-            <TiltCard intensity={7} depth={40}>
-              <div className="bg-brand-gradient relative flex h-full min-h-48 items-center gap-6 overflow-hidden rounded-4xl p-7 text-white shadow-[0_30px_60px_-25px_var(--brand)] sm:p-9">
-                <div className="absolute -right-10 -top-16 size-64 rounded-full bg-white/15 blur-2xl" aria-hidden />
-                <div className="absolute -bottom-20 left-1/3 size-56 rounded-full bg-fuchsia-400/25 blur-3xl" aria-hidden />
-                <span className="relative grid size-20 shrink-0 place-items-center rounded-3xl bg-white/20 shadow-inner ring-1 ring-white/40 backdrop-blur sm:size-24">
-                  <Plus className="size-11 sm:size-12" strokeWidth={2.6} />
-                </span>
-                <span className="relative">
-                  <span className="block text-3xl font-extrabold tracking-tight sm:text-4xl">Créer un ticket</span>
-                  <span className="mt-2 block text-base text-white/85 sm:text-lg">Problème, demande d&apos;aide ou idée — moins de 2 minutes</span>
-                </span>
-                <ArrowRight className="relative ml-auto hidden size-8 shrink-0 sm:block" />
-              </div>
-            </TiltCard>
-          </Link>
-
-          <div className="glass rounded-4xl p-5">
-            <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-fg">
-              <Sparkles className="size-4 text-brand" /> Accès rapide
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
+      <PageHeader
+        eyebrow={formatDate(new Date(), "EEEE d MMMM")}
+        title={
+          <>
+            {hello} {user.firstName || user.fullName}
+          </>
+        }
+        description="Un problème, une question ou une idée ? Créez un ticket : le Bureau Méthode est prévenu immédiatement."
+      >
+        {can(user, "create_ticket") && (
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_1.4fr]">
+            <Link href="/tickets/nouveau" className="block rounded-3xl" aria-label="Créer un ticket">
+              <TiltCard intensity={7} depth={36}>
+                <div className="relative flex h-full min-h-40 items-center gap-5 overflow-hidden rounded-3xl bg-accent p-6 text-[#1f2a44] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.5)] sm:p-7">
+                  <span className="grid size-[4.5rem] shrink-0 place-items-center rounded-2xl bg-[#1f2a44] text-accent shadow-inner sm:size-20">
+                    <Plus className="size-10 sm:size-11" strokeWidth={2.6} />
+                  </span>
+                  <span>
+                    <span className="font-head block text-3xl font-bold leading-none sm:text-4xl">Créer un ticket</span>
+                    <span className="mt-2 block text-base font-medium text-[#1f2a44]/80">Moins de 2 minutes · photo possible</span>
+                  </span>
+                  <ArrowRight className="ml-auto hidden size-8 shrink-0 sm:block" />
+                </div>
+              </TiltCard>
+            </Link>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" style={{ perspective: 700 }}>
               {(types ?? []).slice(0, 8).map((t) => (
                 <Link
                   key={t.id}
                   href={`/tickets/nouveau?type=${t.code}`}
-                  className="flex min-h-14 items-center gap-2.5 rounded-2xl bg-surface-strong/70 px-3 py-2 text-sm font-semibold text-fg ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]"
+                  className="glass-on-dark group flex min-h-[4.5rem] items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-medium text-white transition hover:-translate-y-1 hover:bg-white/15 active:scale-[0.98]"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: t.color }}>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl text-white shadow-md transition group-hover:scale-110" style={{ backgroundColor: t.color }}>
                     <DynamicIcon name={t.icon} className="size-5" />
                   </span>
                   <span className="line-clamp-2 leading-tight">{t.label}</span>
@@ -88,8 +83,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               ))}
             </div>
           </div>
-        </section>
-      )}
+        )}
+      </PageHeader>
 
       {can(user, "view_all_tickets") && (
         <Link
@@ -111,7 +106,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold tracking-tight text-fg">Mes tickets</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-fg">Mes tickets</h2>
           <div className="inline-flex rounded-2xl bg-sunken p-1" role="tablist">
             {VIEWS.map((v) => (
               <Link
@@ -122,7 +117,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 scroll={false}
                 className={cn(
                   "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition",
-                  view === v.key ? "bg-surface-strong text-fg shadow" : "text-subtle hover:text-fg",
+                  view === v.key ? "bg-surface-strong text-brand shadow" : "text-subtle hover:text-fg",
                 )}
               >
                 {v.label}

@@ -12,6 +12,7 @@ export const PERMISSIONS = [
   "view_dashboard",
   "export_data",
   "access_settings",
+  "manage_indicators",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

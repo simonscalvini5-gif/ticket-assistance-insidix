@@ -6,10 +6,10 @@ import { FREQUENCY_LABELS, GAIN_LABELS } from "./status";
 type Client = SupabaseClient<Database>;
 
 export const TICKET_SELECT =
-  "*, request_type:request_types(id, code, label, icon, color, is_suggestion), criticality:criticality_levels(id, code, label, color, emoji, target_minutes, position), workshop:workshops(id, name), workstation:workstations(id, name), machine:machines(id, name), cause:resolution_causes(id, label), assignee:profiles!tickets_assigned_to_fkey(id, first_name, last_name, email), creator:profiles!tickets_created_by_fkey(id, first_name, last_name, email, active)";
+  "*, request_type:request_types(id, code, label, icon, color, is_suggestion), criticality:criticality_levels(id, code, label, color, emoji, target_minutes, position), workshop:workshops(id, name), workstation:workstations(id, name), machine:machines(id, name), cause:resolution_causes(id, label), version:ref_items!tickets_version_id_fkey(id, label), service:ref_items!tickets_requesting_service_id_fkey(id, label), assignee:profiles!tickets_assigned_to_fkey(id, first_name, last_name, email), creator:profiles!tickets_created_by_fkey(id, first_name, last_name, email, active)";
 
 export const TICKET_LIST_SELECT =
-  "id, number, title, status, created_at, updated_at, due_at, taken_at, resolved_at, closed_at, target_minutes, production_stopped, downtime_minutes, archived, created_by, created_by_name, assigned_to, request_type:request_types(id, code, label, icon, color, is_suggestion), criticality:criticality_levels(id, code, label, color, emoji, target_minutes, position), workshop:workshops(id, name), workstation:workstations(id, name), machine:machines(id, name), assignee:profiles!tickets_assigned_to_fkey(id, first_name, last_name, email)";
+  "id, number, title, status, created_at, updated_at, due_at, taken_at, resolved_at, closed_at, target_minutes, production_stopped, downtime_minutes, archived, created_by, created_by_name, assigned_to, request_type:request_types(id, code, label, icon, color, is_suggestion), criticality:criticality_levels(id, code, label, color, emoji, target_minutes, position), workshop:workshops(id, name), workstation:workstations(id, name), machine:machines(id, name), version:ref_items!tickets_version_id_fkey(id, label), assignee:profiles!tickets_assigned_to_fkey(id, first_name, last_name, email)";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- utilisé pour dériver les types
 const fullQuery = (c: Client) => c.from("tickets").select(TICKET_SELECT);
@@ -31,8 +31,10 @@ export function ticketLocation(t: {
   workshop?: { name: string } | null;
   workstation?: { name: string } | null;
   machine?: { name: string } | null;
+  version?: { label: string } | null;
 }) {
-  return [t.workshop?.name, t.workstation?.name, t.machine?.name].filter(Boolean).join(" › ") || "—";
+  const machine = t.machine?.name ? (t.version?.label ? `${t.machine.name} ${t.version.label}` : t.machine.name) : null;
+  return [t.workshop?.name, t.workstation?.name, machine].filter(Boolean).join(" › ") || "—";
 }
 
 /** Description complète en texte (e-mails, transfert, exports). */
@@ -73,6 +75,7 @@ export function ticketSummaryText(t: TicketFull): string {
     `Type : ${t.request_type?.label ?? "—"}`,
     `Criticité : ${t.criticality?.label ?? "—"}`,
     `Localisation : ${ticketLocation(t)}`,
+    t.service?.label ? `Service demandeur : ${t.service.label}` : null,
     t.part_reference ? `Référence pièce / OF : ${t.part_reference}` : null,
     `Créé par ${t.created_by_name ?? "—"} le ${formatDateTime(t.created_at)}`,
     "",

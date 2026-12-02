@@ -159,6 +159,128 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"method_documents": {
+                  Row: {
+                    "available_date": string | null,"comment": string | null,"created_at": string,"created_by": string | null,"designation": string | null,"id": string,"machine_id": string,"planned_date": string,"reference": string | null,"updated_at": string,"version_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "available_date"?: string | null,"comment"?: string | null,"created_at"?: string,"created_by"?: string | null,"designation"?: string | null,"id"?: string,"machine_id": string,"planned_date": string,"reference"?: string | null,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Update: {
+                    "available_date"?: string | null,"comment"?: string | null,"created_at"?: string,"created_by"?: string | null,"designation"?: string | null,"id"?: string,"machine_id"?: string,"planned_date"?: string,"reference"?: string | null,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "method_documents_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "method_documents_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "method_documents_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"method_requests": {
+                  Row: {
+                    "closed_on": string | null,"comment": string | null,"created_at": string,"created_by": string | null,"id": string,"number": string | null,"requested_on": string,"service_id": string | null,"subject": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_on"?: string | null,"comment"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"number"?: string | null,"requested_on": string,"service_id"?: string | null,"subject"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "closed_on"?: string | null,"comment"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"number"?: string | null,"requested_on"?: string,"service_id"?: string | null,"subject"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "method_requests_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "method_requests_service_id_fkey"
+      columns: ["service_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"nc_counters": {
+                  Row: {
+                    "last_value": number,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_value"?: number,"year": number
+                  }
+                  Update: {
+                    "last_value"?: number,"year"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"nonconformities": {
+                  Row: {
+                    "action": string | null,"cause_id": string | null,"closed_on": string | null,"created_at": string,"created_by": string | null,"created_on": string,"description": string | null,"id": string,"machine_id": string,"number": string,"origin_id": string | null,"ticket_id": string | null,"updated_at": string,"version_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action"?: string | null,"cause_id"?: string | null,"closed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_on": string,"description"?: string | null,"id"?: string,"machine_id": string,"number"?: string,"origin_id"?: string | null,"ticket_id"?: string | null,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string | null,"cause_id"?: string | null,"closed_on"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_on"?: string,"description"?: string | null,"id"?: string,"machine_id"?: string,"number"?: string,"origin_id"?: string | null,"ticket_id"?: string | null,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nonconformities_cause_id_fkey"
+      columns: ["cause_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nonconformities_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nonconformities_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nonconformities_origin_id_fkey"
+      columns: ["origin_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nonconformities_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "nonconformities_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_recipients": {
                   Row: {
                     "active": boolean,"created_at": string,"criticality_id": string | null,"email": string,"id": string,"name": string | null,"request_type_id": string | null
@@ -218,6 +340,52 @@ isOneToOne: false
       referencedRelation: "workshops"
       referencedColumns: ["id"]
     }
+                  ]
+                },"quality_controls": {
+                  Row: {
+                    "anomalies": NonNullable<Json>,"anomalies_total": number,"comment": string | null,"control_date": string | null,"controlled": number,"created_at": string,"created_by": string | null,"id": string,"machine_id": string,"updated_at": string,"version_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anomalies"?: NonNullable<Json>,"anomalies_total"?: number,"comment"?: string | null,"control_date"?: string | null,"controlled": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"machine_id": string,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Update: {
+                    "anomalies"?: NonNullable<Json>,"anomalies_total"?: number,"comment"?: string | null,"control_date"?: string | null,"controlled"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"machine_id"?: string,"updated_at"?: string,"version_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quality_controls_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_controls_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quality_controls_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ref_items": {
+                  Row: {
+                    "created_at": string,"hidden": boolean,"id": string,"label": string,"list": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"hidden"?: boolean,"id"?: string,"label": string,"list": string,"position"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"hidden"?: boolean,"id"?: string,"label"?: string,"list"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"request_types": {
                   Row: {
@@ -361,14 +529,14 @@ isOneToOne: false
                   ]
                 },"tickets": {
                   Row: {
-                    "archived": boolean,"assigned_to": string | null,"attempted_actions": string | null,"closed_at": string | null,"created_at": string,"created_by": string | null,"created_by_name": string | null,"criticality_id": string,"custom_fields": NonNullable<Json>,"description": string | null,"downtime_minutes": number | null,"due_at": string | null,"frequency": Database["public"]['Enums']["ticket_frequency"] | null,"id": string,"machine_id": string | null,"number": string,"part_reference": string | null,"parts_impacted": number | null,"parts_scrapped": number | null,"people_impacted": number | null,"production_stopped": boolean,"rejection_reason": string | null,"request_type_id": string,"resolution_action": string | null,"resolution_cause_id": string | null,"resolved_at": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"suggestion_current": string | null,"suggestion_gain_details": string | null,"suggestion_gains": (string)[],"suggestion_proposal": string | null,"taken_at": string | null,"target_minutes": number | null,"time_spent_minutes": number | null,"title": string,"updated_at": string,"workshop_id": string | null,"workstation_id": string | null
+                    "archived": boolean,"assigned_to": string | null,"attempted_actions": string | null,"closed_at": string | null,"created_at": string,"created_by": string | null,"created_by_name": string | null,"criticality_id": string,"custom_fields": NonNullable<Json>,"description": string | null,"downtime_minutes": number | null,"due_at": string | null,"frequency": Database["public"]['Enums']["ticket_frequency"] | null,"id": string,"machine_id": string | null,"number": string,"part_reference": string | null,"parts_impacted": number | null,"parts_scrapped": number | null,"people_impacted": number | null,"production_stopped": boolean,"rejection_reason": string | null,"request_type_id": string,"requesting_service_id": string | null,"resolution_action": string | null,"resolution_cause_id": string | null,"resolved_at": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"suggestion_current": string | null,"suggestion_gain_details": string | null,"suggestion_gains": (string)[],"suggestion_proposal": string | null,"taken_at": string | null,"target_minutes": number | null,"time_spent_minutes": number | null,"title": string,"updated_at": string,"version_id": string | null,"workshop_id": string | null,"workstation_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived"?: boolean,"assigned_to"?: string | null,"attempted_actions"?: string | null,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"criticality_id": string,"custom_fields"?: NonNullable<Json>,"description"?: string | null,"downtime_minutes"?: number | null,"due_at"?: string | null,"frequency"?: Database["public"]['Enums']["ticket_frequency"] | null,"id"?: string,"machine_id"?: string | null,"number"?: string,"part_reference"?: string | null,"parts_impacted"?: number | null,"parts_scrapped"?: number | null,"people_impacted"?: number | null,"production_stopped"?: boolean,"rejection_reason"?: string | null,"request_type_id": string,"resolution_action"?: string | null,"resolution_cause_id"?: string | null,"resolved_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"suggestion_current"?: string | null,"suggestion_gain_details"?: string | null,"suggestion_gains"?: (string)[],"suggestion_proposal"?: string | null,"taken_at"?: string | null,"target_minutes"?: number | null,"time_spent_minutes"?: number | null,"title": string,"updated_at"?: string,"workshop_id"?: string | null,"workstation_id"?: string | null
+                    "archived"?: boolean,"assigned_to"?: string | null,"attempted_actions"?: string | null,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"criticality_id": string,"custom_fields"?: NonNullable<Json>,"description"?: string | null,"downtime_minutes"?: number | null,"due_at"?: string | null,"frequency"?: Database["public"]['Enums']["ticket_frequency"] | null,"id"?: string,"machine_id"?: string | null,"number"?: string,"part_reference"?: string | null,"parts_impacted"?: number | null,"parts_scrapped"?: number | null,"people_impacted"?: number | null,"production_stopped"?: boolean,"rejection_reason"?: string | null,"request_type_id": string,"requesting_service_id"?: string | null,"resolution_action"?: string | null,"resolution_cause_id"?: string | null,"resolved_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"suggestion_current"?: string | null,"suggestion_gain_details"?: string | null,"suggestion_gains"?: (string)[],"suggestion_proposal"?: string | null,"taken_at"?: string | null,"target_minutes"?: number | null,"time_spent_minutes"?: number | null,"title": string,"updated_at"?: string,"version_id"?: string | null,"workshop_id"?: string | null,"workstation_id"?: string | null
                   }
                   Update: {
-                    "archived"?: boolean,"assigned_to"?: string | null,"attempted_actions"?: string | null,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"criticality_id"?: string,"custom_fields"?: NonNullable<Json>,"description"?: string | null,"downtime_minutes"?: number | null,"due_at"?: string | null,"frequency"?: Database["public"]['Enums']["ticket_frequency"] | null,"id"?: string,"machine_id"?: string | null,"number"?: string,"part_reference"?: string | null,"parts_impacted"?: number | null,"parts_scrapped"?: number | null,"people_impacted"?: number | null,"production_stopped"?: boolean,"rejection_reason"?: string | null,"request_type_id"?: string,"resolution_action"?: string | null,"resolution_cause_id"?: string | null,"resolved_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"suggestion_current"?: string | null,"suggestion_gain_details"?: string | null,"suggestion_gains"?: (string)[],"suggestion_proposal"?: string | null,"taken_at"?: string | null,"target_minutes"?: number | null,"time_spent_minutes"?: number | null,"title"?: string,"updated_at"?: string,"workshop_id"?: string | null,"workstation_id"?: string | null
+                    "archived"?: boolean,"assigned_to"?: string | null,"attempted_actions"?: string | null,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"criticality_id"?: string,"custom_fields"?: NonNullable<Json>,"description"?: string | null,"downtime_minutes"?: number | null,"due_at"?: string | null,"frequency"?: Database["public"]['Enums']["ticket_frequency"] | null,"id"?: string,"machine_id"?: string | null,"number"?: string,"part_reference"?: string | null,"parts_impacted"?: number | null,"parts_scrapped"?: number | null,"people_impacted"?: number | null,"production_stopped"?: boolean,"rejection_reason"?: string | null,"request_type_id"?: string,"requesting_service_id"?: string | null,"resolution_action"?: string | null,"resolution_cause_id"?: string | null,"resolved_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"suggestion_current"?: string | null,"suggestion_gain_details"?: string | null,"suggestion_gains"?: (string)[],"suggestion_proposal"?: string | null,"taken_at"?: string | null,"target_minutes"?: number | null,"time_spent_minutes"?: number | null,"title"?: string,"updated_at"?: string,"version_id"?: string | null,"workshop_id"?: string | null,"workstation_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -402,10 +570,22 @@ isOneToOne: false
       referencedRelation: "request_types"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "tickets_requesting_service_id_fkey"
+      columns: ["requesting_service_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "tickets_resolution_cause_id_fkey"
       columns: ["resolution_cause_id"]
 isOneToOne: false
       referencedRelation: "resolution_causes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "ref_items"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tickets_workshop_id_fkey"

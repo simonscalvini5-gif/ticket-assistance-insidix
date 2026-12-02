@@ -1,6 +1,6 @@
 "use client";
 
-import { Forward, HelpCircle, Pencil, Trash2, UserCheck, UserPlus } from "lucide-react";
+import { Forward, HelpCircle, Pencil, ShieldAlert, Trash2, UserCheck, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -49,7 +49,7 @@ export type Contact = { id: string; name: string; email: string; organization: s
 type Props = {
   ticket: ActionTicket;
   currentUserId: string;
-  perms: { edit: boolean; assign: boolean; close: boolean; delete: boolean };
+  perms: { edit: boolean; assign: boolean; close: boolean; delete: boolean; indicators?: boolean };
   assignees: { id: string; name: string }[];
   causes: { id: string; label: string }[];
   contacts: Contact[];
@@ -172,6 +172,11 @@ export function TicketActions(props: Props) {
           <Button variant="ghost" onClick={() => setModal("edit")} icon={<Pencil className="size-4" />}>
             Modifier
           </Button>
+          {perms.indicators && (
+            <a href={`/methode/indicateurs?onglet=nc&depuis=${ticket.id}`} className="inline-flex h-11 items-center justify-start gap-2 rounded-[14px] px-5 text-[15px] font-medium text-muted transition hover:bg-fg/5 hover:text-fg">
+              <ShieldAlert className="size-4 text-pink-600" /> Créer une non-conformité
+            </a>
+          )}
           {perms.delete && (
             <ConfirmButton
               variant="ghost"

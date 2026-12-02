@@ -20,6 +20,8 @@ export const SYSTEM_FIELD_KEYS = [
   "workshop_id",
   "workstation_id",
   "machine_id",
+  "version_id",
+  "requesting_service_id",
   "part_reference",
   "title",
   "description",
@@ -78,6 +80,8 @@ export type TicketDraft = {
   workshop_id: string | null;
   workstation_id: string | null;
   machine_id: string | null;
+  version_id: string | null;
+  requesting_service_id: string | null;
   part_reference: string;
   title: string;
   description: string;
@@ -105,6 +109,8 @@ export function emptyDraft(): TicketDraft {
     workshop_id: null,
     workstation_id: null,
     machine_id: null,
+    version_id: null,
+    requesting_service_id: null,
     part_reference: "",
     title: "",
     description: "",

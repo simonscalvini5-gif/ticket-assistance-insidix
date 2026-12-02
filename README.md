@@ -92,7 +92,7 @@ Toutes les adresses et clés sont dans `.env.local` (local) ou dans les variable
 | `RESEND_API_KEY` | ✔* | Clé Resend (prioritaire si renseignée) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | ✔* | Serveur SMTP (si pas de Resend) |
 | `DEFAULT_NOTIFICATION_RECIPIENTS` | | Destinataires initiaux des nouveaux tickets (séparés par des virgules) ; modifiables ensuite dans Paramètres › E-mails |
-| `SEED_ADMINS` | seed | Administrateurs créés par `npm run seed`, ex. `Simon Scalvini <simon.scalvini@insidix.com>, Morgan Depontieux <morgan.depontieux@insidix.com>` |
+| `SEED_ADMINS` | seed | Administrateurs créés par `npm run seed`, ex. `Prénom Nom <prenom.nom@votre-domaine.fr>, Autre Admin <autre.admin@votre-domaine.fr>` (les deux administrateurs du cahier des charges) |
 | `SEED_TEST_EMAIL_DOMAIN`, `SEED_DEFAULT_PASSWORD` | seed | Comptes de démonstration uniquement |
 
 \* Resend **ou** SMTP. Sans aucun des deux, les e-mails sont simplement affichés dans la console du serveur.

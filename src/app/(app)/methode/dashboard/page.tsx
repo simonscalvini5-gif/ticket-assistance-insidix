@@ -1,121 +1,134 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FileSpreadsheet } from "lucide-react";
-import { DonutChart, ColumnChart, RankingChart, RecurringList, SuggestionsChart, TimelineChart } from "@/components/dashboard/charts";
-import { DashboardFilters } from "@/components/dashboard/dashboard-filters";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { ClipboardList, FileSpreadsheet } from "lucide-react";
 import { PdfExportButton } from "@/components/dashboard/pdf-export-button";
+import { MachineRateChart, MonthlyBarChart, NcByMachineChart, NcFlowChart, ParetoChart, StackedCausesChart } from "@/components/indicators/charts";
+import { DashboardTabs } from "@/components/indicators/dashboard-tabs";
+import { IndicatorFilters } from "@/components/indicators/filters";
+import { IndicatorCards } from "@/components/indicators/indicator-cards";
+import { MachineMatrix, MonthlyTable } from "@/components/indicators/tables";
 import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/misc";
 import { can, requirePermission } from "@/lib/auth";
-import { KPI_DEFS, PERIODS, type ChartKey, type KpiKey } from "@/lib/dashboard/definitions";
-import { loadDashboard, parseDashboardFilters } from "@/lib/dashboard/load";
-import { formatDate, formatDuration } from "@/lib/format";
-import { getDashboardSettings } from "@/lib/settings";
+import { INDICATORS, MONTHS } from "@/lib/indicators/definitions";
+import { getIndicatorSettings, loadIndicators, parseIndicatorFilters } from "@/lib/indicators/load";
 import { createClient } from "@/lib/supabase/server";
 import { withParams } from "@/lib/tickets/filters";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Indicateurs Méthodes" };
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
-export default async function DashboardPage({ searchParams }: { searchParams: SP }) {
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-col gap-1 border-b-2 border-accent/70 pb-2 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="font-head text-2xl font-bold text-fg">{title}</h2>
+        {note && <p className="text-sm text-subtle">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default async function IndicatorsDashboardPage({ searchParams }: { searchParams: SP }) {
   const [user, params] = await Promise.all([requirePermission("view_dashboard"), searchParams]);
-  const f = parseDashboardFilters(params);
   const supabase = await createClient();
-  const [data, settings, workshops, types, crits] = await Promise.all([
-    loadDashboard(supabase, f),
-    getDashboardSettings(),
-    supabase.from("workshops").select("id, name").order("position"),
-    supabase.from("request_types").select("id, label").order("position"),
-    supabase.from("criticality_levels").select("id, label").order("position"),
-  ]);
-
-  const kpis = settings.kpis.filter((k): k is KpiKey => k in KPI_DEFS);
-  const charts = new Set(settings.charts as ChartKey[]);
-  const o = settings.objectives;
-  const objectives: Partial<Record<KpiKey, { value: number; label: string }>> = {
-    on_time_rate: { value: o.on_time_rate, label: `≥ ${o.on_time_rate} %` },
-    avg_take: { value: o.avg_take_minutes, label: `≤ ${formatDuration(o.avg_take_minutes)}` },
-    avg_resolution: { value: o.avg_resolution_hours * 60, label: `≤ ${formatDuration(o.avg_resolution_hours * 60)}` },
-  };
-
-  const periodLabel = `${formatDate(data.range.from)} → ${formatDate(data.range.to)}`;
-  const scopeLabel = [
-    PERIODS.find((p) => p.key === f.period)?.label,
-    f.workshop && workshops.data?.find((w) => w.id === f.workshop)?.name,
-    f.type && types.data?.find((t) => t.id === f.type)?.label,
-    f.criticality && crits.data?.find((c) => c.id === f.criticality)?.label,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const settings = await getIndicatorSettings(supabase);
+  const filters = parseIndicatorFilters(params, settings);
+  const { dashboard: d, machines, versions, anomalyCauses, counts } = await loadIndicators(supabase, filters, settings);
+  const machineLabel = machines.find((m) => m.id === filters.machineId)?.label ?? "Toutes";
+  const versionLabel = versions.find((v) => v.id === filters.versionId)?.label ?? "Toutes";
+  const thisYear = new Date().getFullYear();
+  const years = Array.from(new Set([thisYear - 2, thisYear - 1, thisYear, settings.year, filters.year])).sort();
+  const monthLabel = `${MONTHS[filters.month - 1]} ${filters.year}`;
+  const causeColors = ["#7c3aed", "#a78bfa", "#c4b5fd", "#ddd6fe"];
 
   return (
     <div>
       <PageHeader
-        eyebrow="Pilotage"
-        title="Dashboard"
-        description={`${periodLabel} — ${data.tickets.length} ticket${data.tickets.length > 1 ? "s" : ""} créé${data.tickets.length > 1 ? "s" : ""} sur la période`}
+        eyebrow="Pilotage · Bureau Méthode"
+        title="Indicateurs Méthodes"
+        description={`Tableau de bord de performance · Machine : ${machineLabel} · Version : ${versionLabel} · Réactivité & NC : ${monthLabel}`}
         actions={
-          can(user, "export_data") && (
-            <>
-              <a href={`/api/export/dashboard${withParams(params, {})}`} className={buttonClasses("secondary", "md")}>
-                <FileSpreadsheet className="size-4 text-emerald-600" /> Excel
+          <>
+            {can(user, "manage_indicators") && (
+              <a href="/methode/indicateurs" className={buttonClasses("accent", "md")}>
+                <ClipboardList className="size-4" /> Saisir les données
               </a>
-              <PdfExportButton title="Dashboard TDM" subtitle={`${scopeLabel} - du ${formatDate(data.range.from)} au ${formatDate(data.range.to)}`} filename={`dashboard-${new Date().toISOString().slice(0, 10)}.pdf`} />
-            </>
-          )
+            )}
+            {can(user, "export_data") && (
+              <>
+                <a href={`/api/export/indicateurs${withParams(params, {})}`} className={buttonClasses("secondary", "md")}>
+                  <FileSpreadsheet className="size-4 text-emerald-600" /> Excel
+                </a>
+                <PdfExportButton title="Indicateurs Méthodes" subtitle={`Machine : ${machineLabel} - Version : ${versionLabel} - Réactivité & NC : ${monthLabel}`} filename={`indicateurs-methodes-${filters.year}-${String(filters.month).padStart(2, "0")}.pdf`} />
+              </>
+            )}
+          </>
         }
-      />
+      >
+        <DashboardTabs active="indicateurs" />
+        <Suspense>
+          <IndicatorFilters year={filters.year} month={filters.month} machines={machines} versions={versions} years={years} delayMode={filters.delayMode} />
+        </Suspense>
+      </PageHeader>
 
-      <Suspense>
-        <DashboardFilters
-          workshops={(workshops.data ?? []).map((w) => ({ id: w.id, label: w.name }))}
-          types={(types.data ?? []).map((t) => ({ id: t.id, label: t.label }))}
-          criticalities={(crits.data ?? []).map((c) => ({ id: c.id, label: c.label }))}
-        />
-      </Suspense>
+      <div id="dashboard-content" className="space-y-12">
+        <Section title="Indicateurs" note={`Délai & Qualité : toutes dates (filtres machine / version) · Réactivité & NC : mois de ${MONTHS[filters.month - 1].toLowerCase()}`}>
+          <IndicatorCards cards={d.cards} synthesis={d.synthesis} settings={settings} month={filters.month} year={filters.year} />
+          <p className="text-xs text-subtle">
+            Données : {counts.documents} document(s) attendu(s), {counts.controls} contrôle(s), {counts.requests} demande(s) ({counts.ticketRequests} tickets du site + {counts.manualRequests} saisies), {counts.ncs} non-conformité(s). Délais {filters.delayMode === "ouvres" ? "en jours ouvrés" : "en jours calendaires"}.
+          </p>
+        </Section>
 
-      <div id="dashboard-content" className="space-y-6">
-        <div data-kpi-grid className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
-          {kpis.map((k) => (
-            <KpiCard key={k} k={k} value={data.kpis[k]} previous={data.prevKpis[k]} objective={objectives[k]} />
-          ))}
-        </div>
+        <Section title="Délai & qualité par machine et version" note="Toutes dates · toutes machines et versions (indépendant des filtres)">
+          <div data-pdf-block className="glass rounded-3xl p-3 sm:p-4">
+            <MachineMatrix rows={d.matrix} versions={versions} settings={settings} />
+          </div>
+        </Section>
 
-        <div
-          className={
-            charts.has("timeline")
-              ? "grid gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(even)]:col-span-2"
-              : "grid gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2"
-          }
-        >
-          {charts.has("timeline") && <TimelineChart rows={data.timeline.rows} granularity={data.timeline.granularity} />}
-          {charts.has("by_type") && <DonutChart title="Par catégorie" description="Tickets créés sur la période" data={data.byType} />}
-          {charts.has("by_criticality") && <ColumnChart title="Par criticité" description="Tickets créés sur la période" data={data.byCriticality} />}
-          {charts.has("by_location") && (
-            <RankingChart
-              title="Par poste / machine"
-              description="Les 10 plus concernés"
-              datasets={[
-                { key: "machine", label: "Machines", data: data.byMachine },
-                { key: "poste", label: "Postes", data: data.byWorkstation },
-              ]}
+        <Section title="Délai & qualité – analyse par machine et cause" note={`Toutes dates · version : ${versionLabel} · causes filtrées sur machine : ${machineLabel}`}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <MachineRateChart
+              title="Respect des délais par machine"
+              data={d.byMachine.map((m) => ({ name: m.machine, value: m.delaiRate }))}
+              objective={settings.items.delai_respect.objective}
+              color={INDICATORS.delai_respect.color}
+              unit="%"
             />
-          )}
-          {charts.has("top_recurring") && <RecurringList items={data.recurring} />}
-          {charts.has("suggestions") && <SuggestionsChart rows={data.suggestions} />}
-          {charts.has("by_status") && <ColumnChart title="Répartition par statut" description="Tickets créés sur la période" data={data.byStatus} />}
-          {charts.has("downtime_by_machine") && (
-            <RankingChart
-              title="Temps d'arrêt par machine"
-              description="Cumul déclaré sur la période"
-              unit="minutes"
-              color="var(--series-4)"
-              datasets={[{ key: "downtime", label: "Machines", data: data.downtime }]}
+            <MachineRateChart
+              title="Taux d'anomalies par machine"
+              data={d.byMachine.map((m) => ({ name: m.machine, value: m.qualiteRate }))}
+              objective={settings.items.qualite_anomalies.objective}
+              color={INDICATORS.qualite_anomalies.color}
+              unit="%"
             />
-          )}
-        </div>
+            <ParetoChart title="Pareto – anomalies par cause première" description="Dossiers en anomalie, toutes dates" data={d.paretoAnomalies} color="#7c3aed" />
+            <StackedCausesChart
+              causes={anomalyCauses}
+              colors={causeColors}
+              data={d.byMachine.map((m) => ({ machine: m.machine, ...Object.fromEntries(anomalyCauses.map((c) => [c.id, m.anomaliesByCause[c.id] ?? 0])) }))}
+            />
+          </div>
+        </Section>
+
+        <Section title="Évolution mensuelle – réactivité & non-conformités" note="Vert = dans la cible · orange = vigilance · rouge = hors cible · mois analysé surligné">
+          <div data-pdf-block className="glass rounded-3xl p-3 sm:p-4">
+            <MonthlyTable evolution={d.evolution} settings={settings} month={filters.month} />
+          </div>
+        </Section>
+
+        <Section title="Tendances mensuelles" note={`Année ${filters.year}`}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <MonthlyBarChart title="Délai moyen de traitement des demandes (j)" rows={d.months.map((m) => ({ label: m.label, value: m.requestsAvgDelay }))} objective={settings.items.reactivite_delai.objective} color="#0891b2" unit="jours" />
+            <MonthlyBarChart title="Volume de demandes en attente" rows={d.months.map((m) => ({ label: m.label, value: m.requestsPending }))} objective={settings.items.reactivite_attente.objective} color="#67b7cf" unit="nb" />
+            <MonthlyBarChart title="Délai moyen de traitement des NC (j)" rows={d.months.map((m) => ({ label: m.label, value: m.ncAvgDelay }))} objective={settings.items.nc_delai.objective} color="#db2777" unit="jours" />
+            <NcFlowChart rows={d.months.map((m) => ({ label: m.label, created: m.ncCreated, closed: m.ncClosed, pending: m.ncPending }))} />
+            <ParetoChart title="Pareto – NC par cause première" description={`NC créées en ${filters.year}`} data={d.paretoNc} color="#db2777" />
+            <NcByMachineChart rows={d.byMachine.map((m) => ({ machine: m.machine, created: m.ncCreated, open: m.ncOpen }))} />
+          </div>
+        </Section>
       </div>
     </div>
   );
