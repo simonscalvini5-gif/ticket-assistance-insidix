@@ -212,6 +212,23 @@ Objets et textes modifiables dans **Paramètres › E-mails et notifications** (
 `{titre}`, `{criticite}`, `{lien}`…), avec aperçu et envoi de test. Chaque notification peut y être
 désactivée (sauf invitation, mot de passe, demande d'infos et transfert).
 
+**Sans nom de domaine (gratuit)** : le site est accessible à l'adresse fournie par Netlify (`https://<nom>.netlify.app`,
+nom modifiable dans *Site configuration › Change site name*). Pour les e-mails, utilisez un compte Gmail en SMTP :
+activez la validation en 2 étapes du compte Google, créez un **mot de passe d'application**
+(myaccount.google.com › Sécurité › Mots de passe des applications), puis :
+
+```bash
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=votre.compte@gmail.com
+SMTP_PASSWORD=<mot de passe d'application à 16 caractères>
+EMAIL_FROM="TDM Assistance <votre.compte@gmail.com>"
+```
+
+(Gmail limite à environ 500 e-mails par jour, largement suffisant.) Un compte Microsoft 365 de l'entreprise fonctionne
+aussi (`smtp.office365.com`, port 587, `SMTP_SECURE=false`) si le service informatique autorise l'envoi SMTP.
+
 **Resend** : vérifiez votre domaine d'envoi dans Resend, puis utilisez une adresse de ce domaine dans `EMAIL_FROM`.
 
 ## 8. Tests et qualité
