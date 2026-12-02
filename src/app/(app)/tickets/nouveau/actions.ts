@@ -76,7 +76,22 @@ export async function createTicket(draft: TicketDraft) {
     if (!crit || crit.hidden) throw new ActionError("Cette criticité n'est plus disponible.");
 
     const isSuggestion = type.is_suggestion;
-    const allFields = fields ?? [];
+    // Champs de liste dont la liste est vide : non exigés (cohérent avec l'assistant)
+    const [{ count: nWorkshops }, { count: nStations }, { count: nMachines }, { count: nVersions }, { count: nServices }] = await Promise.all([
+      supabase.from("workshops").select("id", { count: "exact", head: true }).eq("hidden", false),
+      supabase.from("workstations").select("id", { count: "exact", head: true }).eq("hidden", false),
+      supabase.from("machines").select("id", { count: "exact", head: true }).eq("hidden", false),
+      supabase.from("ref_items").select("id", { count: "exact", head: true }).eq("list", "version").eq("hidden", false),
+      supabase.from("ref_items").select("id", { count: "exact", head: true }).eq("list", "service").eq("hidden", false),
+    ]);
+    const empty: Record<string, boolean> = {
+      workshop_id: !nWorkshops,
+      workstation_id: !nStations,
+      machine_id: !nMachines,
+      version_id: !nVersions,
+      requesting_service_id: !nServices,
+    };
+    const allFields = (fields ?? []).filter((f) => !empty[f.key]);
     const errors = validateDraft(allFields, draft, isSuggestion);
     const firstError = Object.values(errors)[0];
     if (firstError) throw new ActionError(firstError);

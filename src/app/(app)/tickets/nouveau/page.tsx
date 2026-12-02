@@ -51,6 +51,18 @@ export default async function NewTicketPage({ searchParams }: { searchParams: Pr
 
   const preselected = params.type ? (types.data ?? []).find((t) => t.code === params.type)?.id : null;
 
+  // Une liste vide (ex. aucun atelier paramétré) ne doit pas bloquer la création : le champ est retiré
+  const emptyLists = new Set(
+    [
+      !(workshops.data ?? []).length && "workshop_id",
+      !(stations.data ?? []).length && "workstation_id",
+      !sortedMachines.length && "machine_id",
+      !versions.length && "version_id",
+      !services.length && "requesting_service_id",
+    ].filter(Boolean) as string[],
+  );
+  const usableFields = (fields.data ?? []).filter((f) => !emptyLists.has(f.key));
+
   return (
     <TicketWizard
       userId={user.id}
@@ -61,7 +73,7 @@ export default async function NewTicketPage({ searchParams }: { searchParams: Pr
       machines={sortedMachines}
       versions={versions}
       services={services}
-      fields={fields.data ?? []}
+      fields={usableFields}
       defaults={defaults}
       preselectedTypeId={preselected}
     />
