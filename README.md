@@ -226,8 +226,20 @@ SMTP_PASSWORD=<mot de passe d'application à 16 caractères>
 EMAIL_FROM="TDM Assistance <votre.compte@gmail.com>"
 ```
 
-(Gmail limite à environ 500 e-mails par jour, largement suffisant.) Un compte Microsoft 365 de l'entreprise fonctionne
-aussi (`smtp.office365.com`, port 587, `SMTP_SECURE=false`) si le service informatique autorise l'envoi SMTP.
+(Gmail limite à environ 500 e-mails par jour, largement suffisant.)
+
+**Avec une adresse d'entreprise (ex. @insidix.com)** :
+
+- *Messagerie Microsoft 365 / Outlook* : `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`,
+  `SMTP_USER` / `EMAIL_FROM` = l'adresse d'envoi (idéalement une boîte dédiée, ex. `tickets@…`), `SMTP_PASSWORD` = son mot
+  de passe (ou mot de passe d'application). Le service informatique doit autoriser l'« envoi SMTP authentifié » pour cette boîte.
+- *Messagerie Google Workspace* : mêmes réglages que Gmail ci-dessus, avec l'adresse de l'entreprise.
+- *Sans passer par le service informatique* : compte gratuit **Brevo** (300 e-mails/jour) — vérifiez votre adresse
+  d'entreprise comme expéditeur (lien de confirmation reçu par e-mail), puis `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`,
+  `SMTP_SECURE=false`, `SMTP_USER` / `SMTP_PASSWORD` = identifiants SMTP donnés par Brevo, `EMAIL_FROM` = votre adresse.
+  Sans authentification du domaine (DKIM), certains messages peuvent arriver dans les indésirables : faites un essai.
+
+Après la mise en ligne : **Paramètres › E-mails et notifications › un modèle › M'envoyer un test**.
 
 **Resend** : vérifiez votre domaine d'envoi dans Resend, puis utilisez une adresse de ce domaine dans `EMAIL_FROM`.
 
