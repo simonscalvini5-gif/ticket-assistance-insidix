@@ -167,7 +167,7 @@ comment on table public.ticket_counters is 'Compteur annuel pour la numérotatio
 
 create table public.tickets (
   id                      uuid primary key default gen_random_uuid(),
-  number                  text not null unique,
+  number                  text not null default '' unique,
   created_by              uuid references public.profiles (id) on delete set null,
   created_by_name         text,
   request_type_id         uuid not null references public.request_types (id),

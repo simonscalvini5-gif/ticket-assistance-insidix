@@ -10,6 +10,8 @@ const supabaseHost = (() => {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pas de fichier AGENTS.md généré automatiquement
+  agentRules: false,
   experimental: {
     // Envoi de photos depuis les formulaires serveur (demande d'infos externe)
     serverActions: { bodySizeLimit: "12mb" },

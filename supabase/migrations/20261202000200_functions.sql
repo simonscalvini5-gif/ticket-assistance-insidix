@@ -310,7 +310,7 @@ begin
       from public.profiles where id = new.created_by;
   end if;
 
-  if new.number is null then
+  if coalesce(new.number, '') = '' then
     v_year := extract(year from new.created_at at time zone 'Europe/Paris')::integer;
     select coalesce(nullif(upper(regexp_replace(value ->> 'ticket_prefix', '[^A-Za-z0-9]', '', 'g')), ''), 'TDM')
       into v_prefix from public.app_settings where key = 'general';
