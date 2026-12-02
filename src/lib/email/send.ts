@@ -52,6 +52,12 @@ export async function sendEmail(mail: Mail): Promise<SendResult> {
       return { ok: true, provider: "resend" };
     }
 
+    // SMTP renseigné mais mot de passe pas encore saisi : pas de tentative d'envoi (journal uniquement)
+    if (env.smtpHost && env.smtpUser && !env.smtpPassword) {
+      console.warn(`[e-mail non envoyé — SMTP_PASSWORD manquant] À : ${to.join(", ")} · Objet : ${mail.subject}`);
+      return { ok: true, provider: "console" };
+    }
+
     if (env.smtpHost) {
       smtpTransport ??= createTransport({
         host: env.smtpHost,
