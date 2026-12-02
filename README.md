@@ -230,6 +230,10 @@ EMAIL_FROM="TDM Assistance <votre.compte@gmail.com>"
 
 **Avec une adresse d'entreprise (ex. @insidix.com)** :
 
+- *Messagerie Infomaniak* (cas d'Insidix) : `SMTP_HOST=mail.infomaniak.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`,
+  `SMTP_USER` = l'adresse complète, `SMTP_PASSWORD` = le mot de passe de cette adresse e-mail (ou un mot de passe
+  d'application si la double authentification est activée), `EMAIL_FROM` = `TDM Assistance <la même adresse>`.
+  L'adresse d'expédition doit être celle qui s'authentifie.
 - *Messagerie Microsoft 365 / Outlook* : `SMTP_HOST=smtp.office365.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`,
   `SMTP_USER` / `EMAIL_FROM` = l'adresse d'envoi (idéalement une boîte dédiée, ex. `tickets@…`), `SMTP_PASSWORD` = son mot
   de passe (ou mot de passe d'application). Le service informatique doit autoriser l'« envoi SMTP authentifié » pour cette boîte.
