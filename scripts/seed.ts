@@ -88,7 +88,11 @@ async function ensureUser(p: {
   withPassword: boolean;
 }): Promise<string> {
   const { data: existing } = await db.from("profiles").select("id").eq("email", p.email).maybeSingle();
-  if (existing) return existing.id;
+  if (existing) {
+    // En production, relancer le script redonne un lien neuf si l'ancien a expiré.
+    if (!p.withPassword) await printPasswordLink(p.email);
+    return existing.id;
+  }
 
   const { data, error } = await db.auth.admin.createUser({
     email: p.email,
@@ -105,16 +109,18 @@ async function ensureUser(p: {
   });
   if (error || !data.user) throw new Error(`Création du compte ${p.email} impossible : ${error?.message}`);
 
-  if (!p.withPassword) {
-    const { data: link } = await db.auth.admin.generateLink({ type: "recovery", email: p.email });
-    const hashed = link?.properties?.hashed_token;
-    if (hashed) {
-      console.log(
-        `   ↳ Lien pour choisir le mot de passe de ${p.email} :\n     ${APP_URL}/auth/confirm?token_hash=${hashed}&type=recovery&next=/reinitialiser-mot-de-passe`,
-      );
-    }
-  }
+  if (!p.withPassword) await printPasswordLink(p.email);
   return data.user.id;
+}
+
+async function printPasswordLink(email: string) {
+  const { data: link } = await db.auth.admin.generateLink({ type: "recovery", email });
+  const hashed = link?.properties?.hashed_token;
+  if (hashed) {
+    console.log(
+      `   ↳ Lien pour choisir le mot de passe de ${email} (usage unique, durée fixée par Supabase) :\n     ${APP_URL}/auth/confirm?token_hash=${hashed}&type=recovery&next=/reinitialiser-mot-de-passe`,
+    );
+  }
 }
 
 async function ensureRecipients() {

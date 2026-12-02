@@ -117,7 +117,8 @@ npm run seed -- --prod
 ```
 
 Crée uniquement les administrateurs de `SEED_ADMINS` **sans mot de passe** et affiche pour chacun un
-lien pour choisir le mot de passe, ainsi que les destinataires automatiques par défaut.
+lien pour choisir le mot de passe, ainsi que les destinataires automatiques par défaut. Un lien expiré ?
+Relancez simplement la commande : elle ne recrée rien et affiche un lien neuf pour chaque administrateur.
 
 ### Comptes de démonstration (`npm run seed`)
 
@@ -196,6 +197,11 @@ npx netlify init                     # crée le site et le relie au dépôt
 npx netlify env:import .env.local    # importe les variables (vérifiez NEXT_PUBLIC_APP_URL)
 npx netlify deploy --build --prod
 ```
+
+> **Plan gratuit Netlify :** 300 crédits par mois, **partagés entre tous les sites du compte**. Chaque mise en
+> ligne en production en consomme (environ 15). Une fois le quota atteint, Netlify bloque toute nouvelle mise
+> en ligne (« Account credit usage exceeded ») jusqu'au début de la période suivante. Le site déjà en ligne
+> continue de fonctionner. Regroupez donc les modifications avant de publier.
 
 ## 7. E-mails
 
