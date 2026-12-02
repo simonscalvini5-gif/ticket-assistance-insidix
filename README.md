@@ -43,7 +43,7 @@ Le site est en français, responsive (PC, tablette d'atelier, smartphone), en mo
 
 ## 2. Stack technique
 
-- **Next.js 16** (App Router, Server Actions, `proxy.ts`) + **TypeScript** + **Tailwind CSS 4**
+- **Next.js 16** (App Router, Server Actions, `proxy.ts`) + **TypeScript** + **Tailwind CSS 4**, hébergé sur **Netlify**
 - **Supabase** : authentification, PostgreSQL avec **RLS par rôle**, stockage des photos
 - **Resend** (API) ou **SMTP** pour les e-mails
 - **Framer Motion** (animations, cartes inclinables), **React Three Fiber** (engrenage 3D)
@@ -79,7 +79,7 @@ Repartir de zéro : `npx supabase db reset && npm run seed`.
 
 ## 4. Variables d'environnement
 
-Toutes les adresses et clés sont dans `.env.local` (local) ou dans les variables du projet Vercel
+Toutes les adresses et clés sont dans `.env.local` (local) ou dans les variables du site Netlify
 (production) — **jamais dans le code**. Modèle complet : [`.env.example`](.env.example).
 
 | Variable | Obligatoire | Rôle |
@@ -87,7 +87,7 @@ Toutes les adresses et clés sont dans `.env.local` (local) ou dans les variable
 | `NEXT_PUBLIC_SUPABASE_URL` | ✔ | URL du projet Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✔ | Clé publique (anon) — les droits sont contrôlés par la RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✔ | Clé secrète, **côté serveur uniquement** (comptes, liens de réponse, envoi d'e-mails) |
-| `NEXT_PUBLIC_APP_URL` | ✔ | URL publique du site (liens dans les e-mails) |
+| `NEXT_PUBLIC_APP_URL` | ✔ | URL publique du site (liens dans les e-mails), ex. l'adresse Netlify |
 | `EMAIL_FROM` | ✔ | Expéditeur, ex. `TDM Assistance <tickets@votre-domaine.fr>` |
 | `RESEND_API_KEY` | ✔* | Clé Resend (prioritaire si renseignée) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` | ✔* | Serveur SMTP (si pas de Resend) |
@@ -133,33 +133,50 @@ Le script crée aussi 5 ateliers, leurs postes et machines, un carnet de contact
 (tous statuts, criticités, impacts, résolutions, demandes d'infos).
 ⚠ Ne lancez jamais le mode démonstration sur la base de production.
 
-## 6. Déploiement (Supabase + Vercel)
+## 6. Déploiement (Supabase + Netlify)
 
-### Supabase
+### Supabase (base de données, comptes, photos)
 
-1. Créez un projet sur [supabase.com](https://supabase.com) (région Europe conseillée).
-2. Appliquez le schéma :
+1. Créez un projet sur [supabase.com](https://supabase.com) (région **Paris / eu-west-3** conseillée).
+2. Appliquez le schéma depuis votre poste :
    ```bash
    npx supabase login
    npx supabase link --project-ref <ref-du-projet>
    npx supabase db push        # migrations : tables, RLS, fonctions, stockage, données de référence
    ```
 3. **Authentication › Sign In / Providers** : laissez *Email* activé, **désactivez « Allow new users to sign up »**.
-4. **Authentication › URL Configuration** : *Site URL* = l'URL du site ; *Redirect URLs* : `https://votre-site.fr/**`.
-5. **Authentication › Emails** (ou *Providers › Email*) : durée de validité des liens (OTP) = `86400` s
-   pour que les invitations restent valables 24 h.
-6. Récupérez l'URL et les clés dans **Project Settings › API**.
-
-### Vercel
-
-1. Importez le dépôt sur [vercel.com](https://vercel.com) (framework détecté : Next.js, aucune commande à changer).
-2. Renseignez les variables d'environnement (section 4) avec `NEXT_PUBLIC_APP_URL` = l'URL Vercel ou votre domaine.
-3. Déployez, puis lancez une fois en local, avec les variables de production :
+4. **Authentication › URL Configuration** : *Site URL* = l'adresse Netlify (ex. `https://tdm-assistance.netlify.app`) ;
+   *Redirect URLs* : `https://tdm-assistance.netlify.app/**`.
+5. Durée de validité des liens e-mail (OTP) : `86400` s (invitations valables 24 h).
+6. Récupérez l'URL et les clés dans **Project Settings › API**, mettez-les dans `.env.local`, puis :
    ```bash
-   npm run seed -- --prod
+   npm run seed -- --prod                                   # administrateurs (liens pour choisir le mot de passe)
+   npm run import:excel -- chemin/Indicateurs_Methodes.xlsx  # données du classeur Excel
    ```
-4. Ouvrez les liens affichés pour choisir les mots de passe des administrateurs, puis créez les autres
-   comptes depuis **Paramètres › Utilisateurs**.
+
+### Netlify (site web)
+
+Le fichier [`netlify.toml`](netlify.toml) contient déjà la configuration (Node 22, adaptateur Next.js officiel).
+
+**Option 1 – interface Netlify (recommandée, déploiement automatique à chaque modification) :**
+
+1. [app.netlify.com](https://app.netlify.com) › **Add new project › Import an existing project › GitHub** ›
+   dépôt `ticket-assistance-insidix`, branche à publier (ex. `main`).
+2. Les réglages de build sont repris de `netlify.toml` (ne rien changer).
+3. **Site configuration › Environment variables** : ajoutez les variables de la section 4
+   (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `NEXT_PUBLIC_APP_URL` = l'adresse Netlify, `EMAIL_FROM`, `RESEND_API_KEY` ou `SMTP_*`,
+   `DEFAULT_NOTIFICATION_RECIPIENTS`).
+4. **Deploys › Trigger deploy**. Pensez à reporter l'adresse finale dans Supabase (étape 4 ci-dessus).
+
+**Option 2 – ligne de commande depuis votre poste :**
+
+```bash
+npx netlify login
+npx netlify init                     # crée le site et le relie au dépôt
+npx netlify env:import .env.local    # importe les variables (vérifiez NEXT_PUBLIC_APP_URL)
+npx netlify deploy --build --prod
+```
 
 ## 7. E-mails
 
