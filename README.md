@@ -154,6 +154,25 @@ Le script crée aussi 5 ateliers, leurs postes et machines, un carnet de contact
    npm run import:excel -- chemin/Indicateurs_Methodes.xlsx  # données du classeur Excel
    ```
 
+### Sans ligne de commande (tout depuis les sites Supabase et Netlify)
+
+1. **Supabase › New project** : nom `tdm-assistance`, région **Paris (eu-west-3)**, mot de passe de base solide.
+2. **SQL Editor** : copiez-collez puis exécutez, **dans l'ordre**, les 6 fichiers du dossier
+   [`supabase/migrations`](supabase/migrations) (`…000100_schema.sql` → `…000600_indicateurs.sql`).
+3. **Authentication › Sign In / Providers** : désactivez « Allow new users to sign up ».
+   **Authentication › URL Configuration** : *Site URL* = l'adresse Netlify, *Redirect URLs* = `https://<adresse>.netlify.app/**`.
+4. **Authentication › Users › Add user › Create new user** pour chaque administrateur (e-mail + mot de passe,
+   « Auto Confirm User » coché), puis dans le **SQL Editor** :
+   ```sql
+   update public.profiles set role = 'admin', first_name = 'Prénom', last_name = 'Nom' where email = 'prenom.nom@domaine.fr';
+   ```
+5. **Project Settings › API Keys** (onglet « Legacy API keys ») : copiez l'URL du projet, la clé `anon` et la clé `service_role`.
+6. **Netlify › Site configuration › Environment variables** : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL` (adresse Netlify), `EMAIL_FROM`, `RESEND_API_KEY` (ou `SMTP_*`),
+   `DEFAULT_NOTIFICATION_RECIPIENTS` — puis **Deploys › Trigger deploy**.
+7. Connectez-vous avec un compte administrateur, puis **Indicateurs › Import / export** : importez le classeur
+   `Indicateurs_Methodes.xlsx`. Créez les autres comptes dans **Paramètres › Utilisateurs**.
+
 ### Netlify (site web)
 
 Le fichier [`netlify.toml`](netlify.toml) contient déjà la configuration (Node 22, adaptateur Next.js officiel).
