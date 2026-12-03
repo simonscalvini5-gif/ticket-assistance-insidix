@@ -50,7 +50,8 @@ export async function createUser(input: UserInput) {
     const actor = await assertPermission("access_settings");
     const parsed = userSchema.safeParse(input);
     if (!parsed.success) throw new ActionError(parsed.error.issues[0].message);
-    const v = parsed.data;
+    // Le droit « Paramètres » individuel n'a de sens que pour le Bureau Méthode (un opérateur ne voit que ses tickets).
+    const v = { ...parsed.data, can_manage_settings: parsed.data.role === "methode" && parsed.data.can_manage_settings };
     requireAdminFor(actor, v.role, v.can_manage_settings);
 
     const admin = createAdminClient();
@@ -83,6 +84,7 @@ export async function updateUser(id: string, input: Omit<UserInput, "email">) {
     const actor = await assertPermission("access_settings");
     const parsed = userSchema.omit({ email: true }).safeParse(input);
     if (!parsed.success) throw new ActionError(parsed.error.issues[0].message);
+    parsed.data.can_manage_settings = parsed.data.role === "methode" && parsed.data.can_manage_settings;
     const target = await targetProfile(id);
     if (target.role === "admin" && actor.role !== "admin") throw new ActionError("Seul un administrateur peut modifier un compte administrateur.");
     if (actor.role !== "admin" && (parsed.data.role === "admin" || parsed.data.can_manage_settings !== target.can_manage_settings)) {

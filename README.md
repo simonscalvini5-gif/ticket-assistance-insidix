@@ -110,6 +110,11 @@ Depuis la même page : modifier, changer le rôle, désactiver/réactiver, suppr
 obligatoire ; ses tickets restent dans l'historique), envoyer un lien de réinitialisation.
 Il est impossible de supprimer ou de rétrograder le dernier administrateur.
 
+**Espace Méthode réservé.** Tout ce qui se trouve sous `/methode` (tickets de tous, dashboards,
+indicateurs, exports, paramètres) est réservé au **Bureau Méthode** et aux **administrateurs**.
+Un opérateur crée des tickets et suit uniquement les siens et leur avancement. La matrice des
+rôles ne permet pas de lui accorder un autre droit (règle imposée par le site et par la base).
+
 ### Premiers administrateurs (production)
 
 ```bash
@@ -270,7 +275,8 @@ base ; le dernier administrateur ne peut pas être supprimé ; les paramètres s
 ## 9. Sécurité
 
 - **RLS sur toutes les tables** : un opérateur ne voit que ses tickets (et ceux qui lui sont assignés) ;
-  Bureau Méthode et administrateurs voient tout. Les droits fins (assigner, clôturer, supprimer…)
+  Bureau Méthode et administrateurs voient tout. Un opérateur ne peut avoir que le droit « créer un
+  ticket » (contrainte en base sur la matrice des rôles, fonction `has_permission`). Les droits fins (assigner, clôturer, supprimer…)
   sont vérifiés par la base, champ par champ.
 - **Déclencheurs** : auteur des commentaires et pièces jointes imposé, numérotation, horodatages,
   historique complet de chaque ticket, journal des modifications de paramètres.

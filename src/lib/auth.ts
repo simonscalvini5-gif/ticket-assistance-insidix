@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { PERMISSIONS, type Permission, type Role } from "@/lib/permissions";
+import { PERMISSIONS, isMethodeRole, isPermissionAllowedForRole, type Permission, type Role } from "@/lib/permissions";
 
 export type CurrentUser = {
   id: string;
@@ -40,6 +40,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       .eq("allowed", true);
     permissions = (rows ?? []).map((r) => r.permission).filter((p): p is Permission => (PERMISSIONS as readonly string[]).includes(p));
     if (profile.can_manage_settings && !permissions.includes("access_settings")) permissions.push("access_settings");
+    // Un opérateur ne voit que ses tickets : aucun droit de l'espace Méthode, quoi qu'indique la base.
+    permissions = permissions.filter((p) => isPermissionAllowedForRole(profile.role, p));
   }
 
   const fullName = `${profile.first_name} ${profile.last_name}`.trim() || profile.email;
@@ -77,6 +79,13 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requirePermission(permission: Permission): Promise<CurrentUser> {
   const user = await requireUser();
   if (!can(user, permission)) redirect("/accueil?acces=refuse");
+  return user;
+}
+
+/** Garde de l'espace Méthode : réservé au Bureau Méthode et aux administrateurs. */
+export async function requireMethode(): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!isMethodeRole(user.role)) redirect("/accueil?acces=refuse");
   return user;
 }
 

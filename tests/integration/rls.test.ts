@@ -169,6 +169,31 @@ describe("Sécurité par rôle (RLS)", () => {
     await admin.from("nonconformities").delete().eq("number", nc!.number);
   });
 
+  it("espace Méthode : un opérateur ne peut jamais obtenir ses droits", async () => {
+    // Seul le droit de créer des tickets est accordé à un opérateur
+    const { data: canCreate } = await operator.rpc("has_permission", { perm: "create_ticket" });
+    expect(canCreate).toBe(true);
+    for (const perm of ["view_all_tickets", "view_dashboard", "manage_indicators", "export_data", "access_settings"]) {
+      const { data } = await operator.rpc("has_permission", { perm });
+      expect(data, perm).toBe(false);
+    }
+    const { data: methodeCan } = await methode.rpc("has_permission", { perm: "view_dashboard" });
+    expect(methodeCan).toBe(true);
+
+    // La matrice des rôles refuse d'accorder un droit Méthode aux opérateurs, même avec la clé de service
+    const { error: matrixErr } = await admin
+      .from("role_permissions")
+      .upsert({ role: "operateur", permission: "view_dashboard", allowed: true });
+    expect(matrixErr).not.toBeNull();
+
+    // Le droit « Paramètres » individuel est retiré automatiquement à un opérateur
+    await admin.from("profiles").update({ can_manage_settings: true }).eq("id", operatorId);
+    const { data: me } = await admin.from("profiles").select("can_manage_settings").eq("id", operatorId).single();
+    expect(me!.can_manage_settings).toBe(false);
+    const { data: settings } = await operator.from("email_templates").select("key");
+    expect(settings).toEqual([]);
+  });
+
   it("l'apparence est lisible sans être connecté, pas le reste", async () => {
     const anonClient = createClient<Database>(url, anon, { auth: { persistSession: false } });
     const { data } = await anonClient.from("app_settings").select("key");

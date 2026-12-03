@@ -2,7 +2,7 @@
 
 import { Check, Lock } from "lucide-react";
 import { setRolePermission } from "@/app/(app)/methode/parametres/actions";
-import { ROLE_LABELS, type Role } from "@/lib/permissions";
+import { ROLE_LABELS, isPermissionAllowedForRole, type Permission, type Role } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { Section } from "./section";
 import { useRun } from "./use-run";
@@ -25,7 +25,7 @@ export function RolesMatrix({
       title="Rôles et droits"
       description={
         editable
-          ? "Cochez ou décochez les droits de chaque rôle. Les administrateurs ont toujours tous les droits. Le droit « Paramètres » peut aussi être accordé individuellement dans Utilisateurs."
+          ? "Cochez ou décochez les droits de chaque rôle. Les administrateurs ont toujours tous les droits. Les opérateurs ne voient que leurs propres tickets : l'espace Méthode (tickets de tous, dashboards, indicateurs, exports, paramètres) leur est toujours fermé."
           : "Seuls les administrateurs peuvent modifier cette matrice. Vous la consultez en lecture seule."
       }
     >
@@ -49,8 +49,9 @@ export function RolesMatrix({
                   {p.description && <p className="text-xs text-subtle">{p.description}</p>}
                 </td>
                 {roles.map((r) => {
-                  const on = allowed(r, p.code);
-                  const locked = r === "admin" || !editable;
+                  const reserved = !isPermissionAllowedForRole(r, p.code as Permission);
+                  const on = !reserved && allowed(r, p.code);
+                  const locked = r === "admin" || reserved || !editable;
                   return (
                     <td key={r} className="px-2 py-3.5 text-center">
                       <button
@@ -58,6 +59,7 @@ export function RolesMatrix({
                         role="checkbox"
                         aria-checked={on}
                         aria-label={`${p.label} — ${ROLE_LABELS[r]}`}
+                        title={reserved ? "Réservé au Bureau Méthode et aux administrateurs" : undefined}
                         disabled={locked || pending}
                         onClick={() => run(() => setRolePermission(r as "operateur" | "methode", p.code, !on))}
                         className={cn(
@@ -66,7 +68,7 @@ export function RolesMatrix({
                           locked && "cursor-not-allowed opacity-70",
                         )}
                       >
-                        {r === "admin" ? <Lock className="size-4 text-white" /> : <Check className="size-5" strokeWidth={3} />}
+                        {r === "admin" ? <Lock className="size-4 text-white" /> : reserved ? <Lock className="size-4 text-subtle" /> : <Check className="size-5" strokeWidth={3} />}
                       </button>
                     </td>
                   );

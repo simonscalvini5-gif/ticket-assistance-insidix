@@ -9,7 +9,7 @@ import { renderTemplate } from "@/lib/email/render";
 import { SAMPLE_VARS } from "@/lib/email/samples";
 import { sendEmail } from "@/lib/email/send";
 import { publicEnv } from "@/lib/env";
-import { isPermission } from "@/lib/permissions";
+import { isPermission, isPermissionAllowedForRole } from "@/lib/permissions";
 import { CHART_KEYS, KPI_KEYS } from "@/lib/dashboard/definitions";
 import { DEFAULT_APPEARANCE, getAppearance } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +34,9 @@ export async function setRolePermission(role: "operateur" | "methode", permissio
     const user = await assertPermission("access_settings");
     if (user.role !== "admin") throw new ActionError("Seuls les administrateurs peuvent modifier les droits.");
     if (!["operateur", "methode"].includes(role) || !isPermission(permission)) throw new ActionError("Droit invalide.");
+    if (allowed && !isPermissionAllowedForRole(role, permission)) {
+      throw new ActionError("Les opérateurs ne voient que leurs propres tickets : ce droit est réservé au Bureau Méthode.");
+    }
     const supabase = await createClient();
     const { error } = await supabase.from("role_permissions").upsert({ role, permission, allowed });
     if (error) throw new ActionError(friendlyError(error));
