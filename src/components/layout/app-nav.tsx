@@ -3,14 +3,15 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, House, Inbox, LayoutDashboard, Plus, Settings } from "lucide-react";
+import { ClipboardList, House, Inbox, LayoutDashboard, Plus, Scissors, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav-items";
 
-const ICONS = { home: House, plus: Plus, inbox: Inbox, dashboard: LayoutDashboard, settings: Settings, indicators: ClipboardList };
+const ICONS = { home: House, plus: Plus, inbox: Inbox, dashboard: LayoutDashboard, settings: Settings, indicators: ClipboardList, cut: Scissors };
 
 function isActive(pathname: string, item: NavItem) {
   if (item.exact) return pathname === item.href || (item.href === "/methode" && pathname.startsWith("/tickets/"));
+  if (item.href === "/accueil") return pathname === "/accueil" || pathname.startsWith("/tickets/");
   return pathname === item.href || pathname.startsWith(item.href + "/");
 }
 

@@ -97,6 +97,13 @@ export async function assertPermission(permission?: Permission): Promise<Current
   return user;
 }
 
+/** Pour les actions serveur réservées au Bureau Méthode et aux administrateurs. */
+export async function assertMethode(): Promise<CurrentUser> {
+  const user = await assertPermission();
+  if (!isMethodeRole(user.role)) throw new ActionError("Réservé au Bureau Méthode et aux administrateurs.");
+  return user;
+}
+
 export class ActionError extends Error {}
 
 export type ActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string };

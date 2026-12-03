@@ -1,0 +1,259 @@
+"use client";
+
+import { useState, useTransition, type CSSProperties } from "react";
+import { toast } from "sonner";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { addChute, adjustBruts, removeChute } from "@/app/(app)/decoupe/methode/actions";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { Input, Label, Select } from "@/components/ui/form";
+import { SectionTitle } from "@/components/ui/misc";
+import { FAMILY_LABELS, formatMm, shortName } from "@/lib/decoupe/labels";
+import type { CutChute, CutSection } from "@/lib/decoupe/load";
+import { cn } from "@/lib/utils";
+import { SectionVisual } from "../visuals";
+
+type Move = { id: string; sectionId: string; delta: number; reason: string; createdAt: string; by: string | null };
+
+const REASONS = ["Casse / défaut", "Erreur de saisie", "Inventaire", "Autre"];
+const fmt = (d: string) => new Date(d).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+export function StockBoard({
+  sections,
+  chutes,
+  pending,
+  threshold,
+  barLength,
+  moves,
+}: {
+  sections: CutSection[];
+  chutes: CutChute[];
+  pending: Record<string, number>;
+  threshold: number;
+  barLength: number;
+  moves: Move[];
+}) {
+  const name = (id: string) => shortName(sections.find((s) => s.id === id)?.name ?? "?");
+  return (
+    <div className="space-y-14">
+      <Bruts sections={sections} pending={pending} threshold={threshold} />
+      <Chutes sections={sections} chutes={chutes} barLength={barLength} />
+      <section>
+        <SectionTitle title="Derniers mouvements de barres" />
+        <Card className="overflow-hidden">
+          {moves.length === 0 ? (
+            <p className="px-6 py-5 text-[14px] text-subtle">Aucun mouvement pour l&apos;instant.</p>
+          ) : (
+            <div className="scroll-thin overflow-x-auto">
+              <table className="w-full min-w-[560px] text-[14px]">
+                <tbody>
+                  {moves.map((m) => (
+                    <tr key={m.id} className="border-t border-line first:border-t-0">
+                      <td className="px-5 py-2.5 text-subtle">{fmt(m.createdAt)}</td>
+                      <td className="px-3 py-2.5 font-head font-bold">{name(m.sectionId)}</td>
+                      <td className={cn("px-3 py-2.5 text-right font-mono font-semibold", m.delta > 0 ? "text-success" : "text-danger")}>
+                        {m.delta > 0 ? `+${m.delta}` : m.delta}
+                      </td>
+                      <td className="px-3 py-2.5 text-muted">{m.reason}</td>
+                      <td className="px-5 py-2.5 text-right text-subtle">{m.by}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </section>
+    </div>
+  );
+}
+
+function Bruts({ sections, pending, threshold }: { sections: CutSection[]; pending: Record<string, number>; threshold: number }) {
+  const [sectionId, setSectionId] = useState(sections[0]?.id ?? "");
+  const [qty, setQty] = useState("1");
+  const [removing, setRemoving] = useState(false);
+  const [reason, setReason] = useState(REASONS[0]);
+  const [busy, start] = useTransition();
+  const total = sections.reduce((s, x) => s + x.brutQty, 0);
+
+  function submit(sign: 1 | -1) {
+    const n = Math.round(Number(qty));
+    if (!(n > 0)) return void toast.error("Saisissez un nombre de barres.");
+    start(async () => {
+      const res = await adjustBruts({ sectionId, delta: sign * n, reason: sign > 0 ? "Ajout manuel" : `Retrait manuel – ${reason}` });
+      if (res.ok) {
+        toast.success(res.message);
+        setRemoving(false);
+      } else toast.error(res.error);
+    });
+  }
+
+  return (
+    <section>
+      <SectionTitle title="Barres brutes" aside={<p className="text-[14px] text-subtle">{total} barre{total > 1 ? "s" : ""} en stock · alerte à {threshold} ou moins</p>} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        {sections.map((s, i) => {
+          const low = s.brutQty <= threshold;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSectionId(s.id)}
+              style={{ "--i": i } as CSSProperties}
+              className={cn(
+                "glass animate-rise flex flex-col items-center rounded-2xl px-3 pb-3 pt-2 text-center transition-all hover:-translate-y-0.5",
+                sectionId === s.id && "ring-2 ring-primary",
+                low && "bg-danger/[0.05]",
+              )}
+            >
+              <SectionVisual name={s.name} family={s.family} className="h-14 w-full" />
+              <span className="font-head text-[15px] font-bold text-fg">{shortName(s.name)}</span>
+              <span className={cn("font-mono text-[30px] font-semibold leading-none", low ? "text-danger" : "text-brand")}>{s.brutQty}</span>
+              <span className="mt-1 text-[11.5px] text-subtle">{pending[s.id] ? `+${pending[s.id]} à recevoir` : low ? (s.brutQty === 0 ? "rupture" : "stock bas") : "en stock"}</span>
+            </button>
+          );
+        })}
+      </div>
+      <Card className="mt-4">
+        <div className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_8rem_auto_auto] sm:items-end sm:p-6">
+          <div>
+            <Label htmlFor="b-section">Section</Label>
+            <Select id="b-section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
+              {sections.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {shortName(s.name)} ({FAMILY_LABELS[s.family]})
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="b-qty">Nombre</Label>
+            <Input id="b-qty" type="number" min={1} max={1000} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} className="font-mono" />
+          </div>
+          <Button icon={<Plus className="size-4" />} loading={busy && !removing} onClick={() => submit(1)} className="h-12">
+            Ajouter
+          </Button>
+          <Button variant="secondary" icon={<Minus className="size-4" />} onClick={() => setRemoving((r) => !r)} className="h-12">
+            Retirer
+          </Button>
+          {removing && (
+            <div className="flex flex-col gap-3 rounded-xl bg-sunken/70 p-4 sm:col-span-4 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <Label htmlFor="b-reason">Motif du retrait</Label>
+                <Select id="b-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
+                  {REASONS.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </Select>
+              </div>
+              <Button variant="danger" loading={busy} onClick={() => submit(-1)} className="h-12">
+                Confirmer le retrait
+              </Button>
+            </div>
+          )}
+        </div>
+        <p className="border-t border-line px-5 py-3 text-[13px] text-subtle sm:px-6">
+          Chaque découpe dans une barre neuve retire automatiquement une barre du stock. Les commandes entrent en stock avec « Réception reçue ».
+        </p>
+      </Card>
+    </section>
+  );
+}
+
+function Chutes({ sections, chutes, barLength }: { sections: CutSection[]; chutes: CutChute[]; barLength: number }) {
+  const [tab, setTab] = useState(sections.find((s) => chutes.some((c) => c.sectionId === s.id))?.id ?? sections[0]?.id ?? "");
+  const [addSection, setAddSection] = useState(tab);
+  const [length, setLength] = useState("");
+  const [busy, start] = useTransition();
+  const list = chutes.filter((c) => c.sectionId === tab).sort((a, b) => b.length - a.length || a.num - b.num);
+  const totalM = chutes.reduce((s, c) => s + c.length, 0) / 1000;
+
+  function add(e: React.FormEvent) {
+    e.preventDefault();
+    start(async () => {
+      const res = await addChute({ sectionId: addSection, length: Math.round(Number(length)) });
+      if (!res.ok) return void toast.error(res.error);
+      toast.success(`Chute ajoutée : écrivez n° ${res.data!.num} dessus.`, { duration: 10000 });
+      setLength("");
+      setTab(addSection);
+    });
+  }
+
+  return (
+    <section>
+      <SectionTitle
+        title="Chutes en stock"
+        aside={
+          <p className="text-[14px] text-subtle">
+            {chutes.length} chute{chutes.length > 1 ? "s" : ""} · {totalM.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} m au total
+          </p>
+        }
+      />
+      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="inline-flex gap-2">
+          {sections.map((s) => {
+            const n = chutes.filter((c) => c.sectionId === s.id);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setTab(s.id)}
+                aria-pressed={tab === s.id}
+                className={cn(
+                  "flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium ring-1 transition-all",
+                  tab === s.id ? "bg-primary text-white ring-primary" : "bg-surface text-muted ring-line hover:text-fg",
+                )}
+              >
+                {shortName(s.name)}
+                <span className={cn("rounded-full px-1.5 font-mono text-[12px]", tab === s.id ? "bg-white/20" : "bg-sunken")}>{n.length}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <Card className="mt-4 overflow-hidden">
+        {list.length === 0 ? (
+          <p className="px-6 py-6 text-[14px] text-subtle">Aucune chute {shortName(sections.find((s) => s.id === tab)?.name ?? "")} en stock.</p>
+        ) : (
+          <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((c) => (
+              <li key={c.id} className="flex items-center gap-3 bg-surface px-5 py-3">
+                <b className="rounded-lg bg-primary/[0.1] px-2 py-0.5 font-mono text-[14px] text-brand">n° {c.num}</b>
+                <span className="font-mono text-[16px] font-semibold text-fg">{formatMm(c.length)}</span>
+                <span className="flex-1 text-[12px] text-subtle">{new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
+                <ConfirmButton
+                  title={`Retirer la chute n° ${c.num} ?`}
+                  description="À utiliser si la chute a disparu, est abîmée ou mal saisie. Elle sort du stock."
+                  confirmLabel="Retirer"
+                  ariaLabel={`Retirer la chute n° ${c.num}`}
+                  icon={<Trash2 className="size-4" />}
+                  onConfirm={() => removeChute(c.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        <form onSubmit={add} className="grid gap-4 border-t border-line bg-sunken/50 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end sm:px-6">
+          <div>
+            <Label htmlFor="c-section">Ajouter une chute : section</Label>
+            <Select id="c-section" value={addSection} onChange={(e) => setAddSection(e.target.value)}>
+              {sections.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {shortName(s.name)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="c-length">Longueur (mm)</Label>
+            <Input id="c-length" type="number" min={1} max={barLength} inputMode="numeric" value={length} onChange={(e) => setLength(e.target.value)} className="font-mono" required />
+          </div>
+          <Button type="submit" loading={busy} icon={<Plus className="size-4" />} className="h-12">
+            Ajouter au stock
+          </Button>
+        </form>
+      </Card>
+    </section>
+  );
+}

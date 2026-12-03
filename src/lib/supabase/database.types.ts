@@ -85,6 +85,284 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"cut_brut_moves": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"created_by_name": string | null,"delta": number,"id": string,"reason": string,"section_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"delta": number,"id"?: string,"reason": string,"section_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"delta"?: number,"id"?: string,"reason"?: string,"section_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_brut_moves_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_brut_moves_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_chutes": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"length": number,"num": number,"section_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"length": number,"num": number,"section_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"length"?: number,"num"?: number,"section_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_chutes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_chutes_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_history": {
+                  Row: {
+                    "cuts": (number)[],"id": string,"kept": boolean,"kept_num": number | null,"operation_id": string,"position": number,"remainder": number,"section_id": string,"source": string,"source_length": number | null,"source_num": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cuts": (number)[],"id"?: string,"kept"?: boolean,"kept_num"?: number | null,"operation_id": string,"position"?: number,"remainder"?: number,"section_id": string,"source": string,"source_length"?: number | null,"source_num"?: number | null
+                  }
+                  Update: {
+                    "cuts"?: (number)[],"id"?: string,"kept"?: boolean,"kept_num"?: number | null,"operation_id"?: string,"position"?: number,"remainder"?: number,"section_id"?: string,"source"?: string,"source_length"?: number | null,"source_num"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_history_operation_id_fkey"
+      columns: ["operation_id"]
+isOneToOne: false
+      referencedRelation: "cut_operations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_history_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_machine_pieces": {
+                  Row: {
+                    "id": string,"length": number,"machine_id": string,"position": number,"qty": number,"section_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"length": number,"machine_id": string,"position"?: number,"qty": number,"section_id": string
+                  }
+                  Update: {
+                    "id"?: string,"length"?: number,"machine_id"?: string,"position"?: number,"qty"?: number,"section_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_machine_pieces_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "cut_machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_machine_pieces_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_machines": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"image": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"image"?: string,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"image"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"cut_operations": {
+                  Row: {
+                    "cancelled_at": string | null,"cancelled_by": string | null,"created_at": string,"created_by": string | null,"created_by_name": string | null,"id": string,"kind": string,"ref": string | null,"seq": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"id"?: string,"kind": string,"ref"?: string | null,"seq"?: never
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"id"?: string,"kind"?: string,"ref"?: string | null,"seq"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_operations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_order_lines": {
+                  Row: {
+                    "id": string,"order_id": string,"qty": number,"section_id": string,"section_name": string,"supplier_ref": string,"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"order_id": string,"qty": number,"section_id": string,"section_name": string,"supplier_ref"?: string,"unit_price"?: number
+                  }
+                  Update: {
+                    "id"?: string,"order_id"?: string,"qty"?: number,"section_id"?: string,"section_name"?: string,"supplier_ref"?: string,"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_order_lines_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "cut_orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_order_lines_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: false
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_order_settings": {
+                  Row: {
+                    "contact_email": string,"contact_name": string,"delivery_address": string,"id": number,"lead_weeks": number,"next_order_num": number,"order_prefix": string,"payment_terms": string,"supplier": string,"updated_at": string,"vat": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_email"?: string,"contact_name"?: string,"delivery_address"?: string,"id"?: number,"lead_weeks"?: number,"next_order_num"?: number,"order_prefix"?: string,"payment_terms"?: string,"supplier"?: string,"updated_at"?: string,"vat"?: number
+                  }
+                  Update: {
+                    "contact_email"?: string,"contact_name"?: string,"delivery_address"?: string,"id"?: number,"lead_weeks"?: number,"next_order_num"?: number,"order_prefix"?: string,"payment_terms"?: string,"supplier"?: string,"updated_at"?: string,"vat"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"cut_orders": {
+                  Row: {
+                    "arrival_date": string | null,"contact_email": string,"contact_name": string,"created_at": string,"created_by": string | null,"created_by_name": string | null,"delivery_address": string,"id": string,"kind": string,"number": string,"payment_terms": string,"received_at": string | null,"received_by_name": string | null,"ref": string | null,"status": string,"supplier": string,"vat": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arrival_date"?: string | null,"contact_email"?: string,"contact_name"?: string,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"delivery_address"?: string,"id"?: string,"kind": string,"number": string,"payment_terms"?: string,"received_at"?: string | null,"received_by_name"?: string | null,"ref"?: string | null,"status"?: string,"supplier"?: string,"vat"?: number
+                  }
+                  Update: {
+                    "arrival_date"?: string | null,"contact_email"?: string,"contact_name"?: string,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"delivery_address"?: string,"id"?: string,"kind"?: string,"number"?: string,"payment_terms"?: string,"received_at"?: string | null,"received_by_name"?: string | null,"ref"?: string | null,"status"?: string,"supplier"?: string,"vat"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_planning": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"machine_id": string,"order_id": string | null,"qty": number,"status": string,"week": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"machine_id": string,"order_id"?: string | null,"qty": number,"status"?: string,"week": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"machine_id"?: string,"order_id"?: string | null,"qty"?: number,"status"?: string,"week"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_planning_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_planning_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "cut_machines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cut_planning_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "cut_orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_section_prices": {
+                  Row: {
+                    "section_id": string,"supplier_ref": string,"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "section_id": string,"supplier_ref"?: string,"unit_price"?: number
+                  }
+                  Update: {
+                    "section_id"?: string,"supplier_ref"?: string,"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cut_section_prices_section_id_fkey"
+      columns: ["section_id"]
+isOneToOne: true
+      referencedRelation: "cut_sections"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cut_sections": {
+                  Row: {
+                    "active": boolean,"brut_qty": number,"created_at": string,"family": string,"id": string,"lot_size": number,"min_keep": number | null,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"brut_qty"?: number,"created_at"?: string,"family": string,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name": string,"position"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"brut_qty"?: number,"created_at"?: string,"family"?: string,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"cut_settings": {
+                  Row: {
+                    "alert_threshold": number,"bar_length": number,"id": number,"kerf": number,"min_keep": number,"next_chute_num": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert_threshold"?: number,"bar_length"?: number,"id"?: number,"kerf"?: number,"min_keep"?: number,"next_chute_num"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "alert_threshold"?: number,"bar_length"?: number,"id"?: number,"kerf"?: number,"min_keep"?: number,"next_chute_num"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"email_templates": {
                   Row: {
                     "body": string,"description": string | null,"enabled": boolean,"key": string,"label": string,"subject": string,"updated_at": string,"variables": (string)[]
@@ -650,6 +928,42 @@ isOneToOne: false
 "current_actor_name":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"cut_add_chute":
+{ Args: { "p_length": number,"p_section": string }; Returns: number
+                           },
+"cut_adjust_bruts":
+{ Args: { "p_delta": number,"p_reason": string,"p_section": string }; Returns: number
+                           },
+"cut_apply_plan":
+{ Args: { "p_bars": Json,"p_kind"?: string,"p_ref"?: string }; Returns: Json
+                           },
+"cut_cancel_order":
+{ Args: { "p_order": string }; Returns: Json
+                           },
+"cut_create_order":
+{ Args: { "p_arrival"?: string,"p_kind": string,"p_lines": Json,"p_planning"?: string,"p_ref"?: string }; Returns: Json
+                           },
+"cut_min_keep":
+{ Args: { "p_section": string }; Returns: number
+                           },
+"cut_miscut":
+{ Args: { "p_length": number,"p_section": string }; Returns: Json
+                           },
+"cut_move_bruts":
+{ Args: { "p_delta": number,"p_reason": string,"p_section": string }; Returns: number
+                           },
+"cut_next_num":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"cut_receive_order":
+{ Args: { "p_order": string }; Returns: Json
+                           },
+"cut_undo_last":
+{ Args: { "p_operation": string }; Returns: Json
+                           },
+"cut_used_length":
+{ Args: { "p_kerf": number,"p_pieces": (number)[],"p_total": number }; Returns: number
+                           },
 "has_permission":
 { Args: { "perm": string }; Returns: boolean
                            },
@@ -657,6 +971,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_methode_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "storage_ticket_id":
