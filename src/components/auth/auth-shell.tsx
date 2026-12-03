@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand/logo";
-import { NetworkCanvas } from "@/components/brand/network-canvas";
 import type { Appearance } from "@/lib/settings";
 
-/** Portail de connexion : panneau sombre (fond réseau discret) à gauche, formulaire sobre à droite. */
+/** Portail de connexion : panneau bleu en dégradé à gauche, formulaire sobre à droite. */
 export function AuthShell({ appearance, children }: { appearance: Appearance; children: ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-bg lg:grid-cols-[1.1fr_1fr]">
-      <section className="bg-hero relative flex min-h-56 flex-col justify-between overflow-hidden px-6 pb-8 pt-6 text-white sm:px-10 lg:px-12 lg:py-10">
-        <NetworkCanvas className="absolute inset-0 size-full opacity-60" density={10} />
+      <section className="bg-login relative flex min-h-56 flex-col justify-between overflow-hidden px-6 pb-8 pt-6 text-white sm:px-10 lg:px-12 lg:py-10">
         <div className="relative">
           <BrandLogo variant="white" height={30} />
         </div>

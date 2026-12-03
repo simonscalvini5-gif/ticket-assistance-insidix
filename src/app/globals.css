@@ -193,6 +193,14 @@
   background-position: -1px -1px;
 }
 
+/* Fond de la page de connexion : dégradé bleu Insidix, du bleu vif au marine profond */
+@utility bg-login {
+  background-color: var(--brand);
+  background-image:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--brand) 70%, #5b86e6) 0%, transparent 60%),
+    linear-gradient(155deg, color-mix(in oklab, var(--brand) 88%, #3d6bd0) 0%, var(--brand) 45%, color-mix(in oklab, var(--brand) 50%, #040a18) 100%);
+}
+
 /* Quadrillage discret sur fond clair / sombre */
 @utility bg-grid {
   background-image:
