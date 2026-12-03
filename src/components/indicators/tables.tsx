@@ -36,11 +36,11 @@ export function MachineMatrix({ rows, versions, settings }: { rows: MatrixRow[];
               Machine
             </th>
             <th colSpan={versions.length + 2} className="border-b border-l border-line bg-sunken px-2 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-fg">
-              <span className="mr-2 inline-block size-[7px] align-middle" style={{ backgroundColor: INDICATORS.delai_respect.color }} />
+              <span className="mr-2 inline-block size-[7px] rounded-full align-middle" style={{ backgroundColor: INDICATORS.delai_respect.color }} />
               Respect des délais
             </th>
             <th colSpan={versions.length + 2} className="border-b border-l border-line bg-sunken px-2 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-fg">
-              <span className="mr-2 inline-block size-[7px] align-middle" style={{ backgroundColor: INDICATORS.qualite_anomalies.color }} />
+              <span className="mr-2 inline-block size-[7px] rounded-full align-middle" style={{ backgroundColor: INDICATORS.qualite_anomalies.color }} />
               Taux d&apos;anomalies
             </th>
           </tr>

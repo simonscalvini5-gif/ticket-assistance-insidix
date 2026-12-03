@@ -253,7 +253,7 @@ export function TicketWizard(props: Props) {
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="eyebrow">
-            Étape <span className="tabular text-fg">{String(stepIndex + 1).padStart(2, "0")}</span> / {String(steps.length).padStart(2, "0")}
+            Étape <span className="tabular text-fg">{stepIndex + 1}</span> / {steps.length}
             <span className="mx-2 text-line-strong">—</span>
             {STEP_LABELS[step]}
           </p>
@@ -263,7 +263,7 @@ export function TicketWizard(props: Props) {
             </button>
           )}
         </div>
-        <ol className="flex gap-[3px]" aria-label="Étapes">
+        <ol className="flex gap-1.5" aria-label="Étapes">
           {steps.map((s, i) => {
             const done = i < stepIndex;
             const current = i === stepIndex;
@@ -276,9 +276,9 @@ export function TicketWizard(props: Props) {
                   className="group w-full text-left disabled:cursor-default"
                   aria-current={current ? "step" : undefined}
                 >
-                  <span className="block h-[4px] overflow-hidden bg-line">
+                  <span className="block h-[5px] overflow-hidden rounded-full bg-line">
                     <motion.span
-                      className="block h-full bg-primary"
+                      className="bg-brand-gradient block h-full rounded-full"
                       initial={false}
                       animate={{ width: done || current ? "100%" : "0%" }}
                       transition={{ duration: 0.3 }}
@@ -312,7 +312,7 @@ export function TicketWizard(props: Props) {
           {step === "type" && (
             <>
               <StepTitle title="Quel est le type de demande ?" subtitle="Touchez la carte qui correspond le mieux." />
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 {types.map((t) => (
                   <TypeTileButton key={t.id} type={t} active={draft.request_type_id === t.id} onClick={() => chooseType(t)} />
                 ))}
@@ -333,26 +333,25 @@ export function TicketWizard(props: Props) {
                       onClick={() => chooseCriticality(c)}
                       aria-pressed={active}
                       className={cn(
-                        "group relative flex min-h-28 w-full items-stretch overflow-hidden rounded-xl border bg-surface text-left transition-colors",
-                        active ? "border-[var(--primary)] shadow-[inset_0_0_0_1px_var(--primary)]" : "border-line hover:border-[var(--primary)]",
+                        "lift group relative flex min-h-28 w-full items-stretch overflow-hidden rounded-2xl border bg-surface text-left shadow-[var(--shadow-glass)]",
+                        active ? "border-[var(--primary)] shadow-[0_0_0_2px_var(--primary),var(--shadow-hover)]" : "border-line",
                       )}
                     >
                       <span className="w-[6px] shrink-0" style={{ backgroundColor: c.color }} aria-hidden />
                       <span className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
                         <span className="flex items-start justify-between gap-3">
                           <span>
-                            <span className="block text-lg font-semibold text-fg">{c.label}</span>
+                            <span className="block font-head text-[21px] font-semibold text-fg">{c.label}</span>
                             {c.description && <span className="mt-0.5 block text-[13px] text-muted">{c.description}</span>}
                           </span>
-                          <span className="tabular font-mono text-[11px] text-subtle">{String(i + 1).padStart(2, "0")}</span>
                         </span>
                         <span className="eyebrow">
                           Délai cible <span className="ml-1 text-fg">{formatDuration(c.target_minutes)}</span>
                         </span>
                       </span>
                       {active && (
-                        <span className="absolute bottom-3 right-3 grid size-6 place-items-center bg-primary text-white">
-                          <Check className="size-4" strokeWidth={2.5} />
+                        <span className="absolute bottom-4 right-4 grid size-8 place-items-center rounded-full bg-primary text-white shadow-md">
+                          <Check className="size-4" strokeWidth={2.75} />
                         </span>
                       )}
                     </button>
@@ -581,7 +580,7 @@ function Recap({
             onClick={() => onEdit("criticite")}
             className="inline-flex h-8 items-center gap-2 rounded-sm border border-line px-3 text-[13px] font-medium text-fg transition-colors hover:border-line-strong"
           >
-            <span className="inline-block size-[7px]" style={{ backgroundColor: criticality.color }} aria-hidden />
+            <span className="inline-block size-[7px] rounded-full" style={{ backgroundColor: criticality.color }} aria-hidden />
             {criticality.label} · <span className="font-mono text-[12px] text-muted">{formatDuration(criticality.target_minutes)}</span>
           </button>
         )}

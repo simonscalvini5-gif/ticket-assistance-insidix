@@ -3,6 +3,7 @@
 import { Archive, ListFilter, LoaderCircle, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { tint } from "@/components/ui/badge";
 import { Input, Select } from "@/components/ui/form";
 import { withParams } from "@/lib/tickets/filters";
 import { STATUS_META, STATUS_ORDER, type TicketStatus } from "@/lib/tickets/status";
@@ -52,7 +53,7 @@ export function FiltersBar({
   const activeCount = ["crit", "type", "atelier", "poste", "machine", "assigne", "du", "au", "archives", "retard"].filter((k) => params.get(k)).length;
 
   return (
-    <div className="glass mb-6 space-y-3.5 rounded-xl p-3.5 sm:p-4">
+    <div className="glass mb-6 space-y-4 rounded-2xl p-4 sm:p-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
@@ -69,11 +70,11 @@ export function FiltersBar({
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className={cn("inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors", open ? "border-[var(--primary)] bg-primary text-white" : "border-line-strong bg-surface text-fg hover:border-fg/50")}
+            className={cn("inline-flex h-12 items-center gap-2 rounded-[12px] border px-4 text-sm font-semibold transition-colors", open ? "border-[var(--primary)] bg-primary text-white" : "border-line-strong bg-surface text-fg hover:border-[var(--primary)]")}
             aria-expanded={open}
           >
             <SlidersHorizontal className="size-4" /> Filtres
-            {activeCount > 0 && <span className={cn("tabular grid h-5 min-w-5 place-items-center px-1 font-mono text-[11px]", open ? "bg-white/20" : "bg-primary text-white")}>{activeCount}</span>}
+            {activeCount > 0 && <span className={cn("tabular grid h-5 min-w-5 place-items-center rounded-full px-1 font-mono text-[11px]", open ? "bg-white/20" : "bg-primary text-white")}>{activeCount}</span>}
           </button>
           {(activeCount > 0 || q || statusParam) && (
             <button
@@ -82,7 +83,7 @@ export function FiltersBar({
                 setQ("");
                 start(() => router.push(pathname, { scroll: false }));
               }}
-              className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-subtle hover:text-fg"
+              className="inline-flex h-12 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-subtle hover:text-fg"
             >
               <RotateCcw className="size-4" /> Réinitialiser
             </button>
@@ -98,8 +99,8 @@ export function FiltersBar({
             type="button"
             onClick={() => go({ statut: p === "ouverts" ? null : "tous" })}
             className={cn(
-              "h-8 rounded-sm border px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
-              preset === p ? "border-fg bg-fg text-bg" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+              "h-8 rounded-full border px-3.5 font-head text-[12.5px] font-semibold uppercase tracking-[0.06em] transition-colors",
+              preset === p ? "border-transparent bg-primary text-white shadow-[0_4px_12px_color-mix(in_oklab,var(--primary)_30%,transparent)]" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
             )}
           >
             {p === "ouverts" ? "Ouverts" : "Tous"}
@@ -115,11 +116,12 @@ export function FiltersBar({
               onClick={() => toggleStatus(s)}
               aria-pressed={active}
               className={cn(
-                "inline-flex h-8 items-center gap-2 rounded-sm border px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
-                active ? STATUS_META[s].badge : "border-line bg-surface text-subtle hover:border-line-strong hover:text-fg",
+                "inline-flex h-8 items-center gap-2 rounded-full border px-3 font-head text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors",
+                active ? "" : "border-line bg-surface text-subtle hover:border-line-strong hover:text-fg",
               )}
+              style={active ? tint(STATUS_META[s].color) : undefined}
             >
-              <span className={cn("size-[7px]", active ? STATUS_META[s].dot : "bg-line-strong")} />
+              <span className={cn("size-[7px] rounded-full", active ? STATUS_META[s].dot : "bg-line-strong")} />
               {STATUS_META[s].label}
             </button>
           );
@@ -200,7 +202,7 @@ function Toggle({ active, onClick, children }: { active: boolean; onClick: () =>
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn("inline-flex h-9 items-center gap-2 rounded-sm border px-3 text-[13px] font-medium transition-colors", active ? "border-[var(--primary)] bg-primary text-white" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg")}
+      className={cn("inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors", active ? "border-[var(--primary)] bg-primary text-white" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg")}
     >
       {children}
     </button>

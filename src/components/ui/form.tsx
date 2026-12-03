@@ -2,10 +2,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-md border border-line-strong bg-surface px-3.5 text-[16px] text-fg transition-colors placeholder:text-subtle/70 hover:border-fg/35 focus:border-brand focus:shadow-[0_0_0_1px_var(--primary)] focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-danger aria-[invalid=true]:shadow-[0_0_0_1px_var(--danger)] sm:text-[15px] dark:bg-surface-sunken";
+  "w-full rounded-[12px] border border-line-strong bg-surface px-4 text-[16px] text-fg shadow-[0_1px_2px_rgb(21_43_92/0.04)] transition-[border-color,box-shadow] duration-150 placeholder:text-subtle/70 hover:border-[#b8c4d8] focus:border-[var(--primary)] focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_14%,transparent)] focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-danger aria-[invalid=true]:shadow-[0_0_0_4px_color-mix(in_oklab,var(--danger)_14%,transparent)] sm:text-[15px] dark:bg-surface-sunken dark:hover:border-line-strong";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(control, "h-11", className)} {...props} />;
+  return <input className={cn(control, "h-12", className)} {...props} />;
 }
 
 export function Textarea({ className, rows = 4, ...props }: ComponentProps<"textarea">) {
@@ -14,7 +14,7 @@ export function Textarea({ className, rows = 4, ...props }: ComponentProps<"text
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(control, "h-11 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10", "bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237b8390%22 stroke-width=%221.75%22><path d=%22m6 9 6 6 6-6%22/></svg>')]", className)} {...props}>
+    <select className={cn(control, "h-12 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10", "bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237b8390%22 stroke-width=%221.75%22><path d=%22m6 9 6 6 6-6%22/></svg>')]", className)} {...props}>
       {children}
     </select>
   );
@@ -46,7 +46,7 @@ export function Field({
       {label && (
         <Label htmlFor={htmlFor}>
           {label}
-          {required ? <span className="ml-1 text-danger" aria-hidden>*</span> : <span className="ml-2 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-subtle">facultatif</span>}
+          {required ? <span className="ml-1 text-danger" aria-hidden>*</span> : <span className="ml-2 text-[12px] font-normal text-subtle">(facultatif)</span>}
         </Label>
       )}
       {children}
@@ -92,11 +92,11 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-sm border transition-colors",
+          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors",
           checked ? "border-primary bg-primary" : "border-line-strong bg-sunken",
         )}
       >
-        <span className={cn("inline-block size-4 rounded-[1px] transition-transform", checked ? "translate-x-[22px] bg-white" : "translate-x-[3px] bg-subtle")} />
+        <span className={cn("inline-block size-4 rounded-full shadow-sm transition-transform", checked ? "translate-x-[22px] bg-white" : "translate-x-[3px] bg-subtle")} />
       </button>
     </label>
   );

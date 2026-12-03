@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS = [
 export function SettingsNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Paramètres" className="scroll-thin -mx-4 flex gap-1 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-line lg:px-0 lg:pb-0">
+    <nav aria-label="Paramètres" className="scroll-thin -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 lg:glass lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:p-2">
       {SETTINGS_SECTIONS.map((s) => {
         const href = `/methode/parametres/${s.href}`;
         const active = pathname.startsWith(href);
@@ -31,14 +31,19 @@ export function SettingsNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex shrink-0 items-center gap-3 rounded-sm border px-3 py-2 text-[13.5px] font-medium transition-colors lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:py-2.5 lg:pl-4",
-              active ? "border-fg bg-fg text-bg lg:border-[var(--primary)] lg:bg-transparent lg:text-fg" : "border-line text-muted hover:text-fg lg:border-transparent",
+              "relative flex shrink-0 items-center gap-3 rounded-full border px-3.5 py-2 text-[14px] font-medium transition-all lg:rounded-xl lg:border-0 lg:px-3 lg:py-2.5",
+              active
+                ? "border-transparent bg-primary text-white shadow-[0_6px_16px_color-mix(in_oklab,var(--primary)_28%,transparent)]"
+                : "border-line bg-surface text-muted hover:text-fg lg:bg-transparent lg:hover:bg-sunken",
             )}
           >
-            <s.icon className="size-4 shrink-0" strokeWidth={1.75} />
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg transition-colors max-lg:hidden", active ? "bg-white/15" : "bg-primary/[0.07] text-brand")}>
+              <s.icon className="size-4" strokeWidth={1.75} />
+            </span>
+            <s.icon className="size-4 shrink-0 lg:hidden" strokeWidth={1.75} />
             <span className="whitespace-nowrap">
               {s.label}
-              <span className="hidden font-mono text-[10.5px] font-normal text-subtle lg:block">{s.hint}</span>
+              <span className={cn("hidden text-[12px] font-normal lg:block", active ? "text-white/70" : "text-subtle")}>{s.hint}</span>
             </span>
           </Link>
         );

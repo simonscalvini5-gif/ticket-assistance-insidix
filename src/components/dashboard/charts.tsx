@@ -31,7 +31,7 @@ function ChartTooltip({ active, payload, label, unit }: Partial<TooltipContentPr
       {label != null && <p className="eyebrow mb-1.5 text-fg">{label}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey) + p.name} className="flex items-center gap-2 text-muted">
-          <span className="size-[7px]" style={{ background: softenColor((p.payload as { color?: string })?.color ?? p.color ?? "") }} />
+          <span className="size-[7px] rounded-full" style={{ background: softenColor((p.payload as { color?: string })?.color ?? p.color ?? "") }} />
           {p.name} : <strong className="tabular font-mono font-medium text-fg">{unit === "minutes" ? formatDuration(Number(p.value)) : formatNumber(Number(p.value))}</strong>
         </p>
       ))}
@@ -123,9 +123,9 @@ export function TimelineChart({ rows, granularity }: { rows: { label: string; cr
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
-          <Bar dataKey="crees" name="Créés" fill="var(--series-1)" radius={[1, 1, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="resolus" name="Résolus" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={28} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="crees" name="Créés" fill="var(--series-1)" radius={[6, 6, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="resolus" name="Résolus" fill="var(--series-2)" radius={[6, 6, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -147,9 +147,9 @@ export function SuggestionsChart({ rows }: { rows: { label: string; proposees: n
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
-          <Bar dataKey="proposees" name="Proposées" fill="var(--series-3)" radius={[1, 1, 0, 0]} maxBarSize={24} />
-          <Bar dataKey="realisees" name="Réalisées" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={24} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="proposees" name="Proposées" fill="var(--series-3)" radius={[6, 6, 0, 0]} maxBarSize={24} />
+          <Bar dataKey="realisees" name="Réalisées" fill="var(--series-2)" radius={[6, 6, 0, 0]} maxBarSize={24} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -212,7 +212,7 @@ export function ColumnChart({ title, description, data }: { title: string; descr
             <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
             <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-            <Bar dataKey="value" name="Tickets" radius={[1, 1, 0, 0]} maxBarSize={56} label={{ position: "top", fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}>
+            <Bar dataKey="value" name="Tickets" radius={[6, 6, 0, 0]} maxBarSize={56} label={{ position: "top", fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}>
               {data.map((d) => (
                 <Cell key={d.name} fill={softenColor(d.color)} />
               ))}
@@ -276,7 +276,7 @@ export function RankingChart({
               dataKey="value"
               name={unit === "minutes" ? "Temps d'arrêt" : "Tickets"}
               fill={color}
-              radius={[0, 1, 1, 0]}
+              radius={[0, 6, 6, 0]}
               maxBarSize={22}
               label={{ position: "right", fill: "var(--muted)", fontSize: 12, formatter: (v: unknown) => (unit === "minutes" ? formatDuration(Number(v)) : String(v)) }}
             />

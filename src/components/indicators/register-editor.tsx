@@ -138,7 +138,7 @@ export function RegisterEditor({
                         <span className="text-subtle">–</span>
                       ) : cell.tone ? (
                         <span className={cn("inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 font-mono text-[10.5px] uppercase tracking-[0.06em]", TONES[cell.tone])}>
-                          <span className="size-[6px] bg-[var(--sw)]" aria-hidden />
+                          <span className="size-[6px] rounded-full bg-[var(--sw)]" aria-hidden />
                           {cell.text}
                         </span>
                       ) : (

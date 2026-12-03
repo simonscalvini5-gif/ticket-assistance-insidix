@@ -24,11 +24,11 @@ function ThemedToaster() {
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       toastOptions={{
         classNames: {
-          toast: "!rounded-sm !border !border-line !bg-surface-strong !text-fg !font-sans !text-[14px] !shadow-[var(--shadow-deep)]",
-          success: "!border-l-2 !border-l-success [&_[data-icon]]:!text-success",
-          error: "!border-l-2 !border-l-danger [&_[data-icon]]:!text-danger",
-          warning: "!border-l-2 !border-l-warning [&_[data-icon]]:!text-warning",
-          info: "!border-l-2 !border-l-[var(--primary)] [&_[data-icon]]:!text-brand",
+          toast: "!rounded-2xl !border !border-line !bg-surface-strong !text-fg !font-sans !text-[14px] !shadow-[var(--shadow-deep)]",
+          success: "!border-l-4 !border-l-success [&_[data-icon]]:!text-success",
+          error: "!border-l-4 !border-l-danger [&_[data-icon]]:!text-danger",
+          warning: "!border-l-4 !border-l-warning [&_[data-icon]]:!text-warning",
+          info: "!border-l-4 !border-l-[var(--primary)] [&_[data-icon]]:!text-brand",
           closeButton: "!rounded-sm !border-line !bg-surface !text-subtle",
         },
       }}
@@ -48,7 +48,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     { value: "system", label: "Auto", icon: Monitor },
   ];
   return (
-    <div className={cn("inline-flex rounded-sm border border-line bg-sunken p-0.5", className)} role="radiogroup" aria-label="Thème">
+    <div className={cn("inline-flex rounded-full bg-sunken p-1", className)} role="radiogroup" aria-label="Thème">
       {options.map((o) => {
         const active = mounted && theme === o.value;
         return (
@@ -59,8 +59,8 @@ export function ThemeToggle({ className }: { className?: string }) {
             aria-checked={active}
             onClick={() => setTheme(o.value)}
             className={cn(
-              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-[1px] px-3 py-1.5 text-[13px] font-medium transition-colors",
-              active ? "bg-surface-strong text-fg shadow-[0_0_0_1px_var(--line-strong)]" : "text-subtle hover:text-fg",
+              "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
+              active ? "bg-surface-strong text-brand shadow-[0_2px_8px_rgb(21_43_92/0.12)]" : "text-subtle hover:text-fg",
             )}
           >
             <o.icon className="size-3.5" strokeWidth={1.75} aria-hidden />

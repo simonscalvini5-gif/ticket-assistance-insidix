@@ -22,12 +22,12 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-1 border-b border-line pb-2.5 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="flex items-center gap-2.5 text-[19px] font-semibold text-fg">
-          <span className="inline-block size-[6px] bg-accent" aria-hidden />
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="relative pb-2.5 font-head text-[20px] font-bold uppercase leading-none tracking-[0.02em] text-fg sm:text-[22px]">
           {title}
+          <span className="absolute bottom-0 left-0 h-[3px] w-[42px] rounded-full bg-accent" aria-hidden />
         </h2>
-        {note && <p className="font-mono text-[11px] text-subtle">{note}</p>}
+        {note && <p className="text-[12.5px] text-subtle">{note}</p>}
       </div>
       {children}
     </section>
@@ -50,6 +50,7 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
   return (
     <div>
       <PageHeader
+        eyebrow="Bureau Méthode · Pilotage"
         title="Indicateurs Méthodes"
         description={`Tableau de bord de performance · Machine : ${machineLabel} · Version : ${versionLabel} · Réactivité & NC : ${monthLabel}`}
         actions={

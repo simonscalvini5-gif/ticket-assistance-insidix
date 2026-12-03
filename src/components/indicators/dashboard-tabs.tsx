@@ -8,15 +8,15 @@ export function DashboardTabs({ active }: { active: "indicateurs" | "tickets" })
     { key: "tickets", href: "/methode/dashboard/tickets", label: "Tickets" },
   ] as const;
   return (
-    <nav className="inline-flex rounded-md border border-line-strong bg-surface p-0.5" aria-label="Vues du dashboard">
+    <nav className="inline-flex rounded-full bg-sunken p-1" aria-label="Vues du dashboard">
       {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}
           aria-current={active === t.key ? "page" : undefined}
           className={cn(
-            "inline-flex h-8 items-center rounded-sm px-3.5 text-[13px] font-medium transition-colors",
-            active === t.key ? "bg-fg text-bg" : "text-muted hover:text-fg",
+            "inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-all",
+            active === t.key ? "bg-surface text-brand shadow-[0_2px_8px_rgb(21_43_92/0.12)]" : "text-subtle hover:text-fg",
           )}
         >
           {t.label}

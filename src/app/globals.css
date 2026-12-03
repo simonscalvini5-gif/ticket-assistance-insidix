@@ -3,80 +3,88 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------
-   Système visuel « Atelier » — TDM by Insidix
-   Inspiration : instruments de mesure et pupitres industriels.
-   · Angles droits (2 à 4 px), filets de 1 px plutôt que des ombres.
-   · Barlow (texte) + Barlow Semi Condensed (titres, étiquettes, numéros, chiffres).
-   · Neutres graphite + bleu marine Insidix. Le jaune reste une signature discrète.
+   Charte TDM by Insidix — même famille visuelle que l'outil Goulottes
+   · En-tête blanc, bandeau bleu « réseau » animé, pied bleu nuit.
+   · Cartes blanches arrondies (16-18 px), ombres douces bleutées, filet clair.
+   · Barlow (texte) + Barlow Semi Condensed (titres, étiquettes, chiffres).
+   · Bleu marine Insidix + bleu ciel ; le jaune du « X » souligne les titres.
    La couleur principale (--brand) est réglable dans Paramètres › Apparence.
    --------------------------------------------------------------------- */
 :root {
   --brand: #1f3f84;
-  --brand-deep: color-mix(in oklab, var(--brand) 78%, #050b18);
+  --brand-deep: color-mix(in oklab, var(--brand) 72%, #050b18);
+  --brand-sky: #2f6a9c;
   --brand-ui: var(--brand);
   --primary: var(--brand);
   --primary-hover: var(--brand-deep);
   --accent: #f2b705;
 
-  --bg: #f3f4f6;
-  --fg: #0f1318;
-  --muted: #48505c;
-  --subtle: #6a7280;
+  --bg: #f5f7fb;
+  --fg: #1f2a44;
+  --muted: #4f5662;
+  --subtle: #7a8291;
   --surface: #ffffff;
   --surface-strong: #ffffff;
-  --surface-sunken: #eceef1;
-  --line: #dde0e5;
-  --line-strong: #c3c8d0;
+  --surface-sunken: #f1f4fa;
+  --line: #e3e8f1;
+  --line-strong: #cfd7e6;
   --glass-border: var(--line);
   --ring: var(--brand-ui);
 
-  --danger: #c43b3b;
-  --success: #1d8a57;
-  --warning: #b7790a;
+  --danger: #c8352a;
+  --success: #1e8a4c;
+  --warning: #c98a04;
 
-  --hero: #0c1424;
-  --hero-line: rgb(255 255 255 / 0.07);
+  --hero-bg: radial-gradient(130% 160% at 20% 10%, #3a78a8 0%, #24518a 38%, #1b3567 72%, #172c58 100%);
+  --footer-bg: #152b5c;
+  --header-bg: rgb(255 255 255 / 0.92);
+  --shine: rgb(255 255 255 / 0.55);
 
-  --shadow-glass: 0 1px 0 rgb(15 19 24 / 0.03);
-  --shadow-deep: 0 18px 48px -16px rgb(15 19 24 / 0.28), 0 2px 6px rgb(15 19 24 / 0.06);
+  --shadow-glass: 0 10px 30px rgb(21 43 92 / 0.07), 0 1px 2px rgb(21 43 92 / 0.04);
+  --shadow-hover: 0 22px 44px -12px rgb(21 43 92 / 0.26), 0 2px 6px rgb(21 43 92 / 0.06);
+  --shadow-deep: 0 24px 60px -12px rgb(21 43 92 / 0.3), 0 2px 8px rgb(21 43 92 / 0.06);
 
-  /* Séries de graphiques (sobres, lisibles en daltonisme) */
+  /* Séries de graphiques */
   --series-1: #2c55ad;
   --series-2: #16897b;
-  --series-3: #c9891a;
+  --series-3: #d39a1c;
   --series-4: #7764c9;
-  --grid: rgb(15 19 24 / 0.07);
+  --grid: rgb(31 42 68 / 0.07);
 
   --font-head: "Barlow Semi Condensed", "Barlow", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b0d10;
-  --fg: #e7e9ec;
-  --muted: #a7aeb9;
-  --subtle: #7b8390;
-  --surface: #121519;
-  --surface-strong: #161a1f;
-  --surface-sunken: #0e1013;
-  --line: #23272e;
-  --line-strong: #343a44;
-  --brand-ui: color-mix(in oklab, var(--brand) 38%, #c3d1f3);
-  --primary: color-mix(in oklab, var(--brand) 80%, #6f8fe6);
-  --primary-hover: color-mix(in oklab, var(--brand) 65%, #8ba5ec);
+  --bg: #0a1226;
+  --fg: #e9eef8;
+  --muted: #b0bbcf;
+  --subtle: #8190aa;
+  --surface: #111b33;
+  --surface-strong: #16223f;
+  --surface-sunken: #0d162d;
+  --line: #1f2c4a;
+  --line-strong: #2e3e64;
+  --brand-ui: color-mix(in oklab, var(--brand) 35%, #c6d6f7);
+  --primary: color-mix(in oklab, var(--brand) 78%, #6f8fe6);
+  --primary-hover: color-mix(in oklab, var(--brand) 62%, #8ba5ec);
 
-  --danger: #e25c5c;
-  --success: #35b57a;
-  --warning: #e0a93a;
+  --danger: #e2685d;
+  --success: #3cbf7c;
+  --warning: #e8b53f;
 
-  --hero: #080c14;
+  --hero-bg: radial-gradient(130% 160% at 20% 10%, #2d6593 0%, #1d4579 38%, #142c5a 72%, #0f2048 100%);
+  --footer-bg: #070e20;
+  --header-bg: rgb(13 22 45 / 0.9);
+  --shine: rgb(255 255 255 / 0.07);
 
-  --shadow-glass: none;
-  --shadow-deep: 0 24px 60px -18px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-glass: 0 10px 30px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-hover: 0 22px 48px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-deep: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
 
   --series-1: #6f93e8;
   --series-2: #3bbfa9;
-  --series-3: #e5aa45;
+  --series-3: #e8b53f;
   --series-4: #a394ec;
   --grid: rgb(255 255 255 / 0.06);
   color-scheme: dark;
@@ -106,15 +114,16 @@
   --font-mono: "Barlow Semi Condensed", "Barlow", "Segoe UI", ui-sans-serif, sans-serif;
   --shadow-glass: var(--shadow-glass);
   --shadow-deep: var(--shadow-deep);
-  /* Angles droits : toutes les classes rounded-* deviennent quasi carrées */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 3px;
-  --radius-2xl: 3px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
+  --shadow-hover: var(--shadow-hover);
+  /* Arrondis doux, comme l'outil Goulottes */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
 }
 
 @layer base {
@@ -125,7 +134,7 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-size: 15px;
+    font-size: 15.5px;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -141,7 +150,7 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 6px;
   }
   ::selection {
     background: color-mix(in oklab, var(--brand-ui) 28%, transparent);
@@ -157,7 +166,110 @@
   color: var(--brand-ui);
 }
 
-/* Panneau (anciennement « verre ») : surface + filet de 1 px */
+/* ---------- Boutons (dégradé marine, arrondis, légère élévation au survol) ---------- */
+@layer components {
+  .btn {
+    position: relative;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .btn:active {
+    transform: translateY(0) !important;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 84%, #6d93e0) 0%, var(--primary) 100%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.18) inset,
+      0 6px 16px color-mix(in oklab, var(--primary) 26%, transparent);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-hover) 100%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.18) inset,
+      0 10px 22px color-mix(in oklab, var(--primary) 34%, transparent);
+  }
+  .btn-secondary {
+    color: var(--fg);
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    box-shadow: 0 1px 2px rgb(21 43 92 / 0.06);
+  }
+  .btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--brand-ui);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgb(21 43 92 / 0.1);
+  }
+  .btn-ghost {
+    color: var(--muted);
+  }
+  .btn-ghost:hover {
+    color: var(--fg);
+    background: color-mix(in oklab, var(--fg) 6%, transparent);
+  }
+  .btn-danger {
+    color: #fff;
+    background: linear-gradient(180deg, #d24a3e 0%, #a8231a 100%);
+    box-shadow: 0 6px 16px rgb(180 35 24 / 0.24);
+  }
+  .btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgb(180 35 24 / 0.32);
+  }
+  .btn-success {
+    color: #fff;
+    background: linear-gradient(180deg, #2a9d5c 0%, #18763f 100%);
+    box-shadow: 0 6px 16px rgb(24 118 63 / 0.24);
+  }
+  .btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgb(24 118 63 / 0.32);
+  }
+  .btn-outline {
+    color: var(--fg);
+    border: 1.5px solid var(--line);
+    background: transparent;
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--brand-ui);
+  }
+
+  /* Boutons posés sur le bandeau bleu */
+  .on-hero .btn-primary {
+    color: var(--brand);
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(5 16 45 / 0.3);
+  }
+  .on-hero .btn-primary:hover {
+    background: #fff;
+    color: var(--brand-deep);
+    box-shadow: 0 14px 30px rgb(5 16 45 / 0.38);
+  }
+  .on-hero :is(.btn-secondary, .btn-outline) {
+    color: #fff;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    box-shadow: none;
+    backdrop-filter: blur(6px);
+  }
+  .on-hero :is(.btn-secondary, .btn-outline):hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.2);
+    border-color: rgb(255 255 255 / 0.55);
+  }
+}
+
+/* Panneau : carte blanche arrondie, filet clair, ombre douce */
 @utility glass {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -171,31 +283,28 @@
   box-shadow: var(--shadow-deep);
 }
 
-/* Élément posé sur un panneau sombre */
+/* Élément posé sur le bandeau bleu */
 @utility glass-on-dark {
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(6px);
 }
 
 /* Aplat de marque (petits blocs, barres de progression) */
 @utility bg-brand-gradient {
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--primary), var(--brand-sky));
 }
 
-/* Panneau sombre « pupitre » avec quadrillage technique */
+/* Bandeau bleu Insidix (dégradé radial) */
 @utility bg-hero {
-  background-color: var(--hero);
-  background-image:
-    linear-gradient(var(--hero-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
+  background-color: #1b3567;
+  background-image: var(--hero-bg);
 }
 
-/* Fond de la page de connexion : dégradé bleu Insidix (même rendu que l'outil Goulottes) */
+/* Fond de la page de connexion : même dégradé bleu que l'outil Goulottes */
 @utility bg-login {
   background-color: #1b3567;
-  background-image: radial-gradient(130% 160% at 20% 10%, #3a78a8 0%, #24518a 38%, #1b3567 72%, #172c58 100%);
+  background-image: var(--hero-bg);
 }
 
 /* Quadrillage discret sur fond clair / sombre */
@@ -214,7 +323,7 @@
   font-family: var(--font-head);
 }
 
-/* Étiquette technique : petites capitales espacées */
+/* Étiquette : petites capitales espacées */
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -231,29 +340,49 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Repères d'angle façon viseur (coins haut-gauche et bas-droit) */
-@utility hud {
+/* Carte qui se soulève au survol */
+@utility lift {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.2s ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: color-mix(in oklab, var(--primary) 28%, var(--line));
+  }
+}
+
+/* Reflet lumineux qui traverse la carte au survol */
+@utility shine {
   position: relative;
-  &::before,
+  overflow: hidden;
+  isolation: isolate;
   &::after {
     content: "";
     position: absolute;
-    width: 10px;
-    height: 10px;
+    inset: 0;
+    z-index: 2;
     pointer-events: none;
-    border-color: var(--hud-color, var(--brand-ui));
-    border-style: solid;
-    transition: width 0.2s ease, height 0.2s ease;
+    background: linear-gradient(105deg, transparent 35%, var(--shine) 50%, transparent 65%);
+    transform: translateX(-120%);
   }
+  &:hover::after {
+    transition: transform 0.75s ease;
+    transform: translateX(120%);
+  }
+}
+
+/* Filet dégradé marine → ciel en haut d'une carte */
+@utility topbar {
+  position: relative;
   &::before {
-    top: -1px;
-    left: -1px;
-    border-width: 2px 0 0 2px;
-  }
-  &::after {
-    right: -1px;
-    bottom: -1px;
-    border-width: 0 2px 2px 0;
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    z-index: 3;
+    background: linear-gradient(90deg, var(--primary), var(--brand-sky));
   }
 }
 
@@ -292,6 +421,26 @@
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -339,7 +488,15 @@
   animation: fade-in-delayed 0.6s ease-out both;
 }
 .animate-fade-up {
-  animation: fade-up 0.35s ease-out both;
+  animation: fade-up 0.45s ease-out both;
+}
+.animate-hero-in {
+  animation: hero-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Apparition en cascade : style="--i: n" sur chaque élément */
+.animate-rise {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
 }
 .animate-blink {
   animation: blink 1.6s steps(2, jump-none) infinite;
@@ -351,6 +508,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-tdm-breath,
   .animate-fade-up,
+  .animate-hero-in,
+  .animate-rise,
   .animate-blink,
   .tdm-line::after,
   .pulse-dot {

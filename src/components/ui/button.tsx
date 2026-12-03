@@ -3,23 +3,23 @@ import type { ComponentProps, ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Boutons à angles droits : aplats francs, filets de 1 px, aucune ombre ni effet de zoom. */
+/** Boutons arrondis (charte Goulottes) : dégradé marine, légère élévation au survol. Styles dans globals.css (.btn-*). */
 const variants = {
-  primary: "bg-primary text-white hover:bg-[var(--primary-hover)]",
-  accent: "bg-primary text-white hover:bg-[var(--primary-hover)]",
-  secondary: "border border-line-strong bg-surface text-fg hover:border-fg/45 hover:bg-sunken",
-  ghost: "text-muted hover:bg-fg/[0.05] hover:text-fg",
-  danger: "bg-danger text-white hover:brightness-110 dark:bg-[#b23a3a]",
-  success: "bg-success text-white hover:brightness-110 dark:bg-[#1f7f53]",
-  outline: "border border-line bg-transparent text-fg hover:border-fg/40",
+  primary: "btn-primary",
+  accent: "btn-primary",
+  secondary: "btn-secondary",
+  ghost: "btn-ghost",
+  danger: "btn-danger",
+  success: "btn-success",
+  outline: "btn-outline",
 } as const;
 
 const sizes = {
-  sm: "h-8 gap-1.5 px-3 text-[13px]",
-  md: "h-10 gap-2 px-4 text-[14px]",
-  lg: "h-12 gap-2.5 px-5 text-[15px]",
-  xl: "h-16 gap-3 px-6 text-lg",
-  icon: "size-10",
+  sm: "h-9 gap-1.5 rounded-[10px] px-3.5 text-[13.5px]",
+  md: "h-11 gap-2 px-5 text-[14.5px]",
+  lg: "h-12 gap-2.5 px-6 text-[15.5px]",
+  xl: "h-16 gap-3 rounded-[14px] px-7 text-lg",
+  icon: "size-11",
 } as const;
 
 export type ButtonVariant = keyof typeof variants;
@@ -27,7 +27,7 @@ export type ButtonSize = keyof typeof sizes;
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string) {
   return cn(
-    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-medium tracking-[0.005em] transition-colors duration-150",
+    "btn inline-flex select-none items-center justify-center whitespace-nowrap",
     "disabled:pointer-events-none disabled:opacity-45",
     variants[variant],
     sizes[size],

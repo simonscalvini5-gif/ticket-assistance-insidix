@@ -39,11 +39,11 @@ export function TicketProgress({
         className={cn("w-full", className)}
         aria-label={`Avancement : ${current}`}
       >
-        <div className="flex gap-[3px]">
+        <div className="flex gap-1">
           {PROGRESS_STEPS.map((s, i) => (
             <span
               key={s.key}
-              className="h-[5px] flex-1"
+              className="h-[6px] flex-1 rounded-full"
               style={{
                 backgroundColor: rejected
                   ? i === 0
@@ -56,7 +56,7 @@ export function TicketProgress({
             />
           ))}
         </div>
-        <p className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.08em]">
+        <p className="mt-2 flex items-center justify-between gap-2 font-mono text-[11.5px] font-semibold uppercase tracking-[0.06em]">
           <span className="truncate text-muted">{current}</span>
           {!rejected && (
             <span className="tabular shrink-0 text-subtle">
@@ -71,7 +71,7 @@ export function TicketProgress({
   return (
     <div className={className}>
       <ol
-        className="grid grid-cols-5 gap-[3px]"
+        className="grid grid-cols-5 gap-1.5"
         aria-label="Avancement du ticket"
       >
         {PROGRESS_STEPS.map((s, i) => {
@@ -84,7 +84,7 @@ export function TicketProgress({
               aria-current={isCurrent ? "step" : undefined}
             >
               <span
-                className="block h-[6px]"
+                className="block h-[7px] rounded-full"
                 style={{
                   backgroundColor: reached
                     ? fill
@@ -95,7 +95,7 @@ export function TicketProgress({
               />
               <span
                 className={cn(
-                  "mt-2 block truncate font-mono text-[10.5px] uppercase tracking-[0.08em]",
+                  "mt-2 block truncate font-mono text-[12px] font-semibold uppercase tracking-[0.06em]",
                   isCurrent
                     ? "font-medium text-fg"
                     : reached

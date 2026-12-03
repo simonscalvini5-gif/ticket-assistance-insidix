@@ -62,7 +62,7 @@ export function StatusPill({ status, className = "" }: { status: Status; classNa
       className={cn("inline-flex h-6 items-center gap-1.5 rounded-sm border px-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-fg", className)}
       style={{ borderColor: `color-mix(in oklab, ${m.color} 50%, transparent)`, backgroundColor: `color-mix(in oklab, ${m.color} 9%, transparent)` }}
     >
-      <span className="size-[7px]" style={{ backgroundColor: m.color }} aria-hidden />
+      <span className="size-[7px] rounded-full" style={{ backgroundColor: m.color }} aria-hidden />
       {m.label}
     </span>
   );

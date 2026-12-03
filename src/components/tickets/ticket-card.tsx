@@ -14,20 +14,20 @@ export function TicketCard({ ticket, showCreator = false }: { ticket: TicketList
   const color = ticket.request_type?.color ?? "#6b7380";
   return (
     <Link href={`/tickets/${ticket.number}`} className="group block">
-      <article className="glass relative flex flex-col gap-4 rounded-xl p-4 transition-colors duration-150 group-hover:border-line-strong group-hover:bg-surface-strong sm:flex-row sm:items-center sm:gap-5 sm:px-5">
-        <span className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: ticket.criticality?.color ?? color }} aria-hidden />
+      <article className="glass lift relative flex flex-col gap-4 overflow-hidden rounded-2xl p-4 pl-5 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
+        <span className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: ticket.criticality?.color ?? color }} aria-hidden />
         <div className="flex min-w-0 flex-1 gap-4">
-          <span className="hidden size-10 shrink-0 place-items-center border border-line bg-sunken text-fg sm:grid">
-            <DynamicIcon name={ticket.request_type?.icon} className="size-5" strokeWidth={1.5} />
+          <span className="hidden size-12 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,color-mix(in_oklab,var(--primary)_9%,transparent),color-mix(in_oklab,var(--brand-sky)_17%,transparent))] text-brand transition-colors group-hover:bg-[linear-gradient(135deg,var(--brand-sky),var(--primary))] group-hover:text-white sm:grid">
+            <DynamicIcon name={ticket.request_type?.icon} className="size-[22px]" strokeWidth={1.6} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[12px] font-medium text-subtle">{ticket.number}</span>
+              <span className="font-mono text-[13px] font-semibold text-subtle">{ticket.number}</span>
               <StatusBadge status={ticket.status} />
               <CriticalityBadge criticality={ticket.criticality} className="hidden sm:inline-flex" />
               {ticket.archived && <span className="eyebrow">archivé</span>}
             </div>
-            <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-fg">{ticket.title}</h3>
+            <h3 className="mt-2 line-clamp-2 font-head text-[18px] font-semibold leading-snug text-fg transition-colors group-hover:text-brand">{ticket.title}</h3>
             <p className="mt-1 truncate text-[13px] text-subtle">
               {ticketLocation(ticket)} · {formatRelative(ticket.created_at)}
               {showCreator && ticket.created_by_name ? ` · ${ticket.created_by_name}` : ""}
@@ -38,7 +38,9 @@ export function TicketCard({ ticket, showCreator = false }: { ticket: TicketList
         </div>
         <div className="flex items-center gap-4 sm:w-56 sm:shrink-0">
           <TicketProgress status={ticket.status} compact className="flex-1" />
-          <ChevronRight className="hidden size-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg sm:block" />
+          <span className="hidden size-9 shrink-0 place-items-center rounded-full bg-sunken text-subtle transition-all group-hover:translate-x-1 group-hover:bg-primary group-hover:text-white sm:grid">
+            <ChevronRight className="size-4" />
+          </span>
         </div>
       </article>
     </Link>

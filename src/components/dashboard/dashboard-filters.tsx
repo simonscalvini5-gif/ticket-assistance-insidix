@@ -20,7 +20,7 @@ export function DashboardFilters({ workshops, types, criticalities }: { workshop
   const period = params.get("periode") ?? "90j";
 
   return (
-    <div className="no-print glass mb-6 flex flex-col gap-3 rounded-xl p-3.5 xl:flex-row xl:items-center">
+    <div className="no-print glass mb-6 flex flex-col gap-3 rounded-2xl p-4 xl:flex-row xl:items-center">
       <div className="flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Période">
         <CalendarRange className="mr-1 size-3.5 text-subtle" />
         {PERIODS.map((p) => (
@@ -30,7 +30,7 @@ export function DashboardFilters({ workshops, types, criticalities }: { workshop
             role="radio"
             aria-checked={period === p.key}
             onClick={() => go({ periode: p.key === "90j" ? null : p.key, ...(p.key !== "perso" ? { du: null, au: null } : {}) })}
-            className={cn("h-8 rounded-sm px-2.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors", period === p.key ? "bg-fg text-bg" : "text-muted hover:bg-sunken hover:text-fg")}
+            className={cn("h-8 rounded-full px-3 font-head text-[12.5px] font-semibold uppercase tracking-[0.05em] transition-all", period === p.key ? "bg-primary text-white shadow-[0_4px_12px_color-mix(in_oklab,var(--primary)_30%,transparent)]" : "text-muted hover:bg-sunken hover:text-fg")}
           >
             {p.label}
           </button>

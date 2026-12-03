@@ -295,6 +295,7 @@ export default async function IndicatorsDataPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Bureau Méthode · Indicateurs"
         title="Saisie des indicateurs"
         description="Les registres du classeur « Indicateurs Méthodes » : chaque saisie met à jour le tableau de bord immédiatement."
         actions={
@@ -303,17 +304,20 @@ export default async function IndicatorsDataPage({ searchParams }: { searchParam
           </Link>
         }
       >
-        <nav className="-mb-6 flex gap-1 overflow-x-auto" aria-label="Registres">
+        <nav className="scroll-thin flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-sunken p-1" aria-label="Registres">
           {TABS.map((t) => (
             <Link
               key={t.key}
               href={`?onglet=${t.key}`}
               scroll={false}
               aria-current={tab === t.key ? "page" : undefined}
-              className={cn("relative shrink-0 whitespace-nowrap px-3 pb-3 pt-1 text-[13.5px] font-medium transition-colors", tab === t.key ? "text-fg after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-[var(--primary)]" : "text-subtle hover:text-fg")}
+              className={cn(
+                "inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-all",
+                tab === t.key ? "bg-surface text-brand shadow-[0_2px_8px_rgb(21_43_92/0.12)]" : "text-subtle hover:text-fg",
+              )}
             >
               {t.label}
-              <span className="ml-1.5 hidden font-mono text-[10.5px] uppercase tracking-[0.06em] text-subtle xl:inline">{t.hint}</span>
+              <span className="ml-1.5 hidden text-[12px] font-normal text-subtle xl:inline">{t.hint}</span>
             </Link>
           ))}
         </nav>

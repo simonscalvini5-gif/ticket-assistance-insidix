@@ -18,14 +18,15 @@ export function IndicatorCards({
   year: number;
 }) {
   return (
-    <div data-kpi-grid className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+    <div data-kpi-grid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((c) => {
         const def = INDICATORS[c.key];
         const trend = c.favorable === 1 ? "text-success" : c.favorable === -1 ? "text-danger" : "text-subtle";
         return (
-          <article key={c.key} data-pdf-block className="relative flex h-full flex-col bg-surface p-5">
+          <article key={c.key} data-pdf-block className="glass lift relative flex h-full flex-col overflow-hidden rounded-2xl p-5">
+            <span className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: def.color }} aria-hidden />
             <p className="eyebrow flex items-center gap-2">
-              <span className="size-[7px] shrink-0" style={{ backgroundColor: def.color }} aria-hidden />
+              <span className="size-[7px] rounded-full shrink-0" style={{ backgroundColor: def.color }} aria-hidden />
               <span className="truncate">
                 {def.category}
               </span>
@@ -33,7 +34,7 @@ export function IndicatorCards({
                 {def.scope === "mois" ? `${MONTHS[month - 1].slice(0, 4).toLowerCase()}. ${year}` : "toutes dates"}
               </span>
             </p>
-            <h3 className="mt-2 min-h-[2.6em] text-[15px] font-medium leading-snug text-fg">{def.label}</h3>
+            <h3 className="mt-2 min-h-[2.6em] font-head text-[17px] font-semibold leading-snug text-fg">{def.label}</h3>
             <div className="mt-3 flex items-center gap-4">
               <Gauge ratio={c.attainment} status={c.status} label={formatIndicator(def.unit, c.value)} size={104} />
               <div className="min-w-0 space-y-2">
@@ -46,23 +47,23 @@ export function IndicatorCards({
         );
       })}
 
-      <article data-pdf-block className="bg-hero relative flex h-full flex-col p-5 text-white">
+      <article data-pdf-block className="bg-hero lift relative flex h-full flex-col overflow-hidden rounded-2xl p-5 text-white shadow-[var(--shadow-glass)]">
         <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-white/55">
-          <span className="size-[7px] bg-accent" aria-hidden /> Synthèse
+          <span className="size-[7px] rounded-full bg-accent" aria-hidden /> Synthèse
         </p>
-        <h3 className="mt-2 text-[15px] font-medium leading-snug">Indicateurs dans la cible</h3>
-        <p className="tabular mt-4 font-mono text-[44px] font-medium leading-none">
+        <h3 className="mt-2 font-head text-[17px] font-semibold leading-snug">Indicateurs dans la cible</h3>
+        <p className="tabular mt-4 font-head text-[52px] font-bold leading-none">
           {synthesis.cible}
           <span className="text-[22px] text-white/45"> / {synthesis.measured}</span>
         </p>
         <div
-          className="mt-5 flex h-[6px] gap-[2px]"
+          className="mt-5 flex h-[7px] gap-[3px]"
           role="img"
           aria-label={`${synthesis.cible} dans la cible, ${synthesis.vigilance} en vigilance, ${synthesis.hors_cible} hors cible, ${synthesis.sans_donnees} sans données`}
         >
           {(["cible", "vigilance", "hors_cible", "sans_donnees"] as const).flatMap((k) =>
             Array.from({ length: synthesis[k] }, (_, i) => (
-              <span key={`${k}${i}`} className="flex-1" style={{ backgroundColor: k === "sans_donnees" ? "rgb(255 255 255 / 0.15)" : STATUS_META[k].color }} />
+              <span key={`${k}${i}`} className="flex-1 rounded-full" style={{ backgroundColor: k === "sans_donnees" ? "rgb(255 255 255 / 0.15)" : STATUS_META[k].color }} />
             )),
           )}
         </div>

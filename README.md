@@ -41,7 +41,7 @@ Numérotation automatique : `TDM-AAAA-0001` (préfixe réglable).
 
 Le site est en français, responsive (PC, tablette d'atelier, smartphone), en mode clair et sombre.
 
-**Charte visuelle « Atelier »** : angles droits, filets de 1 px, police Barlow (texte) et Barlow Semi Condensed (titres, numéros, étiquettes, chiffres), comme l'outil Goulottes, neutres graphite + bleu marine Insidix, jaune en signature discrète. Les jetons de couleur sont dans `src/app/globals.css` ; la couleur principale reste réglable dans Paramètres › Apparence.
+**Charte visuelle TDM by Insidix** (même famille que l'outil Goulottes) : en-tête blanc avec navigation soulignée en jaune, bandeau bleu en dégradé avec fond « réseau » animé et photo de machine TDM, cartes blanches arrondies à ombre douce qui se soulèvent au survol, titres de section en capitales soulignés de jaune, boutons en dégradé marine, pied de page bleu nuit. Police Barlow (texte) et Barlow Semi Condensed (titres, chiffres, étiquettes). Mode sombre bleu nuit. Les jetons de couleur sont dans `src/app/globals.css` ; la couleur principale reste réglable dans Paramètres › Apparence.
 
 ## 2. Stack technique
 

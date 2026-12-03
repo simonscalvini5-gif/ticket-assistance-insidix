@@ -15,14 +15,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const items = methode ? NAV_ITEMS.filter((i) => !i.permission || can(user, i.permission)) : [];
   const canCreate = can(user, "create_ticket");
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <AppHeader user={user} appearance={appearance} items={items} canCreate={methode && canCreate} />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
       <AppFooter />
       {methode && <MobileNav items={items} canCreate={canCreate} />}
       <Suspense>
         <QueryToasts />
       </Suspense>
-    </>
+    </div>
   );
 }

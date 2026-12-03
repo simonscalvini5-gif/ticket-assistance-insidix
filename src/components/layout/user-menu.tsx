@@ -29,12 +29,12 @@ export function UserMenu({ name, email, roleLabel, showMyTickets }: { name: stri
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-3 rounded-sm py-1 pl-1 pr-1 transition-colors hover:bg-fg/[0.04] sm:pr-2"
+        className="flex items-center gap-3 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-fg/[0.05] sm:pl-3"
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <span className="hidden max-w-44 truncate text-[13px] font-medium text-fg sm:block">{name}</span>
-        <Avatar name={name} className="size-8" />
+        <span className="hidden max-w-44 truncate text-[14px] font-medium text-fg sm:block">{name}</span>
+        <Avatar name={name} className="size-9" />
       </button>
       <AnimatePresence>
         {open && (
@@ -44,7 +44,7 @@ export function UserMenu({ name, email, roleLabel, showMyTickets }: { name: stri
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.12 }}
-            className="glass-strong absolute right-0 top-full z-50 mt-2 w-72 rounded-xl"
+            className="glass-strong absolute right-0 top-full z-50 mt-3 w-72 overflow-hidden rounded-2xl"
           >
             <div className="border-b border-line p-4">
               <p className="text-sm font-semibold text-fg">{name}</p>

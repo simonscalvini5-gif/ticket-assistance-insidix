@@ -24,7 +24,7 @@ export function TemplatesEditor({ items, alwaysOn }: { items: T[]; alwaysOn: str
         {items.map((t) => (
           <li key={t.key} className="rounded-md border border-line bg-surface">
             <button type="button" onClick={() => setOpen(open === t.key ? null : t.key)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left" aria-expanded={open === t.key}>
-              <span className={cn("size-[7px] shrink-0", t.enabled || alwaysOn.includes(t.key) ? "bg-success" : "bg-line-strong")} />
+              <span className={cn("size-[7px] rounded-full shrink-0", t.enabled || alwaysOn.includes(t.key) ? "bg-success" : "bg-line-strong")} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-fg">{t.label}</span>
                 <span className="block truncate text-sm text-subtle">{t.description}</span>

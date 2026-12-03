@@ -15,7 +15,7 @@ function Tip({ active, payload, label, unit }: Partial<TooltipContentProps<numbe
       {label != null && <p className="eyebrow mb-1.5 text-fg">{label}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center gap-2 text-muted">
-          <span className="size-[7px]" style={{ background: p.color }} />
+          <span className="size-[7px] rounded-full" style={{ background: p.color }} />
           {p.name} : <strong className="tabular font-mono font-medium text-fg">{p.value == null ? "–" : unit ? formatIndicator(unit, Number(p.value)) : p.value}</strong>
         </p>
       ))}
@@ -38,7 +38,7 @@ export function MachineRateChart({ title, description, data, objective, color, u
           <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} unit={unit === "%" ? " %" : ""} domain={unit === "%" ? [0, 100] : [0, "auto"]} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<Tip unit={unit} />} />
-          <Bar dataKey="value" name={title} fill={color} radius={[1, 1, 0, 0]} maxBarSize={44} />
+          <Bar dataKey="value" name={title} fill={color} radius={[6, 6, 0, 0]} maxBarSize={44} />
           <ObjectiveLine y={objective} />
         </BarChart>
       </ResponsiveContainer>
@@ -64,7 +64,7 @@ export function ParetoChart({ title, description, data, color }: { title: string
               dataKey="value"
               name="Nombre"
               fill={color}
-              radius={[0, 1, 1, 0]}
+              radius={[0, 6, 6, 0]}
               maxBarSize={22}
               label={{ position: "right", fill: "var(--muted)", fontSize: 12, formatter: (v: unknown) => String(v) }}
             />
@@ -89,7 +89,7 @@ export function StackedCausesChart({ data, causes, colors }: { data: Record<stri
           <XAxis dataKey="machine" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<Tip />} />
-          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
           {causes.map((c, i) => (
             <Bar key={c.id} dataKey={c.id} name={c.label} stackId="a" fill={colors[i % colors.length]} stroke="var(--surface)" strokeWidth={1} maxBarSize={44} radius={i === causes.length - 1 ? [1, 1, 0, 0] : 0} />
           ))}
@@ -110,7 +110,7 @@ export function MonthlyBarChart({ title, rows, objective, color, unit }: { title
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={unit !== "nb"} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<Tip unit={unit} />} />
-          <Bar dataKey="value" name={title} fill={color} radius={[1, 1, 0, 0]} maxBarSize={30} />
+          <Bar dataKey="value" name={title} fill={color} radius={[6, 6, 0, 0]} maxBarSize={30} />
           <ObjectiveLine y={objective} />
         </BarChart>
       </ResponsiveContainer>
@@ -132,9 +132,9 @@ export function NcFlowChart({ rows }: { rows: { label: string; created: number |
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<Tip />} />
-          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
-          <Bar dataKey="created" name="Créées" fill="#d7a9bd" radius={[1, 1, 0, 0]} maxBarSize={20} />
-          <Bar dataKey="closed" name="Traitées" fill="#a2486f" radius={[1, 1, 0, 0]} maxBarSize={20} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="created" name="Créées" fill="#d7a9bd" radius={[6, 6, 0, 0]} maxBarSize={20} />
+          <Bar dataKey="closed" name="Traitées" fill="#a2486f" radius={[6, 6, 0, 0]} maxBarSize={20} />
           <Line dataKey="pending" name="À traiter" stroke="var(--fg)" strokeWidth={1.5} dot={{ r: 3, strokeWidth: 1.5, fill: "var(--surface)" }} connectNulls={false} />
         </ComposedChart>
       </ResponsiveContainer>
@@ -152,9 +152,9 @@ export function NcByMachineChart({ rows }: { rows: { machine: string; created: n
           <XAxis dataKey="machine" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<Tip />} />
-          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
-          <Bar dataKey="created" name="Créées" fill="#a2486f" radius={[1, 1, 0, 0]} maxBarSize={26} />
-          <Bar dataKey="open" name="En cours" fill="#d7a9bd" radius={[1, 1, 0, 0]} maxBarSize={26} />
+          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="created" name="Créées" fill="#a2486f" radius={[6, 6, 0, 0]} maxBarSize={26} />
+          <Bar dataKey="open" name="En cours" fill="#d7a9bd" radius={[6, 6, 0, 0]} maxBarSize={26} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>

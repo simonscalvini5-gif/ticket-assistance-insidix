@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClipboardList, House, Inbox, LayoutDashboard, Plus, Settings } from "lucide-react";
@@ -13,28 +14,33 @@ function isActive(pathname: string, item: NavItem) {
   return pathname === item.href || pathname.startsWith(item.href + "/");
 }
 
-/** Onglets de l'espace Méthode (ordinateur) : texte sobre, filet actif sous l'onglet. */
+/** Navigation centrée (ordinateur) : texte simple, trait jaune qui glisse sous l'onglet actif. */
 export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   if (items.length === 0) return null;
   return (
-    <nav className="hidden items-stretch gap-1 lg:flex" aria-label="Navigation principale">
+    <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Navigation principale">
       {items.map((item) => {
-        const Icon = ICONS[item.icon];
         const active = isActive(pathname, item);
         return (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              "relative inline-flex items-center gap-2 whitespace-nowrap px-3 text-[14px] transition-colors",
-              active ? "font-medium text-fg" : "text-subtle hover:text-fg",
+              "relative whitespace-nowrap px-3.5 py-2 text-[15.5px] transition-colors",
+              active ? "font-medium text-brand" : "text-muted hover:text-brand",
             )}
             aria-current={active ? "page" : undefined}
           >
-            <Icon className={cn("size-4", active ? "text-brand" : "")} strokeWidth={1.75} />
             {item.label}
-            {active && <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[var(--primary)]" aria-hidden />}
+            {active && (
+              <motion.span
+                layoutId="nav-ink"
+                transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                className="absolute inset-x-3.5 -bottom-1 h-[3px] rounded-full bg-accent"
+                aria-hidden
+              />
+            )}
           </Link>
         );
       })}
@@ -52,14 +58,14 @@ export function MobileNav({ items, canCreate }: { items: NavItem[]; canCreate: b
   if (canCreate) entries.splice(Math.min(1, entries.length), 0, "create");
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-stretch bg-[var(--header-bg)] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgb(21_43_92/0.1)] backdrop-blur-xl lg:hidden"
       aria-label="Navigation"
     >
       {entries.map((item) => {
         if (item === "create") {
           return (
             <Link key="create" href="/tickets/nouveau" className="flex flex-1 flex-col items-center justify-center gap-1 py-2" aria-label="Nouveau ticket">
-              <span className="grid size-9 place-items-center bg-primary text-white">
+              <span className="btn-primary grid size-11 place-items-center rounded-full">
                 <Plus className="size-5" strokeWidth={2} />
               </span>
             </Link>
@@ -73,11 +79,11 @@ export function MobileNav({ items, canCreate }: { items: NavItem[]; canCreate: b
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
-              active ? "text-fg" : "text-subtle",
+              "relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[11.5px] font-medium transition-colors",
+              active ? "text-brand" : "text-subtle",
             )}
           >
-            {active && <span className="absolute inset-x-4 top-0 h-[2px] bg-[var(--primary)]" aria-hidden />}
+            {active && <span className="absolute inset-x-6 top-0 h-[3px] rounded-full bg-accent" aria-hidden />}
             <Icon className={cn("size-5", active && "text-brand")} strokeWidth={1.75} />
             {item.short}
           </Link>

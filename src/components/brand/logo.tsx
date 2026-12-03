@@ -9,7 +9,8 @@ export function BrandLogo({
 }: {
   logoUrl?: string | null;
   variant?: "color" | "white";
-  height?: number;
+  /** Hauteur en px ; `null` = hauteur donnée par les classes (className). */
+  height?: number | null;
   className?: string;
   /** @deprecated le logo contient déjà le nom */
   siteName?: string;
@@ -21,6 +22,6 @@ export function BrandLogo({
   const src = variant === "white" ? "/logo-tdm-blanc.png" : logoUrl || "/logo-tdm.png";
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="TDM by Insidix" className={cn("block w-auto shrink-0 object-contain", className)} style={{ height }} />
+    <img src={src} alt="TDM by Insidix" className={cn("block w-auto shrink-0 object-contain", className)} style={height == null ? undefined : { height }} />
   );
 }
