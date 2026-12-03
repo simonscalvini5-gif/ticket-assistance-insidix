@@ -4,7 +4,6 @@ import { CalendarClock, CircleCheck, PackageX, Truck } from "lucide-react";
 import { OrderBuilder } from "@/components/decoupe/methode/order-builder";
 import { OrdersList } from "@/components/decoupe/methode/orders-list";
 import { SectionTitle } from "@/components/ui/misc";
-import { shortName } from "@/lib/decoupe/labels";
 import { loadCutData } from "@/lib/decoupe/load";
 import { LATE_DAYS, loadAlerts, loadOrderSettings, loadOrders, loadPending, loadPrices } from "@/lib/decoupe/methode";
 import { weekLabel } from "@/lib/decoupe/weeks";
@@ -31,7 +30,7 @@ export default async function DecoupeCommandesPage() {
       icon: <PackageX />,
       tone: "danger" as const,
       title: "Stock de barres bas",
-      text: `${alerts.lowStock.map((s) => `${shortName(s.name)} : ${s.qty}`).join(" · ")} (seuil : ${alerts.threshold})`,
+      text: `${alerts.lowStock.map((s) => `${s.name} : ${s.qty}`).join(" · ")} (seuil : ${alerts.threshold})`,
       href: "/decoupe/methode/stock",
       cta: "Voir le stock",
     },

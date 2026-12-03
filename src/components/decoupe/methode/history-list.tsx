@@ -6,7 +6,7 @@ import { undoLastCut } from "@/app/(app)/decoupe/methode/actions";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { EmptyState, SectionTitle } from "@/components/ui/misc";
-import { formatMm, newBarLabel, shortName } from "@/lib/decoupe/labels";
+import { formatMm, newBarLabel } from "@/lib/decoupe/labels";
 import { cn } from "@/lib/utils";
 
 export type HistoryLine = {
@@ -108,7 +108,7 @@ export function HistoryList({ ops, lastActiveId, limit }: { ops: HistoryOp[]; la
                   <option value="">Toutes</option>
                   {sections.map((s) => (
                     <option key={s} value={s}>
-                      {shortName(s)}
+                      {s}
                     </option>
                   ))}
                 </select>
@@ -142,8 +142,8 @@ export function HistoryList({ ops, lastActiveId, limit }: { ops: HistoryOp[]; la
                   </div>
                   <ul className="divide-y divide-line">
                     {op.lines.map((l, i) => (
-                      <li key={i} className="grid gap-x-4 gap-y-1 px-5 py-2.5 text-[14px] sm:grid-cols-[6.5rem_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
-                        <b className="font-head text-[15px]">{shortName(l.section)}</b>
+                      <li key={i} className="grid gap-x-4 gap-y-1 px-5 py-2.5 text-[14px] sm:grid-cols-[8.5rem_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
+                        <b className="font-head text-[15px]">{l.section}</b>
                         <span className="font-mono text-fg">
                           {l.source === "erreur" ? <span className="text-warning">pièce ratée {formatMm(l.cuts[0] ?? 0)}</span> : l.cuts.map((c) => formatMm(c)).join(" + ")}
                         </span>

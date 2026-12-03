@@ -34,7 +34,7 @@ export function StockBoard({
   barLength: number;
   moves: Move[];
 }) {
-  const name = (id: string) => shortName(sections.find((s) => s.id === id)?.name ?? "?");
+  const name = (id: string) => sections.find((s) => s.id === id)?.name ?? "?";
   return (
     <div className="space-y-14">
       <Bruts sections={sections} pending={pending} threshold={threshold} />
@@ -122,7 +122,7 @@ function Bruts({ sections, pending, threshold }: { sections: CutSection[]; pendi
             <Select id="b-section" value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
               {sections.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {shortName(s.name)} ({FAMILY_LABELS[s.family]})
+                  {s.name}
                 </option>
               ))}
             </Select>
@@ -190,9 +190,14 @@ function Chutes({ sections, chutes, barLength }: { sections: CutSection[]; chute
           </p>
         }
       />
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="inline-flex gap-2">
-          {sections.map((s) => {
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        {(["profile", "goulotte"] as const).map((fam) => {
+          const group = sections.filter((s) => s.family === fam);
+          if (!group.length) return null;
+          return (
+            <div key={fam} className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-subtle">{FAMILY_LABELS[fam]}</span>
+              {group.map((s) => {
             const n = chutes.filter((c) => c.sectionId === s.id);
             return (
               <button
@@ -209,16 +214,18 @@ function Chutes({ sections, chutes, barLength }: { sections: CutSection[]; chute
                 <span className={cn("rounded-full px-1.5 font-mono text-[12px]", tab === s.id ? "bg-white/20" : "bg-sunken")}>{n.length}</span>
               </button>
             );
-          })}
-        </div>
+              })}
+            </div>
+          );
+        })}
       </div>
       <Card className="mt-4 overflow-hidden">
         {list.length === 0 ? (
-          <p className="px-6 py-6 text-[14px] text-subtle">Aucune chute {shortName(sections.find((s) => s.id === tab)?.name ?? "")} en stock.</p>
+          <p className="px-6 py-6 text-[14px] text-subtle">Aucune chute {sections.find((s) => s.id === tab)?.name ?? ""} en stock.</p>
         ) : (
-          <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-2 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
             {list.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 bg-surface px-5 py-3">
+              <li key={c.id} className="flex items-center gap-3 rounded-xl bg-sunken/60 py-2 pl-4 pr-2 ring-1 ring-line">
                 <b className="rounded-lg bg-primary/[0.1] px-2 py-0.5 font-mono text-[14px] text-brand">n° {c.num}</b>
                 <span className="font-mono text-[16px] font-semibold text-fg">{formatMm(c.length)}</span>
                 <span className="flex-1 text-[12px] text-subtle">{new Date(c.createdAt).toLocaleDateString("fr-FR")}</span>
@@ -240,7 +247,7 @@ function Chutes({ sections, chutes, barLength }: { sections: CutSection[]; chute
             <Select id="c-section" value={addSection} onChange={(e) => setAddSection(e.target.value)}>
               {sections.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {shortName(s.name)}
+                  {s.name}
                 </option>
               ))}
             </Select>

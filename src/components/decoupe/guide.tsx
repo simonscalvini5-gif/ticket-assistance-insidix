@@ -290,7 +290,7 @@ function StepPanel({
             <li key={i} className="flex items-center gap-4 rounded-2xl bg-success/[0.07] px-4 py-3 ring-1 ring-success/25">
               <b className="font-head text-[30px] leading-none text-success">n° {plan.kept?.[i] ?? "?"}</b>
               <span className="text-[14.5px] text-muted">
-                {shortName(byId.get(b.sectionId)?.name ?? "")} · <span className="font-mono">{formatMm(remainderOf(b.pieces, b.length, kerf))}</span>
+                {byId.get(b.sectionId)?.name ?? ""} · <span className="font-mono">{formatMm(remainderOf(b.pieces, b.length, kerf))}</span>
               </span>
             </li>
           ))}
@@ -341,7 +341,7 @@ function StepPanel({
             )}
           </h3>
           <p className="mt-2 text-[16px] text-muted">
-            <span className="font-mono font-semibold text-fg">{formatMm(b.length)}</span> · {shortName(s.name)} · {b.source === "chute" ? "stock de chutes" : "barres brutes"}
+            <span className="font-mono font-semibold text-fg">{formatMm(b.length)}</span> · {s.name} · {b.source === "chute" ? "stock de chutes" : "barres brutes"}
           </p>
           <BarDiagram pieces={b.pieces} total={b.length} kerf={kerf} minKeep={s.effectiveMinKeep} className="mt-6 h-11" />
           <PieceTrack pieces={b.pieces} j={-1} mode="take" rest={rest} kept={kept} />
@@ -384,7 +384,7 @@ function StepPanel({
       <p className="mt-3 text-[16px] text-muted">
         {kept
           ? plan.kept?.[step.bi]
-            ? `Écrivez n° ${plan.kept[step.bi]} dessus, rangez avec les ${shortName(s.name)}.`
+            ? `Écrivez n° ${plan.kept[step.bi]} dessus, rangez avec les ${s.name}.`
             : "Mettez la chute de côté : son numéro arrive à la fin."
           : "Trop court pour être gardé : à la benne."}
       </p>

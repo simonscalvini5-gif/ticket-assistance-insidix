@@ -129,7 +129,7 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
                   name={m.name}
                   photo={machinePhoto(m.image)}
                   pieceCount={m.pieces.reduce((n, p) => n + p.qty, 0)}
-                  sectionsLabel={[...new Set(m.pieces.map((p) => shortName(byId.get(p.sectionId)?.name ?? "")))].join(" · ")}
+                  sectionsLabel={[...new Set(m.pieces.map((p) => byId.get(p.sectionId)?.name ?? ""))].join(" · ")}
                   busy={pending}
                   onCut={(count) => showPlan(machinePieces([{ pieces: m.pieces, count }]), count > 1 ? `${m.name} × ${count}` : m.name)}
                 />
@@ -725,7 +725,7 @@ function PlanView({
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {keptList.map(({ b, num }) => (
                       <li key={num} className="rounded-xl bg-surface px-3 py-2 text-[14px] ring-1 ring-line">
-                        <b className="font-mono text-success">n° {num}</b> · {shortName(byId.get(b.sectionId)?.name ?? "")} · <span className="font-mono">{formatMm(remainderOf(b.pieces, b.length, kerf))}</span>
+                        <b className="font-mono text-success">n° {num}</b> · {byId.get(b.sectionId)?.name ?? ""} · <span className="font-mono">{formatMm(remainderOf(b.pieces, b.length, kerf))}</span>
                       </li>
                     ))}
                   </ul>
@@ -741,7 +741,7 @@ function PlanView({
               <TriangleAlert className="mt-0.5 size-5 shrink-0" />
               <span>
                 <b>Barres brutes insuffisantes :</b>{" "}
-                {missing.map((m) => `${shortName(byId.get(m.sectionId)?.name ?? "")} : ${m.need} nécessaire(s), ${m.stock} en stock`).join(" · ")}. Le plan peut être consulté, mais la découpe ne pourra être validée qu&apos;une fois les barres ajoutées au stock (Bureau Méthode).
+                {missing.map((m) => `${byId.get(m.sectionId)?.name ?? ""} : ${m.need} nécessaire(s), ${m.stock} en stock`).join(" · ")}. Le plan peut être consulté, mais la découpe ne pourra être validée qu&apos;une fois les barres ajoutées au stock (Bureau Méthode).
               </span>
             </p>
           )}

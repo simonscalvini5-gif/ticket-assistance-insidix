@@ -137,7 +137,10 @@ export function OrderBuilder({
                   <td className="py-2 pr-3">
                     <span className="flex items-center gap-3">
                       <SectionVisual name={s.name} family={s.family} className="h-8 w-11" />
-                      <b className="font-head text-[16px]">{shortName(s.name)}</b>
+                      <span>
+                        <b className="block font-head text-[16px] leading-tight">{shortName(s.name)}</b>
+                        <span className="text-[12px] text-subtle">{s.family === "goulotte" ? "Goulotte" : "Profilé"}</span>
+                      </span>
                     </span>
                   </td>
                   <td className="px-3 text-right font-mono">{need ? (need[s.id] ?? 0) : "—"}</td>
@@ -151,7 +154,7 @@ export function OrderBuilder({
                       inputMode="numeric"
                       value={qty[s.id] ?? "0"}
                       onChange={(e) => setQty((x) => ({ ...x, [s.id]: e.target.value }))}
-                      aria-label={`Barres ${shortName(s.name)} à commander`}
+                      aria-label={`Barres ${s.name} à commander`}
                       className="ml-auto h-10 w-24 text-right font-mono"
                     />
                     {s.lotSize > 1 && <span className="mt-0.5 block text-[11.5px] text-subtle">lot de {s.lotSize}</span>}
@@ -192,7 +195,7 @@ export function OrderBuilder({
         title={`Bon de commande ${nextNumber}`}
         description={`${total} barre${total > 1 ? "s" : ""} : ${lines
           .filter((l) => l.qty > 0)
-          .map((l) => `${shortName(l.s.name)} × ${l.qty}`)
+          .map((l) => `${l.s.name} × ${l.qty}`)
           .join(", ")}. Les barres entreront en stock quand vous cliquerez « Réception reçue ».`}
         footer={
           <>

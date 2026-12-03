@@ -219,7 +219,7 @@ export function MachinesEditor({ machines, sections }: { machines: CutMachine[];
     setRound((r) => r + 1);
     setEditing(m);
   };
-  const name = (id: string) => shortName(sections.find((s) => s.id === id)?.name ?? "?");
+  const name = (id: string) => sections.find((s) => s.id === id)?.name ?? "?";
 
   return (
     <>
@@ -388,7 +388,7 @@ function MachineModal({ machine, sections, onClose }: { machine: CutMachine | nu
               <Select aria-label={`Section de la pièce ${i + 1}`} value={p.sectionId} onChange={(e) => update(p.key, { sectionId: e.target.value })} className="h-10 text-[14px]">
                 {usable.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {shortName(s.name)}
+                    {s.name}
                   </option>
                 ))}
               </Select>

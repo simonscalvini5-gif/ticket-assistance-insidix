@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
-import { toast } from "sonner";
 import { FileText, PackageCheck } from "lucide-react";
 import { cancelOrder, receiveOrder } from "@/app/(app)/decoupe/methode/actions";
-import { Button, LinkButton } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { EmptyState } from "@/components/ui/misc";
-import { formatEuro, shortName } from "@/lib/decoupe/labels";
+import { formatEuro } from "@/lib/decoupe/labels";
 import type { Order } from "@/lib/decoupe/methode";
 import { cn } from "@/lib/utils";
 
@@ -27,23 +25,18 @@ export function StatusPill({ order }: { order: Order }) {
 }
 
 export function ReceiveButton({ id, number }: { id: string; number: string }) {
-  const [pending, start] = useTransition();
   return (
-    <Button
-      size="sm"
+    <ConfirmButton
       variant="success"
-      loading={pending}
+      confirmVariant="success"
       icon={<PackageCheck className="size-4" />}
-      onClick={() =>
-        start(async () => {
-          const res = await receiveOrder(id);
-          if (res.ok) toast.success(`Bon ${number} : ${res.message}`);
-          else toast.error(res.error);
-        })
-      }
+      title={`Livraison du bon ${number} reçue ?`}
+      description="Les barres commandées entrent dans le stock. À faire une fois la livraison arrivée et vérifiée."
+      confirmLabel="Oui, entrer en stock"
+      onConfirm={() => receiveOrder(id)}
     >
       Réception reçue
-    </Button>
+    </ConfirmButton>
   );
 }
 
@@ -67,7 +60,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
                 <span className="truncate">{o.ref || (o.kind === "planned" ? "Commande planifiée" : "Commande immédiate")}</span>
               </p>
               <p className="mt-1 text-[13.5px] text-muted">
-                {o.lines.map((l) => `${shortName(l.sectionName)} × ${l.qty}`).join(" · ")}
+                {o.lines.map((l) => `${l.sectionName} × ${l.qty}`).join(" · ")}
                 {o.totalHt > 0 && <span className="ml-2 font-mono text-subtle">{formatEuro(o.totalHt)} HT</span>}
                 {o.arrivalDate && o.status === "ordered" && <span className="ml-2 text-subtle">· livraison attendue le {fmt(o.arrivalDate)}</span>}
               </p>

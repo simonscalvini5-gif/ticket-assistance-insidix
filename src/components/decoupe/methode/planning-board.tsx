@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label, Select } from "@/components/ui/form";
 import { EmptyState } from "@/components/ui/misc";
-import { machinePhoto, shortName } from "@/lib/decoupe/labels";
+import { machinePhoto } from "@/lib/decoupe/labels";
 import { weekMondayIso } from "@/lib/decoupe/weeks";
 import { cn } from "@/lib/utils";
 import { ReceiveButton } from "./orders-list";
@@ -44,7 +44,7 @@ function Chips({ obj, sections, tone }: { obj: Record<string, number>; sections:
     <span className="flex flex-wrap gap-1.5">
       {keys.map((s) => (
         <span key={s.id} className={cn("rounded-full px-2.5 py-0.5 font-mono text-[12.5px] font-semibold", tone === "buy" ? "bg-accent/25 text-fg" : "bg-sunken text-muted ring-1 ring-line")}>
-          {shortName(s.name)} × {obj[s.id]}
+          {s.name} × {obj[s.id]}
         </span>
       ))}
     </span>
@@ -190,7 +190,7 @@ export function PlanningBoard({
                           avec chutes :{" "}
                           {sections
                             .filter((s) => (r.withChutes[s.id] ?? 0) > 0)
-                            .map((s) => `${shortName(s.name)} × ${r.withChutes[s.id]}`)
+                            .map((s) => `${s.name} × ${r.withChutes[s.id]}`)
                             .join(" · ") || "aucune barre"}
                         </span>
                       )}

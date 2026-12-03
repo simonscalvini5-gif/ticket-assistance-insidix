@@ -660,7 +660,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('tdm_cut_orders'));
 
   create temporary table if not exists cut_tmp_lines (section_id uuid, qty integer) on commit drop;
-  delete from cut_tmp_lines;
+  delete from cut_tmp_lines where true; -- condition requise par safeupdate (PostgREST)
   insert into cut_tmp_lines
   select (e->>'section_id')::uuid, sum(round((e->>'qty')::numeric))::integer
   from jsonb_array_elements(p_lines) e
