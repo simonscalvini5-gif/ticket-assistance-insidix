@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Photo de machine TDM posée à droite du bandeau, avec ombre portée,
- * reflet au sol et léger effet de profondeur qui suit la souris.
+ * Duo de machines TDM posé à droite du bandeau : la CP3 XL en retrait, la CP3 au premier plan.
+ * Ombres au sol, apparition en glissé et effet de profondeur qui suit la souris
+ * (la machine du fond bouge moins que celle de devant).
  */
-export function HeroPhoto({ src, className }: { src: string; className?: string }) {
+export function HeroMachines({ compact }: { compact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,19 +35,35 @@ export function HeroPhoto({ src, className }: { src: string; className?: string 
   }, []);
 
   return (
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-0 mx-auto hidden max-w-7xl select-none md:block">
+      <div className={cn("absolute bottom-3 right-4 flex items-end sm:right-6 lg:right-8", compact ? "h-[150px] lg:h-[170px]" : "h-[180px] lg:h-[215px]")}>
+        <Machine
+          src="/img/machine-compact3-xl.webp"
+          depth={0.55}
+          delay={140}
+          className="relative z-0 -mr-8 hidden h-[72%] lg:block"
+        />
+        <Machine src="/img/machine-compact3.webp" depth={1} delay={0} className="relative z-10 h-full" />
+      </div>
+    </div>
+  );
+}
+
+function Machine({ src, depth, delay, className }: { src: string; depth: number; delay: number; className?: string }) {
+  return (
     <div
-      ref={ref}
-      aria-hidden
-      className={cn(
-        "pointer-events-none absolute bottom-0 right-[4%] z-0 hidden select-none transition-transform duration-500 ease-out md:block",
-        "[transform:translate(var(--px,0px),var(--py,0px))]",
-        className,
-      )}
+      className={cn("transition-transform duration-500 ease-out", className)}
+      style={{ transform: `translate(calc(var(--px, 0px) * ${depth}), calc(var(--py, 0px) * ${depth}))` }}
     >
       {/* Ombre au sol */}
-      <span className="absolute -bottom-1 left-1/2 h-6 w-[78%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(5,16,45,.55),rgba(5,16,45,0))]" />
+      <span className="absolute -bottom-1 left-1/2 h-6 w-[80%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(5,16,45,.55),rgba(5,16,45,0))]" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="animate-hero-in relative h-full w-auto drop-shadow-[0_30px_40px_rgba(5,16,45,.55)]" />
+      <img
+        src={src}
+        alt=""
+        className="animate-hero-in relative h-full w-auto drop-shadow-[0_30px_40px_rgba(5,16,45,.55)]"
+        style={{ animationDelay: `${delay}ms` }}
+      />
     </div>
   );
 }
