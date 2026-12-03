@@ -33,6 +33,13 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Netlify insère un commentaire HTML (entouré de retours à la ligne) dans <head> de chaque page
+ * publiée : React ne s'y attend pas et refait tout le rendu de la page (erreur d'hydratation #418).
+ * On retire ce commentaire et les textes vides de <head> avant l'hydratation.
+ */
+const stripHostCommentScript = `try{Array.from(document.head.childNodes).forEach(function(n){if((n.nodeType===8&&/Netlify/i.test(n.data))||(n.nodeType===3&&!n.data.trim()))n.remove()})}catch(e){}`;
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const appearance = await getAppearance();
   const style = {
@@ -43,6 +50,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning style={style}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: stripHostCommentScript }} />
         <script dangerouslySetInnerHTML={{ __html: splashInlineScript }} />
       </head>
       <body className="font-sans">
