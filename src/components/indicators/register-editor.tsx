@@ -81,7 +81,7 @@ export function RegisterEditor({
     <section className="glass rounded-xl p-5 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">{title}</h2>
+          <h2 className="text-[19px] font-semibold text-fg">{title}</h2>
           <p className="mt-1 max-w-3xl text-[13.5px] text-muted">{description}</p>
           {summary && <p className="mt-2 font-mono text-[11.5px] text-brand">{summary}</p>}
         </div>

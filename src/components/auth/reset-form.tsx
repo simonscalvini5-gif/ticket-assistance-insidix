@@ -12,7 +12,7 @@ export function ResetForm({ email, firstName }: { email: string; firstName: stri
   return (
     <form action={action} className="space-y-5">
       <div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-fg">Choisissez votre mot de passe</h2>
+        <h2 className="text-[19px] font-semibold text-fg">Choisissez votre mot de passe</h2>
         <p className="mt-1.5 text-[14px] text-muted">
           {firstName ? `${firstName}, ` : ""}compte <strong className="text-fg">{email}</strong>
         </p>

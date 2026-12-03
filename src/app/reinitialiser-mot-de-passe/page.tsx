@@ -22,7 +22,7 @@ export default async function ResetPage() {
         <ResetForm email={data.user.email} firstName={firstName} />
       ) : (
         <div className="space-y-4">
-          <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-fg">Lien expiré</h2>
+          <h2 className="text-[22px] font-semibold text-fg">Lien expiré</h2>
           <p className="text-muted">Ce lien n&apos;est plus valide. Demandez un nouveau lien pour choisir votre mot de passe.</p>
           <Link href="/mot-de-passe-oublie" className="font-semibold text-brand hover:underline">
             Recevoir un nouveau lien →

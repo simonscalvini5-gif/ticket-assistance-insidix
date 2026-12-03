@@ -42,7 +42,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-12">
       <section className="animate-fade-up">
-        <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[38px]">
+        <h1 className="text-[30px] font-semibold leading-tight text-fg sm:text-[38px]">
           {hello} {user.firstName || user.fullName}
         </h1>
         {can(user, "create_ticket") ? (

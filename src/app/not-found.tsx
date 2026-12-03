@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="grid min-h-dvh place-items-center px-4">
       <div className="glass w-full max-w-md rounded-xl p-8 sm:p-10">
         <SearchX className="size-6 text-subtle" strokeWidth={1.75} />
-        <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.015em] text-fg">Page introuvable</h1>
+        <h1 className="mt-4 text-[22px] font-semibold text-fg">Page introuvable</h1>
         <p className="mt-2 text-[14px] text-muted">Ce ticket ou cette page n&apos;existe pas, ou vous n&apos;y avez pas accès.</p>
         <LinkButton href="/" className="mt-6">
           Retour à l&apos;accueil

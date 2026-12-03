@@ -2,27 +2,18 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand/logo";
 import type { Appearance } from "@/lib/settings";
 
-/** Portail de connexion : panneau bleu en dégradé à gauche, formulaire sobre à droite. */
+/** Portail de connexion : plein écran en dégradé bleu, carte claire centrée avec le logo. */
 export function AuthShell({ appearance, children }: { appearance: Appearance; children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh bg-bg lg:grid-cols-[1.1fr_1fr]">
-      <section className="bg-login relative flex min-h-56 flex-col justify-between overflow-hidden px-6 pb-8 pt-6 text-white sm:px-10 lg:px-12 lg:py-10">
-        <div className="relative">
-          <BrandLogo variant="white" height={30} />
+    <main className="bg-login grid min-h-dvh place-items-center px-4 py-10">
+      <div className="w-full max-w-[400px]">
+        <div className="bg-surface p-7 shadow-[0_24px_60px_rgb(0_0_0/0.35)] sm:p-[34px]">
+          <BrandLogo logoUrl={appearance.logo_url} height={44} className="mb-6 dark:hidden" />
+          <BrandLogo variant="white" height={44} className="mb-6 hidden dark:block" />
+          {children}
         </div>
-        <div className="relative mt-10">
-          <h1 className="text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[46px]">{appearance.site_name}</h1>
-          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/70 sm:text-base">{appearance.welcome_message}</p>
-        </div>
-      </section>
-
-      <section className="flex items-center justify-center px-4 py-10 sm:px-8">
-        <div className="w-full max-w-[420px]">
-          <BrandLogo logoUrl={appearance.logo_url} height={34} className="mb-8 hidden dark:hidden lg:block" />
-          <div className="glass rounded-xl p-6 sm:p-8">{children}</div>
-          <p className="eyebrow mt-6 text-right">Designed by Simon Scalvini</p>
-        </div>
-      </section>
+        <p className="mt-5 text-center text-[12px] font-medium uppercase tracking-[0.1em] text-white/55">Designed by Simon Scalvini</p>
+      </div>
     </main>
   );
 }

@@ -12,7 +12,7 @@ export function ResponseForm({ token }: { token: string }) {
     return (
       <div className="py-4">
         <CircleCheckBig className="size-7 text-success" strokeWidth={1.75} />
-        <h2 className="mt-4 text-[22px] font-semibold tracking-[-0.015em] text-fg">Merci, votre réponse a été transmise.</h2>
+        <h2 className="mt-4 text-[22px] font-semibold text-fg">Merci, votre réponse a été transmise.</h2>
         <p className="mt-2 text-muted">Elle a été ajoutée au ticket. Vous pouvez fermer cette page.</p>
       </div>
     );

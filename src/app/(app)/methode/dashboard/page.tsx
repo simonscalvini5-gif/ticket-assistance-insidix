@@ -23,7 +23,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-1 border-b border-line pb-2.5 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="flex items-center gap-2.5 text-[19px] font-semibold tracking-[-0.015em] text-fg">
+        <h2 className="flex items-center gap-2.5 text-[19px] font-semibold text-fg">
           <span className="inline-block size-[6px] bg-accent" aria-hidden />
           {title}
         </h2>

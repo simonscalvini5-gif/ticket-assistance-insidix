@@ -44,7 +44,7 @@ export function KpiCard({ k, value, previous, objective }: { k: KpiKey; value: n
           </span>
         )}
       </div>
-      <p className="tabular mt-4 font-mono text-[34px] font-medium leading-none tracking-[-0.02em] text-fg">{formatKpi(k, value)}</p>
+      <p className="tabular mt-4 font-mono text-[34px] font-medium leading-none text-fg">{formatKpi(k, value)}</p>
       <p className="mt-2 text-[12.5px] text-subtle">{def.hint}</p>
       {objective && (
         <div className="mt-auto pt-4">

@@ -38,7 +38,7 @@ export default async function ResponsePage({ params }: { params: Promise<{ token
         {!usable || !ticket ? (
           <div className="py-2">
             <LinkIcon className="size-6 text-warning" strokeWidth={1.75} />
-            <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.015em] text-fg">Ce lien n&apos;est plus valide</h1>
+            <h1 className="mt-4 text-[22px] font-semibold text-fg">Ce lien n&apos;est plus valide</h1>
             <p className="mt-2 text-muted">Il a expiré, a déjà été utilisé ou a été désactivé. Contactez la personne qui vous a écrit si besoin.</p>
           </div>
         ) : (
@@ -46,7 +46,7 @@ export default async function ResponsePage({ params }: { params: Promise<{ token
             <p className="eyebrow flex items-center gap-2">
               Demande d&apos;informations · <span className="text-fg">{ticket.number}</span>
             </p>
-            <h1 className="mt-3 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[28px]">{ticket.title}</h1>
+            <h1 className="mt-3 text-[24px] font-semibold leading-tight text-fg sm:text-[28px]">{ticket.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-muted">
               <CriticalityBadge criticality={ticket.criticality} />
               <span>{ticketLocation(ticket)}</span>

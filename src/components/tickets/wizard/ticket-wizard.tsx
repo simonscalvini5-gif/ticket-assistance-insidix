@@ -481,7 +481,7 @@ export function TicketWizard(props: Props) {
 function StepTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-[28px]">{title}</h1>
+      <h1 className="text-2xl font-semibold text-fg sm:text-[28px]">{title}</h1>
       {subtitle && <p className="mt-1.5 text-[15px] text-muted">{subtitle}</p>}
     </div>
   );

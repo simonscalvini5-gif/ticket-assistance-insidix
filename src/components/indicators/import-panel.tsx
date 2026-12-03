@@ -52,7 +52,7 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
       <section className="glass rounded-xl p-6">
-        <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">Importer le classeur Excel</h2>
+        <h2 className="text-[19px] font-semibold text-fg">Importer le classeur Excel</h2>
         <p className="mt-1 text-[13.5px] text-muted">
           Fichier « Indicateurs Méthodes » (.xlsx) : onglets <strong>Paramètres</strong>, <strong>Délai</strong>, <strong>Qualité</strong>, <strong>Réactivité</strong> et <strong>Non-conformités</strong>, données à partir de la
           ligne 6, comme dans le classeur d&apos;origine.
@@ -126,7 +126,7 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
       </section>
 
       <section className="glass rounded-xl p-6">
-        <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">Exporter</h2>
+        <h2 className="text-[19px] font-semibold text-fg">Exporter</h2>
         <p className="mt-1 text-[13.5px] text-muted">Classeur au même format (réimportable) : paramètres, registres et tableau de bord du mois.</p>
         <a href="/api/export/indicateurs" className={buttonClasses("primary", "lg", "mt-5 w-full")}>
           <FileSpreadsheet className="size-4" /> Télécharger le classeur

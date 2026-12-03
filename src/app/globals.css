@@ -6,7 +6,7 @@
    Système visuel « Atelier » — TDM by Insidix
    Inspiration : instruments de mesure et pupitres industriels.
    · Angles droits (2 à 4 px), filets de 1 px plutôt que des ombres.
-   · IBM Plex Sans (texte) + IBM Plex Mono (étiquettes, numéros, chiffres).
+   · Barlow (texte) + Barlow Semi Condensed (titres, étiquettes, numéros, chiffres).
    · Neutres graphite + bleu marine Insidix. Le jaune reste une signature discrète.
    La couleur principale (--brand) est réglable dans Paramètres › Apparence.
    --------------------------------------------------------------------- */
@@ -47,7 +47,7 @@
   --series-4: #7764c9;
   --grid: rgb(15 19 24 / 0.07);
 
-  --font-head: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Barlow Semi Condensed", "Barlow", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -100,9 +100,10 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-sans: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-head: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Barlow", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Barlow Semi Condensed", "Barlow", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  /* « mono » : étiquettes et chiffres en Barlow Semi Condensed à chiffres tabulaires */
+  --font-mono: "Barlow Semi Condensed", "Barlow", "Segoe UI", ui-sans-serif, sans-serif;
   --shadow-glass: var(--shadow-glass);
   --shadow-deep: var(--shadow-deep);
   /* Angles droits : toutes les classes rounded-* deviennent quasi carrées */
@@ -126,7 +127,6 @@
     color: var(--fg);
     font-size: 15px;
     line-height: 1.55;
-    font-feature-settings: "ss02" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
@@ -136,7 +136,6 @@
   h2,
   h3 {
     font-family: var(--font-head);
-    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   :focus-visible {
@@ -193,12 +192,10 @@
   background-position: -1px -1px;
 }
 
-/* Fond de la page de connexion : dégradé bleu Insidix, du bleu vif au marine profond */
+/* Fond de la page de connexion : dégradé bleu Insidix (même rendu que l'outil Goulottes) */
 @utility bg-login {
-  background-color: var(--brand);
-  background-image:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--brand) 70%, #5b86e6) 0%, transparent 60%),
-    linear-gradient(155deg, color-mix(in oklab, var(--brand) 88%, #3d6bd0) 0%, var(--brand) 45%, color-mix(in oklab, var(--brand) 50%, #040a18) 100%);
+  background-color: #1b3567;
+  background-image: radial-gradient(130% 160% at 20% 10%, #3a78a8 0%, #24518a 38%, #1b3567 72%, #172c58 100%);
 }
 
 /* Quadrillage discret sur fond clair / sombre */
@@ -217,13 +214,14 @@
   font-family: var(--font-head);
 }
 
-/* Étiquette technique : capitales en chasse fixe */
+/* Étiquette technique : petites capitales espacées */
 @utility eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   color: var(--subtle);
 }
@@ -389,4 +387,9 @@ html[data-splash="done"] .splash-screen {
   from {
     stroke-dasharray: 0 999;
   }
+}
+
+/* Les chiffres et numéros en Barlow Semi Condensed restent alignés */
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }

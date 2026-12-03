@@ -134,7 +134,7 @@ export default async function TicketPage({ params }: Params) {
               <TypeBadge type={ticket.request_type} className="h-8 px-3 text-[13px]" />
               {ticket.archived && <span className="eyebrow ml-1">Archivé</span>}
             </div>
-            <h1 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">{ticket.title}</h1>
+            <h1 className="mt-4 text-[24px] font-semibold leading-tight text-fg sm:text-[30px]">{ticket.title}</h1>
             <p className="mt-2 text-[13.5px] text-muted">
               Créé par <span className="font-medium text-fg">{ticket.created_by_name ?? "—"}</span> le {formatDateTime(ticket.created_at)}
               {ticket.assignee && (

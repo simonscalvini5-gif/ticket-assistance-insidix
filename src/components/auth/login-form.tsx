@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { PasswordInput } from "./password-input";
 
-export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
+export function LoginForm({ title, subtitle, next, notice }: { title: string; subtitle?: string; next?: string; notice?: string }) {
   const [state, action, pending] = useActionState(login, null);
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-fg">Connexion</h2>
-        <p className="mt-1 text-[14px] text-muted">Accès réservé au personnel TDM.</p>
+        <h2 className="text-[19px] font-semibold text-fg">{title}</h2>
+        {subtitle && <p className="mt-1 text-[14px] leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {notice && !state?.error && (
         <p className="flex items-start gap-2.5 border-l-2 border-warning bg-warning/[0.08] px-4 py-3 text-[13.5px] text-fg [&>svg]:text-warning">

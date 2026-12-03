@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const notice = params.raison === "desactive" ? "Votre compte a été désactivé. Contactez un administrateur." : undefined;
   return (
     <AuthShell appearance={appearance}>
-      <LoginForm next={params.suivant} notice={notice} />
+      <LoginForm title={`${appearance.site_name} – accès atelier`} subtitle={appearance.welcome_message} next={params.suivant} notice={notice} />
     </AuthShell>
   );
 }
