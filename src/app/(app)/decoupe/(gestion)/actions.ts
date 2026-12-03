@@ -7,7 +7,10 @@ import { isValidWeek } from "@/lib/decoupe/weeks";
 import { createClient } from "@/lib/supabase/server";
 import { friendlyError } from "@/lib/utils";
 
-const refresh = () => revalidatePath("/decoupe", "layout");
+const refresh = () => {
+  revalidatePath("/decoupe", "layout");
+  revalidatePath("/methode/parametres", "layout");
+};
 const uuid = z.string().uuid();
 
 /** Photo importée dans le stockage « decoupe » du projet (aucune adresse extérieure). */
@@ -214,6 +217,7 @@ const sectionSchema = z.object({
   alertThreshold: z.number().int().min(0, "Alerte : 0 à 1 000 barres.").max(1000, "Alerte : 0 à 1 000 barres.").nullable(),
   supplierId: uuid.nullable(),
   photoUrl,
+  icon: z.enum(["square", "rect"]).nullable(),
   active: z.boolean(),
   supplierRef: z.string().trim().max(80),
   unitPrice: z.number().min(0, "Prix invalide.").max(100000, "Prix invalide."),
@@ -233,6 +237,7 @@ export async function saveSection(input: z.input<typeof sectionSchema>) {
       alert_threshold: v.alertThreshold,
       supplier_id: v.supplierId,
       photo_url: v.photoUrl,
+      icon: v.icon,
       active: v.active,
     };
     if (id) {

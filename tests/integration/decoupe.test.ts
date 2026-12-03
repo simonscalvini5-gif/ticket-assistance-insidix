@@ -205,6 +205,21 @@ describe("Découpe : droits et stock", () => {
     }
   });
 
+  it("icône de section : carré, rectangle ou automatique, réglée par le Bureau Méthode seulement", async () => {
+    try {
+      expect((await methode.from("cut_sections").update({ icon: "square" }).eq("id", sectionId)).error).toBeNull();
+      expect((await admin.from("cut_sections").select("icon").eq("id", sectionId).single()).data!.icon).toBe("square");
+      // Valeur inconnue refusée par la base
+      const bad = await methode.from("cut_sections").update({ icon: "rond" as "square" }).eq("id", sectionId);
+      expect(bad.error).not.toBeNull();
+      // L'opérateur ne peut pas changer l'icône
+      await operator.from("cut_sections").update({ icon: "rect" }).eq("id", sectionId);
+      expect((await admin.from("cut_sections").select("icon").eq("id", sectionId).single()).data!.icon).toBe("square");
+    } finally {
+      await methode.from("cut_sections").update({ icon: null }).eq("id", sectionId);
+    }
+  });
+
   it("le stock de barres ne peut pas devenir négatif", async () => {
     const before = await bruts(sectionId);
     const { error } = await methode.rpc("cut_adjust_bruts", { p_section: sectionId, p_delta: -(before + 1), p_reason: "Test" });

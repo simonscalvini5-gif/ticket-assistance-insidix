@@ -2,6 +2,10 @@
 
 export const FAMILY_LABELS = { profile: "Profilés Elcom", goulotte: "Goulottes" } as const;
 
+/** Adresse de l'atelier de chaque famille, et cookie qui retient le dernier atelier ouvert. */
+export const familyPath = (family: "profile" | "goulotte") => (family === "goulotte" ? "/decoupe/goulottes" : "/decoupe/profiles");
+export const FAMILY_COOKIE = "tdm-decoupe";
+
 /** « Goulotte 40x60 » → « 40x60 » */
 export const shortName = (name: string) => name.replace(/^Goulotte\s+/i, "");
 

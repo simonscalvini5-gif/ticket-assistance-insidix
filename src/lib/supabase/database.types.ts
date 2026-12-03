@@ -343,14 +343,14 @@ isOneToOne: true
                   ]
                 },"cut_sections": {
                   Row: {
-                    "active": boolean,"alert_threshold": number | null,"bar_length": number | null,"brut_qty": number,"created_at": string,"family": string,"id": string,"lot_size": number,"min_keep": number | null,"name": string,"photo_url": string | null,"position": number,"supplier_id": string | null
+                    "active": boolean,"alert_threshold": number | null,"bar_length": number | null,"brut_qty": number,"created_at": string,"family": string,"icon": string | null,"id": string,"lot_size": number,"min_keep": number | null,"name": string,"photo_url": string | null,"position": number,"supplier_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"alert_threshold"?: number | null,"bar_length"?: number | null,"brut_qty"?: number,"created_at"?: string,"family": string,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name": string,"photo_url"?: string | null,"position"?: number,"supplier_id"?: string | null
+                    "active"?: boolean,"alert_threshold"?: number | null,"bar_length"?: number | null,"brut_qty"?: number,"created_at"?: string,"family": string,"icon"?: string | null,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name": string,"photo_url"?: string | null,"position"?: number,"supplier_id"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"alert_threshold"?: number | null,"bar_length"?: number | null,"brut_qty"?: number,"created_at"?: string,"family"?: string,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name"?: string,"photo_url"?: string | null,"position"?: number,"supplier_id"?: string | null
+                    "active"?: boolean,"alert_threshold"?: number | null,"bar_length"?: number | null,"brut_qty"?: number,"created_at"?: string,"family"?: string,"icon"?: string | null,"id"?: string,"lot_size"?: number,"min_keep"?: number | null,"name"?: string,"photo_url"?: string | null,"position"?: number,"supplier_id"?: string | null
                   }
                   Relationships: [
                     {

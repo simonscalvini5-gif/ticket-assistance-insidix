@@ -3,7 +3,7 @@
 import { useState, useTransition, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { addChutes, adjustBruts, removeChute } from "@/app/(app)/decoupe/methode/actions";
+import { addChutes, adjustBruts, removeChute } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -95,7 +95,7 @@ function Bruts({ sections, pending }: { sections: CutSection[]; pending: Record<
                 low && "bg-danger/[0.05]",
               )}
             >
-              <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-14 w-full" />
+              <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-14 w-full" />
               <span className="font-head text-[15px] font-bold text-fg">{shortName(s.name)}</span>
               <span className={cn("font-mono text-[30px] font-semibold leading-none", low ? "text-danger" : "text-brand")}>{s.brutQty}</span>
               <span className="mt-1 text-[11.5px] text-subtle">

@@ -1,3 +1,4 @@
+import { TicketsTabs } from "@/components/tickets/tickets-tabs";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FileSpreadsheet } from "lucide-react";
@@ -68,6 +69,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           )
         }
       >
+        <TicketsTabs user={user} />
         <DashboardTabs active="tickets" />
       </PageHeader>
 

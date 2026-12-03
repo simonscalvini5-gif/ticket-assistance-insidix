@@ -3,14 +3,14 @@
 import { useState, useTransition, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { Pencil, Plus, Star, Trash2, X } from "lucide-react";
-import { deleteMachine, deleteSection, deleteSupplier, makeDefaultSupplier, saveMachine, saveSection, saveSupplier } from "@/app/(app)/decoupe/methode/actions";
+import { deleteMachine, deleteSection, deleteSupplier, makeDefaultSupplier, saveMachine, saveSection, saveSupplier } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Field, Input, Label, Select, Switch, Textarea } from "@/components/ui/form";
 import { Modal } from "@/components/ui/modal";
 import { FAMILY_LABELS, formatEuro, formatMm, machineImage, machinePhoto, shortName } from "@/lib/decoupe/labels";
-import type { CutMachine, CutSection } from "@/lib/decoupe/load";
+import type { CutMachine, CutSection, SectionIcon } from "@/lib/decoupe/load";
 import type { Supplier } from "@/lib/decoupe/methode";
 import { cn } from "@/lib/utils";
 import { SectionVisual } from "../visuals";
@@ -53,7 +53,7 @@ export function SectionsEditor({ sections, defaults, suppliers }: { sections: Se
               style={{ "--i": i } as CSSProperties}
               className={cn("animate-rise grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-5", !s.active && "opacity-60")}
             >
-              <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-12 w-16" />
+              <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-12 w-16" />
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-head text-[17px]">{shortName(s.name)}</b>
@@ -110,6 +110,7 @@ function SectionModal({ section, defaults, suppliers, onClose }: { section: Sect
   const [alert, setAlert] = useState(section?.ownAlertThreshold != null ? String(section.ownAlertThreshold) : "");
   const [supplierId, setSupplierId] = useState(section?.supplierId ?? "");
   const [photo, setPhoto] = useState(section?.photoUrl ?? "");
+  const [icon, setIcon] = useState<SectionIcon | null>(section?.icon ?? null);
   const [pending, start] = useTransition();
   const auto = section?.autoMinKeep ?? defaults.minKeep;
   const defaultSupplier = suppliers.find((x) => x.active);
@@ -127,6 +128,7 @@ function SectionModal({ section, defaults, suppliers, onClose }: { section: Sect
         alertThreshold: opt(alert),
         supplierId: supplierId || null,
         photoUrl: photo,
+        icon,
         active,
         supplierRef: ref,
         unitPrice: price.trim() === "" ? 0 : num(price),
@@ -252,12 +254,39 @@ function SectionModal({ section, defaults, suppliers, onClose }: { section: Sect
             ))}
           </Select>
         </Field>
+        <div className="sm:col-span-2">
+          <Label>Icône</Label>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                [null, "Automatique"],
+                ["square", "Carré"],
+                ["rect", "Rectangle"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setIcon(value)}
+                aria-pressed={icon === value}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl px-2 pb-2 pt-3 text-[13.5px] font-semibold ring-1 transition-all",
+                  icon === value ? "bg-primary/[0.07] text-brand ring-2 ring-primary" : "bg-surface text-muted ring-line-strong hover:text-fg",
+                )}
+              >
+                <SectionVisual name={name || "40X40"} family={family} icon={value} className="h-12 w-20" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[13px] text-subtle">Automatique : photo de la goulotte ou dessin du profilé d&apos;après son nom. Une photo importée passe avant l&apos;icône.</p>
+        </div>
         <PhotoField
           folder="sections"
           value={photo}
           onChange={setPhoto}
-          hint="Facultatif : sinon photo ou dessin par défaut."
-          preview={<SectionVisual name={name || "40X40"} family={family} className="h-full w-full" />}
+          hint="Facultatif : remplace l'icône partout sur le site."
+          preview={<SectionVisual name={name || "40X40"} family={family} icon={icon} className="h-full w-full" />}
         />
         <div className="sm:col-span-2">
           <Switch id="sec-active" checked={active} onChange={setActive} label="Section active" description="Désactivée : elle disparaît de l'atelier, des machines et des commandes." />

@@ -1,26 +1,33 @@
-import type { Permission } from "@/lib/permissions";
-
 export type NavItem = {
   href: string;
   label: string;
   short: string;
   icon: "home" | "plus" | "inbox" | "dashboard" | "settings" | "indicators" | "cut";
-  permission?: Permission;
-  exact?: boolean;
-  desktopOnly?: boolean;
+  /** Chemins pour lesquels l'onglet est actif (par défaut : `href` et ses sous-pages) */
+  prefixes?: string[];
+  /** Chemins exclus de `prefixes` */
+  exclude?: string[];
 };
 
-/** Navigation de l'espace Méthode (Bureau Méthode et administrateurs uniquement). */
-export const NAV_ITEMS: NavItem[] = [
-  { href: "/methode", label: "Tickets", short: "Tickets", icon: "inbox", permission: "view_all_tickets", exact: true },
-  { href: "/methode/dashboard", label: "Dashboard", short: "Dashboard", icon: "dashboard", permission: "view_dashboard" },
-  { href: "/methode/indicateurs", label: "Indicateurs", short: "Saisie", icon: "indicators", permission: "manage_indicators", desktopOnly: true },
-  { href: "/decoupe", label: "Découpe", short: "Découpe", icon: "cut" },
-  { href: "/methode/parametres", label: "Paramètres", short: "Réglages", icon: "settings", permission: "access_settings" },
-];
-
-/** Navigation des opérateurs : leurs tickets et l'outil de découpe. */
-export const OPERATOR_NAV_ITEMS: NavItem[] = [
-  { href: "/accueil", label: "Mes tickets", short: "Tickets", icon: "home" },
-  { href: "/decoupe", label: "Découpe", short: "Découpe", icon: "cut" },
-];
+/**
+ * Menu du haut : trois rubriques.
+ *  - Tickets : la liste (Bureau Méthode) ou « mes tickets » (opérateurs) ; le Bureau Méthode y trouve
+ *    aussi le dashboard et la saisie des indicateurs (onglets de la rubrique) ;
+ *  - Découpe : pour tous ; le Bureau Méthode y trouve aussi appro, planning, stock et historique ;
+ *  - Paramètres : tous les réglages du site, découpe comprise (Bureau Méthode et administrateurs).
+ */
+export function navItems(opts: { ticketsHref: string; settings: boolean }): NavItem[] {
+  const items: NavItem[] = [
+    {
+      href: opts.ticketsHref,
+      label: "Tickets",
+      short: "Tickets",
+      icon: opts.ticketsHref === "/accueil" ? "home" : "inbox",
+      prefixes: ["/methode", "/accueil", "/tickets"],
+      exclude: ["/methode/parametres"],
+    },
+    { href: "/decoupe", label: "Découpe", short: "Découpe", icon: "cut" },
+  ];
+  if (opts.settings) items.push({ href: "/methode/parametres", label: "Paramètres", short: "Paramètres", icon: "settings" });
+  return items;
+}

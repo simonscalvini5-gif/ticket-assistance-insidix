@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Check, ChevronDown, Minus, Play, Plus, Printer, Ruler, Scissors, Search, TriangleAlert, Trash2, X } from "lucide-react";
 import { applyCutPlan, declareMiscut, fetchCutStock } from "@/app/(app)/decoupe/actions";
@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form";
 import { Modal } from "@/components/ui/modal";
-import { SectionTitle } from "@/components/ui/misc";
-import { FAMILY_LABELS, formatMm, machineImage, newBarLabel, shortName } from "@/lib/decoupe/labels";
+import { EmptyState, SectionTitle } from "@/components/ui/misc";
+import { FAMILY_COOKIE, FAMILY_LABELS, formatMm, machineImage, newBarLabel, shortName } from "@/lib/decoupe/labels";
 import type { CutData, CutSection } from "@/lib/decoupe/load";
 import { findChute, machinePieces, optimise, remainderOf, summarise, type Piece, type StockChute } from "@/lib/decoupe/optimise";
 import { cutParamsOf, groupBars, missingBruts, type Plan } from "@/lib/decoupe/plan-utils";
@@ -20,10 +20,20 @@ import { BarDiagram, BarLegend, SectionVisual } from "./visuals";
 
 type Stock = { chutes: StockChute[]; bruts: Record<string, number> };
 
-/** Écran atelier : trouver une chute, découpe par machine, découpe sur mesure, erreur de coupe. */
-export function DecoupeAtelier({ data }: { data: CutData }) {
+type Family = CutSection["family"];
+
+/**
+ * Atelier d'une famille (goulottes OU profilés, jamais mélangés) : trouver une chute,
+ * découpe par machine (seulement les pièces de cette famille), sur mesure, erreur de coupe.
+ */
+export function DecoupeAtelier({ data, family }: { data: CutData; family: Family }) {
   const router = useRouter();
-  const { sections, machines, settings } = data;
+  const { settings } = data;
+  const sections = useMemo(() => data.sections.filter((s) => s.family === family), [data.sections, family]);
+  const machines = useMemo(() => {
+    const ids = new Set(sections.map((s) => s.id));
+    return data.machines.map((m) => ({ ...m, pieces: m.pieces.filter((p) => ids.has(p.sectionId)) })).filter((m) => m.pieces.length > 0);
+  }, [data.machines, sections]);
   const params = useMemo(() => cutParamsOf(settings, sections), [settings, sections]);
   const byId = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const order = useMemo(() => sections.map((s) => s.id), [sections]);
@@ -38,6 +48,11 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
 
   const [plan, setPlan] = useState<Plan | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+
+  // Retient le dernier atelier ouvert (rubrique Découpe → goulottes ou profilés)
+  useEffect(() => {
+    document.cookie = `${FAMILY_COOKIE}=${family}; path=/; max-age=31536000; samesite=lax`;
+  }, [family]);
   const [pending, start] = useTransition();
   const planRef = useRef<HTMLDivElement>(null);
 
@@ -82,6 +97,15 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
     return true;
   }
 
+  if (sections.length === 0) {
+    return (
+      <EmptyState
+        title={`Aucune section ${family === "goulotte" ? "de goulotte" : "de profilé"}`}
+        description="Le Bureau Méthode les ajoute dans Paramètres › Découpe : sections."
+      />
+    );
+  }
+
   return (
     <div className="space-y-14">
       {plan && (
@@ -117,9 +141,12 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
         <SearchCard sections={sections} chutes={stock.chutes} bruts={stock.bruts} settings={settings} reloadStock={reloadStock} />
 
         <section>
-          <SectionTitle title="Découpe par machine" aside={<p className="text-[14px] text-subtle">Choisissez le nombre, puis « Découper » : le plan optimisé est calculé.</p>} />
+          <SectionTitle
+            title="Découpe par machine"
+            aside={<p className="text-[14px] text-subtle">Seulement les {family === "goulotte" ? "goulottes" : "profilés"} de la machine. Choisissez le nombre, puis « Découper ».</p>}
+          />
           {machines.length === 0 ? (
-            <p className="text-muted">Aucune machine paramétrée.</p>
+            <p className="text-muted">Aucune machine n&apos;a de {family === "goulotte" ? "goulotte" : "profilé"} à couper.</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {machines.map((m, i) => (
@@ -129,7 +156,7 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
                   name={m.name}
                   photo={machineImage(m)}
                   pieceCount={m.pieces.reduce((n, p) => n + p.qty, 0)}
-                  sectionsLabel={[...new Set(m.pieces.map((p) => byId.get(p.sectionId)?.name ?? ""))].join(" · ")}
+                  sectionsLabel={[...new Set(m.pieces.map((p) => shortName(byId.get(p.sectionId)?.name ?? "")))].join(" · ")}
                   busy={pending}
                   onCut={(count) => showPlan(machinePieces([{ pieces: m.pieces, count }]), count > 1 ? `${m.name} × ${count}` : m.name)}
                 />
@@ -169,7 +196,7 @@ function SearchCard({
   reloadStock: () => Promise<Stock | null>;
 }) {
   const router = useRouter();
-  const [sectionId, setSectionId] = useState(() => sections.find((s) => s.family === "goulotte")?.id ?? sections[0]?.id ?? "");
+  const [sectionId, setSectionId] = useState(() => sections[0]?.id ?? "");
   const [length, setLength] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -228,7 +255,7 @@ function SearchCard({
           <form onSubmit={search} className="space-y-6 p-5 sm:p-7">
             {families.map((f) => (
               <div key={f}>
-                <p className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-subtle">{FAMILY_LABELS[f]}</p>
+                {families.length > 1 && <p className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-subtle">{FAMILY_LABELS[f]}</p>}
                 <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {sections
                     .filter((s) => s.family === f)
@@ -250,7 +277,7 @@ function SearchCard({
                               : "border-line bg-surface hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-glass)]",
                           )}
                         >
-                          <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-12 w-full" />
+                          <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-12 w-full" />
                           <span className={cn("font-head text-[15px] font-bold", on ? "text-brand" : "text-fg")}>{shortName(s.name)}</span>
                         </button>
                       );
@@ -490,7 +517,8 @@ export function Stepper({ value, onChange, min = 0, max = 99, label }: { value: 
 type Line = { key: number; sectionId: string; length: string; qty: string };
 
 function CustomCut({ sections, busy, onCompute }: { sections: CutSection[]; busy: boolean; onCompute: (pieces: Piece[], ref: string) => void }) {
-  const first = sections.find((s) => s.family === "goulotte")?.id ?? sections[0]?.id ?? "";
+  const first = sections[0]?.id ?? "";
+  const families = (["goulotte", "profile"] as const).filter((f) => sections.some((s) => s.family === f));
   const [lines, setLines] = useState<Line[]>([{ key: 1, sectionId: first, length: "", qty: "1" }]);
   const [ref, setRef] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -525,17 +553,23 @@ function CustomCut({ sections, busy, onCompute }: { sections: CutSection[]; busy
                 <div className="col-span-2 sm:col-span-1">
                   {i === 0 && <Label htmlFor={`l-s-${l.key}`}>Section</Label>}
                   <Select id={`l-s-${l.key}`} value={l.sectionId} onChange={(e) => update(l.key, { sectionId: e.target.value })} aria-label="Section">
-                    {(["goulotte", "profile"] as const).map((f) => (
-                      <optgroup key={f} label={FAMILY_LABELS[f]}>
-                        {sections
-                          .filter((s) => s.family === f)
-                          .map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {shortName(s.name)}
-                            </option>
-                          ))}
-                      </optgroup>
-                    ))}
+                    {families.length > 1
+                      ? families.map((f) => (
+                          <optgroup key={f} label={FAMILY_LABELS[f]}>
+                            {sections
+                              .filter((s) => s.family === f)
+                              .map((s) => (
+                                <option key={s.id} value={s.id}>
+                                  {shortName(s.name)}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))
+                      : sections.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {shortName(s.name)}
+                          </option>
+                        ))}
                   </Select>
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 sm:contents">
@@ -591,7 +625,7 @@ function CustomCut({ sections, busy, onCompute }: { sections: CutSection[]; busy
 
 function MiscutCard({ sections, onDone }: { sections: CutSection[]; onDone: () => void }) {
   const [open, setOpen] = useState(false);
-  const [sectionId, setSectionId] = useState(sections.find((s) => s.family === "goulotte")?.id ?? sections[0]?.id ?? "");
+  const [sectionId, setSectionId] = useState(sections[0]?.id ?? "");
   const [length, setLength] = useState("");
   const [pending, start] = useTransition();
   const section = sections.find((s) => s.id === sectionId);
@@ -754,7 +788,7 @@ function PlanView({
             return (
               <div key={g.sectionId}>
                 <div className="mb-3 flex items-center gap-3">
-                  <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-10 w-14" />
+                  <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-10 w-14" />
                   <h3 className="font-head text-[21px] font-bold text-fg">{shortName(s.name)}</h3>
                   <span className="text-[13.5px] text-subtle">
                     {g.items.length} barre{g.items.length > 1 ? "s" : ""}

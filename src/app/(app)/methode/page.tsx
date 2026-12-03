@@ -1,3 +1,4 @@
+import { TicketsTabs } from "@/components/tickets/tickets-tabs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type CSSProperties } from "react";
@@ -79,7 +80,9 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
             </a>
           )
         }
-      />
+      >
+        <TicketsTabs user={user} />
+      </PageHeader>
 
       <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
         {quick.map((k, i) => (

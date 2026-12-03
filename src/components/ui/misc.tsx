@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { HeroMachines } from "@/components/brand/hero-photo";
 import { NetworkCanvas } from "@/components/brand/network-canvas";
 import { cn } from "@/lib/utils";
 
 /**
  * Bandeau de page (charte TDM by Insidix, comme l'outil Goulottes) : pleine largeur, dégradé bleu,
- * fond « réseau » animé, surtitre jaune, grand titre blanc, machines TDM (CP3 et CP3 XL) à droite.
+ * fond « réseau » animé, surtitre jaune, grand titre blanc.
  * Les éléments `children` s'affichent sous le bandeau.
  */
 export function PageHeader({
@@ -16,7 +15,6 @@ export function PageHeader({
   children,
   className,
   compact,
-  machines = true,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -25,7 +23,6 @@ export function PageHeader({
   children?: ReactNode;
   className?: string;
   compact?: boolean;
-  machines?: boolean;
 }) {
   return (
     <>
@@ -34,9 +31,8 @@ export function PageHeader({
         className={cn("bg-hero relative left-1/2 -mt-6 mb-10 w-screen -translate-x-1/2 overflow-hidden text-white sm:-mt-8", className)}
       >
         <NetworkCanvas className="absolute inset-0 size-full" />
-        {machines && <HeroMachines compact={compact} />}
         <div className={cn("relative z-[1] mx-auto max-w-7xl px-4 sm:px-6 lg:px-8", compact ? "py-8 sm:py-10" : "py-10 sm:py-14")}>
-          <div className="max-w-2xl md:max-w-[58%] lg:max-w-[56%]">
+          <div className="max-w-3xl">
             {eyebrow && <p className="animate-fade-up text-[12.5px] font-semibold uppercase tracking-[0.16em] text-accent">{eyebrow}</p>}
             <h1
               className={cn(

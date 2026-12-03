@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }, { protocol: "http", hostname: supabaseHost }] : [],
   },
+  // Anciennes adresses de la découpe (avant la séparation goulottes / profilés et le regroupement des paramètres)
+  async redirects() {
+    return [
+      { source: "/decoupe/methode/parametres", destination: "/methode/parametres/decoupe-sections", permanent: false },
+      { source: "/decoupe/methode", destination: "/decoupe/appro", permanent: false },
+      { source: "/decoupe/methode/:path*", destination: "/decoupe/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

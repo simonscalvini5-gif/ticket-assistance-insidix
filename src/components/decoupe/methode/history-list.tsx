@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertTriangle, History, Scissors, Undo2, Wrench } from "lucide-react";
-import { undoLastCut } from "@/app/(app)/decoupe/methode/actions";
+import { undoLastCut } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { EmptyState, SectionTitle } from "@/components/ui/misc";

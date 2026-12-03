@@ -235,7 +235,7 @@ function StepPanel({
             const miss = missing.find((m) => m.sectionId === g.sectionId);
             return (
               <li key={g.sectionId} className={cn("flex items-center gap-4 rounded-2xl bg-sunken/70 px-4 py-3 ring-1 ring-line", miss && "ring-danger/40")}>
-                <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-12 w-16 shrink-0" />
+                <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-12 w-16 shrink-0" />
                 <b className="w-16 shrink-0 font-head text-[20px] text-fg">{shortName(s.name)}</b>
                 <span className="flex flex-wrap gap-x-3 gap-y-1 text-[14.5px] text-muted">
                   {nb > 0 && (
@@ -346,7 +346,7 @@ function StepPanel({
           <BarDiagram pieces={b.pieces} total={b.length} kerf={kerf} minKeep={s.effectiveMinKeep} className="mt-6 h-11" />
           <PieceTrack pieces={b.pieces} j={-1} mode="take" rest={rest} kept={kept} />
         </div>
-        <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="mx-auto hidden h-36 w-full sm:block" />
+        <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="mx-auto hidden h-36 w-full sm:block" />
       </div>
     );
   }

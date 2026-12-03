@@ -9,10 +9,11 @@ import type { NavItem } from "./nav-items";
 
 const ICONS = { home: House, plus: Plus, inbox: Inbox, dashboard: LayoutDashboard, settings: Settings, indicators: ClipboardList, cut: Scissors };
 
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(base + "/");
+
 function isActive(pathname: string, item: NavItem) {
-  if (item.exact) return pathname === item.href || (item.href === "/methode" && pathname.startsWith("/tickets/"));
-  if (item.href === "/accueil") return pathname === "/accueil" || pathname.startsWith("/tickets/");
-  return pathname === item.href || pathname.startsWith(item.href + "/");
+  if (item.exclude?.some((p) => under(pathname, p))) return false;
+  return (item.prefixes ?? [item.href]).some((p) => under(pathname, p));
 }
 
 /** Navigation centrée (ordinateur) : texte simple, trait jaune qui glisse sous l'onglet actif. */
@@ -54,8 +55,7 @@ export function MobileNav({ items, canCreate }: { items: NavItem[]; canCreate: b
   const pathname = usePathname();
   // Mode « focus » pendant la création d'un ticket : la barre d'actions de l'assistant prend la place
   if (pathname === "/tickets/nouveau") return null;
-  const visible = items.filter((i) => !i.desktopOnly);
-  const entries: (NavItem | "create")[] = [...visible];
+  const entries: (NavItem | "create")[] = [...items];
   if (canCreate) entries.splice(Math.min(1, entries.length), 0, "create");
   return (
     <nav

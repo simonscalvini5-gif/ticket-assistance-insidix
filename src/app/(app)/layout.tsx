@@ -2,17 +2,20 @@ import { Suspense, type ReactNode } from "react";
 import { AppFooter } from "@/components/layout/app-footer";
 import { AppHeader } from "@/components/layout/app-header";
 import { MobileNav } from "@/components/layout/app-nav";
-import { NAV_ITEMS, OPERATOR_NAV_ITEMS } from "@/components/layout/nav-items";
+import { navItems } from "@/components/layout/nav-items";
 import { QueryToasts } from "@/components/layout/query-toasts";
-import { can, requireUser } from "@/lib/auth";
+import { can, requireUser, ticketsHome } from "@/lib/auth";
 import { isMethodeRole } from "@/lib/permissions";
 import { getAppearance } from "@/lib/settings";
 
-/** Zone protégée. Opérateurs : « Mes tickets » et « Découpe ». Bureau Méthode : onglets de l'espace Méthode. */
+/** Zone protégée. Menu du haut : Tickets · Découpe (tous) · Paramètres (Bureau Méthode et administrateurs). */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const [user, appearance] = await Promise.all([requireUser(), getAppearance()]);
   const methode = isMethodeRole(user.role);
-  const items = methode ? NAV_ITEMS.filter((i) => !i.permission || can(user, i.permission)) : OPERATOR_NAV_ITEMS;
+  const items = navItems({
+    ticketsHref: methode ? ticketsHome(user) : "/accueil",
+    settings: methode,
+  });
   const canCreate = can(user, "create_ticket");
   return (
     <div className="flex min-h-dvh flex-col">

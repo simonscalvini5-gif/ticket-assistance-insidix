@@ -1,3 +1,4 @@
+import { TicketsTabs } from "@/components/tickets/tickets-tabs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart3 } from "lucide-react";
@@ -304,6 +305,7 @@ export default async function IndicatorsDataPage({ searchParams }: { searchParam
           </Link>
         }
       >
+        <TicketsTabs user={user} />
         <nav className="scroll-thin flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-sunken p-1" aria-label="Registres">
           {TABS.map((t) => (
             <Link

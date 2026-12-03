@@ -24,7 +24,11 @@ export type CutSection = {
   ownAlertThreshold: number | null;
   supplierId: string | null;
   photoUrl: string | null;
+  /** Icône dessinée choisie (carré ou rectangle) ; null = automatique */
+  icon: SectionIcon | null;
 };
+
+export type SectionIcon = "square" | "rect";
 
 export type CutMachine = {
   id: string;
@@ -49,7 +53,7 @@ export type CutData = {
 export async function loadCutData(supabase: Db, opts: { all?: boolean } = {}): Promise<CutData> {
   const [settingsRes, sectionsRes, machinesRes, piecesRes, chutesRes] = await Promise.all([
     supabase.from("cut_settings").select("bar_length, kerf, min_keep, alert_threshold, next_chute_num").eq("id", 1).maybeSingle(),
-    supabase.from("cut_sections").select("id, name, family, position, active, min_keep, lot_size, brut_qty, bar_length, alert_threshold, supplier_id, photo_url").order("position").order("name"),
+    supabase.from("cut_sections").select("id, name, family, position, active, min_keep, lot_size, brut_qty, bar_length, alert_threshold, supplier_id, photo_url, icon").order("position").order("name"),
     supabase.from("cut_machines").select("id, name, image, photo_url, position, active").order("position").order("name"),
     supabase.from("cut_machine_pieces").select("id, machine_id, section_id, length, qty, position").order("position"),
     supabase.from("cut_chutes").select("id, num, section_id, length, created_at").order("length").order("num"),
@@ -99,6 +103,7 @@ export async function loadCutData(supabase: Db, opts: { all?: boolean } = {}): P
     ownAlertThreshold: x.alert_threshold,
     supplierId: x.supplier_id,
     photoUrl: x.photo_url,
+    icon: x.icon === "square" || x.icon === "rect" ? x.icon : null,
   }));
 
   const activeSections = new Set(sectionsAll.filter((x) => x.active).map((x) => x.id));

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Calculator, FileText } from "lucide-react";
-import { createOrder } from "@/app/(app)/decoupe/methode/actions";
+import { createOrder } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form";
@@ -150,7 +150,7 @@ export function OrderBuilder({
                 <tr key={s.id} className={cn("border-t border-line", q > 0 && "bg-accent/[0.06]")}>
                   <td className="py-2 pr-3">
                     <span className="flex items-center gap-3">
-                      <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-8 w-11" />
+                      <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} icon={s.icon} className="h-8 w-11" />
                       <span>
                         <b className="block font-head text-[16px] leading-tight">{shortName(s.name)}</b>
                         <span className="text-[12px] text-subtle">

@@ -1,3 +1,4 @@
+import { TicketsTabs } from "@/components/tickets/tickets-tabs";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ClipboardList, FileSpreadsheet } from "lucide-react";
@@ -71,6 +72,7 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
           </>
         }
       >
+        <TicketsTabs user={user} />
         <DashboardTabs active="indicateurs" />
         <Suspense>
           <IndicatorFilters year={filters.year} month={filters.month} machines={machines} versions={versions} years={years} delayMode={filters.delayMode} />

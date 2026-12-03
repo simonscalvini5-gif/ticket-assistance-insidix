@@ -45,7 +45,7 @@ export default async function BonDeCommandePage({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center gap-2.5">
-        <LinkButton href="/decoupe/methode#bons" variant="ghost" icon={<ArrowLeft className="size-4" />}>
+        <LinkButton href="/decoupe/appro#bons" variant="ghost" icon={<ArrowLeft className="size-4" />}>
           Bons de commande
         </LinkButton>
         <span className="mr-auto">{order && <StatusPill order={order} />}</span>

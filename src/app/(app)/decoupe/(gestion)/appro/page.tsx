@@ -9,7 +9,7 @@ import { loadAlerts, loadOrderSettings, loadOrders, loadPending, loadPrices, loa
 import { weekLabel } from "@/lib/decoupe/weeks";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Découpe · Commandes" };
+export const metadata: Metadata = { title: "Découpe · Appro" };
 
 /** Commandes de barres brutes : points d'attention, nouvelle commande, bons de commande. */
 export default async function DecoupeCommandesPage() {
@@ -32,7 +32,7 @@ export default async function DecoupeCommandesPage() {
       tone: "warning" as const,
       title: "Fournisseur à renseigner",
       text: "Ajoutez votre fournisseur (nom, adresse, conditions) : il sera repris sur les bons de commande.",
-      href: "/decoupe/methode/parametres#fournisseurs",
+      href: "/methode/parametres/decoupe-commandes#fournisseurs",
       cta: "Ouvrir les paramètres",
     },
     alerts.lowStock.length > 0 && {
@@ -41,7 +41,7 @@ export default async function DecoupeCommandesPage() {
       tone: "danger" as const,
       title: "Stock de barres bas",
       text: `${alerts.lowStock.map((s) => `${s.name} : ${s.qty} (alerte à ${s.threshold})`).join(" · ")}`,
-      href: "/decoupe/methode/stock",
+      href: "/decoupe/stock",
       cta: "Voir le stock",
     },
     alerts.dueOrders.length > 0 && {
@@ -50,7 +50,7 @@ export default async function DecoupeCommandesPage() {
       tone: "warning" as const,
       title: `${alerts.dueOrders.length} fabrication${alerts.dueOrders.length > 1 ? "s" : ""} à commander`,
       text: `Planning : ${[...new Set(alerts.dueOrders.map((r) => weekLabel(r.week)))].join(", ")} – créez le bon de commande.`,
-      href: "/decoupe/methode/planning",
+      href: "/decoupe/planning",
       cta: "Ouvrir le planning",
     },
     alerts.lateOrders.length > 0 && {

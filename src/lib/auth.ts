@@ -62,6 +62,13 @@ export function can(user: Pick<CurrentUser, "permissions"> | null | undefined, p
   return !!user && user.permissions.includes(permission);
 }
 
+/** Page d'arrivée de la rubrique Tickets selon les droits. */
+export function ticketsHome(user: Pick<CurrentUser, "permissions">) {
+  if (can(user, "view_all_tickets")) return "/methode";
+  if (can(user, "view_dashboard")) return "/methode/dashboard/tickets";
+  return "/accueil";
+}
+
 /** Garde de page : redirige vers la connexion si besoin (compte inexistant ou désactivé). */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();

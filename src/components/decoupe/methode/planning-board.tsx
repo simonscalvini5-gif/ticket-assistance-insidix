@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CalendarPlus, FileText, Trash2 } from "lucide-react";
-import { addPlanning, createOrder, deletePlanning, setPlanningNothing } from "@/app/(app)/decoupe/methode/actions";
+import { addPlanning, createOrder, deletePlanning, setPlanningNothing } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -236,7 +236,7 @@ function LinkedOrders({ orders }: { orders: PlanningView["orders"] }) {
     <span className="flex flex-col items-start gap-1.5">
       {orders.map((o) => (
         <span key={o.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href={`/decoupe/methode/bons/${o.id}`} className="inline-flex items-center gap-1.5 font-mono font-semibold text-brand hover:underline">
+          <Link href={`/decoupe/bons/${o.id}`} className="inline-flex items-center gap-1.5 font-mono font-semibold text-brand hover:underline">
             <FileText className="size-4" /> {o.number}
           </Link>
           {o.supplierName && <span className="text-[12px] text-subtle">{o.supplierName}</span>}

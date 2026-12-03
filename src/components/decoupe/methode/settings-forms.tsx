@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Save } from "lucide-react";
-import { saveCutSettings, saveOrderSettings } from "@/app/(app)/decoupe/methode/actions";
+import { saveCutSettings, saveOrderSettings } from "@/app/(app)/decoupe/(gestion)/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/form";

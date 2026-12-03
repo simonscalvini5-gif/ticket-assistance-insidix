@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { remainderOf } from "@/lib/decoupe/optimise";
 import { sectionPhoto, shortName } from "@/lib/decoupe/labels";
+import type { SectionIcon } from "@/lib/decoupe/load";
 
 /** Coupe d'un profilé aluminium (rainures en T), aux proportions de sa section (40X40, 80X40, 80X80…). */
 function ProfileDrawing({ name, className }: { name: string; className?: string }) {
@@ -54,18 +55,77 @@ function ProfileDrawing({ name, className }: { name: string; className?: string 
   );
 }
 
-/** Photo importée, sinon photo de la goulotte ou dessin du profilé. */
+/**
+ * Goulotte vue de face (bout coupé) : section carrée ou rectangulaire, couvercle et câbles,
+ * comme le dessin des profilés.
+ */
+function GoulotteDrawing({ shape, className }: { shape: SectionIcon; className?: string }) {
+  const W = shape === "rect" ? 64 : 40;
+  const H = 40;
+  const t = 3.5; // épaisseur des parois
+  const lid = 5; // couvercle
+  const id = `gt-${shape}`;
+  const cables =
+    shape === "rect"
+      ? [
+          [14, 31, 7, "#3b6fd8"],
+          [29, 32, 6, "#9aa3ae"],
+          [43, 31, 7, "#e0b324"],
+          [53, 33, 5, "#3b6fd8"],
+          [22, 21, 6, "#e0b324"],
+          [37, 21, 6, "#9aa3ae"],
+        ]
+      : [
+          [13, 31, 7, "#3b6fd8"],
+          [27, 32, 6, "#e0b324"],
+          [20, 20, 6, "#9aa3ae"],
+        ];
+  return (
+    <svg viewBox={`-4 -2 ${W + 8} ${H + lid + 6}`} className={className} aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#eef1f5" />
+          <stop offset="0.55" stopColor="#c9d0d9" />
+          <stop offset="1" stopColor="#9ea8b5" />
+        </linearGradient>
+      </defs>
+      {/* Corps en U */}
+      <rect x="0" y={lid} width={W} height={H} rx="2" fill={`url(#${id})`} stroke="#7d8794" strokeWidth="0.8" />
+      <rect x={t} y={lid} width={W - 2 * t} height={H - t} fill="#3f4650" />
+      {/* Câbles */}
+      {cables.map(([x, y, r, c], i) => (
+        <g key={i}>
+          <circle cx={x} cy={Number(y) + lid - 6} r={Number(r)} fill={String(c)} />
+          <circle cx={x} cy={Number(y) + lid - 6} r={Number(r) * 0.45} fill="#d9dee5" opacity="0.9" />
+        </g>
+      ))}
+      {/* Couvercle */}
+      <rect x="-2" y="0" width={W + 4} height={lid + 1} rx="1.5" fill="#f4f6f9" stroke="#7d8794" strokeWidth="0.8" />
+    </svg>
+  );
+}
+
+/** Icône dessinée d'une section selon sa famille et la forme choisie. */
+export function SectionIconDrawing({ family, shape, className }: { family: "profile" | "goulotte"; shape: SectionIcon; className?: string }) {
+  if (family === "goulotte") return <GoulotteDrawing shape={shape} className={className} />;
+  return <ProfileDrawing name={shape === "rect" ? "80X40" : "40X40"} className={cn("p-1", className)} />;
+}
+
+/** Photo importée, sinon icône choisie (carré / rectangle), sinon photo de la goulotte ou dessin du profilé. */
 export function SectionVisual({
   name,
   family,
   photoUrl,
+  icon,
   className,
 }: {
   name: string;
   family: "profile" | "goulotte";
   photoUrl?: string | null;
+  icon?: SectionIcon | null;
   className?: string;
 }) {
+  if (!photoUrl && icon) return <SectionIconDrawing family={family} shape={icon} className={className} />;
   const photo = photoUrl || sectionPhoto(name, family);
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
