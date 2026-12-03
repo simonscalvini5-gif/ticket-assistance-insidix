@@ -17,9 +17,9 @@ import {
 } from "recharts";
 import { formatDuration, formatNumber } from "@/lib/format";
 import type { Recurring, Slice } from "@/lib/dashboard/compute";
-import { cn } from "@/lib/utils";
+import { cn, softenColor } from "@/lib/utils";
 
-const AXIS = { fill: "var(--subtle)", fontSize: 12 };
+const AXIS = { fill: "var(--subtle)", fontSize: 11, fontFamily: "var(--font-mono)" };
 const SURFACE = "var(--bg)";
 // Le texte de la légende reste dans la couleur du texte (la pastille porte la couleur de la série)
 const legendText = (value: string) => <span style={{ color: "var(--muted)" }}>{value}</span>;
@@ -27,12 +27,12 @@ const legendText = (value: string) => <span style={{ color: "var(--muted)" }}>{v
 function ChartTooltip({ active, payload, label, unit }: Partial<TooltipContentProps<number, string>> & { unit?: "minutes" }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="glass-strong rounded-2xl px-3.5 py-2.5 text-sm">
-      {label != null && <p className="mb-1 font-semibold text-fg">{label}</p>}
+    <div className="glass-strong rounded-md px-3.5 py-2.5 text-[13px]">
+      {label != null && <p className="eyebrow mb-1.5 text-fg">{label}</p>}
       {payload.map((p) => (
         <p key={String(p.dataKey) + p.name} className="flex items-center gap-2 text-muted">
-          <span className="size-2.5 rounded-full" style={{ background: (p.payload as { color?: string })?.color ?? p.color }} />
-          {p.name} : <strong className="text-fg">{unit === "minutes" ? formatDuration(Number(p.value)) : formatNumber(Number(p.value))}</strong>
+          <span className="size-[7px]" style={{ background: softenColor((p.payload as { color?: string })?.color ?? p.color ?? "") }} />
+          {p.name} : <strong className="tabular font-mono font-medium text-fg">{unit === "minutes" ? formatDuration(Number(p.value)) : formatNumber(Number(p.value))}</strong>
         </p>
       ))}
     </div>
@@ -57,11 +57,11 @@ export function ChartCard({
 }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <section data-pdf-block className={cn("glass flex flex-col rounded-3xl p-5", className)}>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="font-semibold text-fg">{title}</h2>
-          {description && <p className="text-sm text-subtle">{description}</p>}
+    <section data-pdf-block className={cn("glass flex flex-col rounded-xl", className)}>
+      <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">
+        <div className="min-w-0">
+          <h2 className="text-[14px] font-medium text-fg">{title}</h2>
+          {description && <p className="mt-0.5 text-[12px] text-subtle">{description}</p>}
         </div>
         <div className="flex items-center gap-2">
           {action}
@@ -69,7 +69,7 @@ export function ChartCard({
             <button
               type="button"
               onClick={() => setShowTable((s) => !s)}
-              className="no-print rounded-xl px-2.5 py-1.5 text-xs font-semibold text-subtle ring-1 ring-line hover:text-fg"
+              className="no-print h-7 shrink-0 rounded-sm border border-line px-2.5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-subtle transition-colors hover:border-line-strong hover:text-fg"
               aria-pressed={showTable}
             >
               {showTable ? "Graphique" : "Tableau"}
@@ -78,12 +78,12 @@ export function ChartCard({
         </div>
       </div>
       {showTable && table ? (
-        <div className="scroll-thin max-h-80 overflow-auto">
+        <div className="scroll-thin max-h-80 overflow-auto px-5 py-4">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-line text-xs uppercase tracking-wider text-subtle">
+              <tr className="border-b border-line font-mono text-[10.5px] uppercase tracking-[0.1em] text-subtle">
                 {table.headers.map((h) => (
-                  <th key={h} className="py-2 pr-3 font-semibold">
+                  <th key={h} className="py-2 pr-3 font-medium">
                     {h}
                   </th>
                 ))}
@@ -91,9 +91,9 @@ export function ChartCard({
             </thead>
             <tbody>
               {table.rows.map((r, i) => (
-                <tr key={i} className="border-b border-line/50 last:border-0">
+                <tr key={i} className="border-b border-line last:border-0">
                   {r.map((c, j) => (
-                    <td key={j} className={cn("py-2 pr-3", j > 0 ? "tabular-nums text-fg" : "text-muted")}>
+                    <td key={j} className={cn("py-2 pr-3", j > 0 ? "tabular font-mono text-[12.5px] text-fg" : "text-muted")}>
                       {c}
                     </td>
                   ))}
@@ -103,7 +103,7 @@ export function ChartCard({
           </table>
         </div>
       ) : (
-        <div className="min-h-64 flex-1">{children}</div>
+        <div className="min-h-64 flex-1 px-3 pb-4 pt-5 sm:px-5">{children}</div>
       )}
     </section>
   );
@@ -123,9 +123,9 @@ export function TimelineChart({ rows, granularity }: { rows: { label: string; cr
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} formatter={legendText} />
-          <Bar dataKey="crees" name="Créés" fill="var(--series-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="resolus" name="Résolus" fill="var(--series-2)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="crees" name="Créés" fill="var(--series-1)" radius={[1, 1, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="resolus" name="Résolus" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -147,9 +147,9 @@ export function SuggestionsChart({ rows }: { rows: { label: string; proposees: n
           <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={12} />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} formatter={legendText} />
-          <Bar dataKey="proposees" name="Proposées" fill="var(--series-3)" radius={[4, 4, 0, 0]} maxBarSize={24} />
-          <Bar dataKey="realisees" name="Réalisées" fill="var(--series-2)" radius={[4, 4, 0, 0]} maxBarSize={24} />
+          <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
+          <Bar dataKey="proposees" name="Proposées" fill="var(--series-3)" radius={[1, 1, 0, 0]} maxBarSize={24} />
+          <Bar dataKey="realisees" name="Réalisées" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={24} />
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
@@ -168,9 +168,9 @@ export function DonutChart({ title, description, data }: { title: string; descri
           <div className="relative h-56 w-56 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="95%" paddingAngle={1.5} stroke={SURFACE} strokeWidth={2} cornerRadius={4}>
+                <Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="95%" paddingAngle={1.5} stroke={SURFACE} strokeWidth={2} cornerRadius={0}>
                   {data.map((d) => (
-                    <Cell key={d.name} fill={d.color} />
+                    <Cell key={d.name} fill={softenColor(d.color)} />
                   ))}
                 </Pie>
                 <Tooltip content={<ChartTooltip />} />
@@ -178,18 +178,18 @@ export function DonutChart({ title, description, data }: { title: string; descri
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
               <div>
-                <p className="text-3xl font-bold text-fg">{total}</p>
-                <p className="text-xs text-subtle">tickets</p>
+                <p className="tabular font-mono text-3xl font-medium text-fg">{total}</p>
+                <p className="eyebrow mt-1">tickets</p>
               </div>
             </div>
           </div>
-          <ul className="w-full space-y-1.5 text-sm">
+          <ul className="w-full divide-y divide-line text-[13px]">
             {data.map((d) => (
-              <li key={d.name} className="flex items-center gap-2">
-                <span className="size-3 shrink-0 rounded-sm" style={{ backgroundColor: d.color }} />
+              <li key={d.name} className="flex items-center gap-2 py-1.5">
+                <span className="size-[8px] shrink-0" style={{ backgroundColor: softenColor(d.color) }} />
                 <span className="min-w-0 flex-1 truncate text-muted">{d.name}</span>
-                <span className="font-semibold tabular-nums text-fg">{d.value}</span>
-                <span className="w-10 text-right text-xs tabular-nums text-subtle">{Math.round((d.value / total) * 100)} %</span>
+                <span className="tabular font-mono text-[12.5px] text-fg">{d.value}</span>
+                <span className="tabular w-11 text-right font-mono text-[11px] text-subtle">{Math.round((d.value / total) * 100)} %</span>
               </li>
             ))}
           </ul>
@@ -212,9 +212,9 @@ export function ColumnChart({ title, description, data }: { title: string; descr
             <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={false} interval={0} />
             <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ fill: "var(--grid)" }} content={<ChartTooltip />} />
-            <Bar dataKey="value" name="Tickets" radius={[4, 4, 0, 0]} maxBarSize={56} label={{ position: "top", fill: "var(--muted)", fontSize: 12 }}>
+            <Bar dataKey="value" name="Tickets" radius={[1, 1, 0, 0]} maxBarSize={56} label={{ position: "top", fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-mono)" }}>
               {data.map((d) => (
-                <Cell key={d.name} fill={d.color} />
+                <Cell key={d.name} fill={softenColor(d.color)} />
               ))}
             </Bar>
           </BarChart>
@@ -248,13 +248,13 @@ export function RankingChart({
       table={{ headers: [ds?.label ?? "", unit === "minutes" ? "Minutes" : "Tickets"], rows: data.map((d) => [d.name, d.value]) }}
       action={
         datasets.length > 1 && (
-          <div className="no-print inline-flex rounded-xl bg-sunken p-0.5">
+          <div className="no-print inline-flex rounded-sm border border-line p-0.5">
             {datasets.map((d) => (
               <button
                 key={d.key}
                 type="button"
                 onClick={() => setActive(d.key)}
-                className={cn("rounded-lg px-2.5 py-1 text-xs font-semibold", active === d.key ? "bg-surface-strong text-fg shadow" : "text-subtle")}
+                className={cn("rounded-sm px-2 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.06em]", active === d.key ? "bg-fg text-bg" : "text-subtle hover:text-fg")}
               >
                 {d.label}
               </button>
@@ -276,7 +276,7 @@ export function RankingChart({
               dataKey="value"
               name={unit === "minutes" ? "Temps d'arrêt" : "Tickets"}
               fill={color}
-              radius={[0, 4, 4, 0]}
+              radius={[0, 1, 1, 0]}
               maxBarSize={22}
               label={{ position: "right", fill: "var(--muted)", fontSize: 12, formatter: (v: unknown) => (unit === "minutes" ? formatDuration(Number(v)) : String(v)) }}
             />
@@ -301,18 +301,18 @@ export function RecurringList({ items }: { items: Recurring[] }) {
         <ol className="space-y-3">
           {items.map((r, i) => (
             <li key={r.label} className="flex items-center gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-fg/5 text-sm font-bold text-fg">{i + 1}</span>
+              <span className="tabular grid size-8 shrink-0 place-items-center border border-line font-mono text-[12px] text-muted">{String(i + 1).padStart(2, "0")}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-fg">{r.place}</p>
+                <p className="truncate text-[13.5px] font-medium text-fg">{r.place}</p>
                 <p className="truncate text-xs text-subtle">
                   {r.type} · {formatDuration(r.downtime)} d&apos;arrêt · {r.numbers.slice(0, 3).join(", ")}
                   {r.numbers.length > 3 ? "…" : ""}
                 </p>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-fg/5">
-                  <div className="h-full rounded-full" style={{ width: `${(r.count / max) * 100}%`, backgroundColor: r.color }} />
+                <div className="mt-1.5 h-[4px] overflow-hidden bg-line">
+                  <div className="h-full" style={{ width: `${(r.count / max) * 100}%`, backgroundColor: softenColor(r.color) }} />
                 </div>
               </div>
-              <span className="text-lg font-bold tabular-nums text-fg">×{r.count}</span>
+              <span className="tabular font-mono text-[15px] font-medium text-fg">×{r.count}</span>
             </li>
           ))}
         </ol>

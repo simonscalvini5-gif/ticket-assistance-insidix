@@ -51,35 +51,35 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-      <section className="glass rounded-3xl p-6">
-        <h2 className="font-head text-2xl font-bold text-fg">Importer le classeur Excel</h2>
-        <p className="mt-1 text-sm text-muted">
+      <section className="glass rounded-xl p-6">
+        <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">Importer le classeur Excel</h2>
+        <p className="mt-1 text-[13.5px] text-muted">
           Fichier « Indicateurs Méthodes » (.xlsx) : onglets <strong>Paramètres</strong>, <strong>Délai</strong>, <strong>Qualité</strong>, <strong>Réactivité</strong> et <strong>Non-conformités</strong>, données à partir de la
           ligne 6, comme dans le classeur d&apos;origine.
         </p>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-brand/30 bg-brand/[0.03] px-4 py-10 text-center transition hover:border-brand/60 hover:bg-brand/[0.06]"
+          className="bg-grid mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-10 text-center transition-colors hover:border-solid hover:border-[var(--primary)]"
         >
-          <FileSpreadsheet className="size-10 text-emerald-600" />
-          <span className="font-semibold text-fg">{file ? file.name : "Choisir le fichier .xlsx"}</span>
-          <span className="text-sm text-subtle">10 Mo maximum · rien n&apos;est importé avant votre confirmation</span>
+          <FileSpreadsheet className="size-8 text-brand" strokeWidth={1.5} />
+          <span className="font-medium text-fg">{file ? file.name : "Choisir le fichier .xlsx"}</span>
+          <span className="font-mono text-[11px] text-subtle">10 Mo maximum · rien n&apos;est importé avant votre confirmation</span>
         </button>
         <input ref={fileRef} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={(e) => (choose(e.target.files?.[0]), (e.target.value = ""))} />
 
         {preview && (
           <div className="mt-5 space-y-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
               {[
                 ["Documents (délai)", preview.documents],
                 ["Contrôles (qualité)", preview.controls],
                 ["Demandes", preview.requests],
                 ["Non-conformités", preview.ncs],
               ].map(([l, n]) => (
-                <div key={String(l)} className="rounded-2xl bg-sunken p-3">
-                  <p className="font-head text-2xl font-bold text-fg">{n}</p>
-                  <p className="text-xs text-subtle">{l}</p>
+                <div key={String(l)} className="bg-surface p-3">
+                  <p className="tabular font-mono text-2xl font-medium text-fg">{n}</p>
+                  <p className="eyebrow mt-1">{l}</p>
                 </div>
               ))}
             </div>
@@ -89,9 +89,9 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
               </p>
             )}
             {preview.warnings.length > 0 && (
-              <div className="rounded-2xl bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
-                <p className="mb-1 flex items-center gap-2 font-semibold">
-                  <TriangleAlert className="size-4" /> Contrôle de saisie
+              <div className="border-l-2 border-warning bg-warning/[0.08] p-4 text-[13.5px] text-fg">
+                <p className="eyebrow mb-1.5 flex items-center gap-2 text-warning">
+                  <TriangleAlert className="size-3.5" /> Contrôle de saisie
                 </p>
                 <ul className="list-disc space-y-0.5 pl-5">
                   {preview.warnings.map((w) => (
@@ -101,23 +101,23 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
               </div>
             )}
             <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-semibold text-fg">Registres existants</legend>
+              <legend className="eyebrow mb-1.5">Registres existants</legend>
               <label className="flex items-center gap-2 text-sm text-muted">
-                <input type="radio" name="mode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="size-4 accent-[var(--brand)]" />
+                <input type="radio" name="mode" checked={mode === "remplacer"} onChange={() => setMode("remplacer")} className="size-4 accent-[var(--primary)]" />
                 Remplacer les documents, contrôles, demandes saisies et NC par ceux du fichier
               </label>
               <label className="flex items-center gap-2 text-sm text-muted">
-                <input type="radio" name="mode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="size-4 accent-[var(--brand)]" />
+                <input type="radio" name="mode" checked={mode === "ajouter"} onChange={() => setMode("ajouter")} className="size-4 accent-[var(--primary)]" />
                 Ajouter les lignes du fichier aux registres existants
               </label>
             </fieldset>
             {canSettings && preview.hasSettings && (
               <label className="flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" checked={withSettings} onChange={(e) => setWithSettings(e.target.checked)} className="size-4 accent-[var(--brand)]" />
+                <input type="checkbox" checked={withSettings} onChange={(e) => setWithSettings(e.target.checked)} className="size-4 accent-[var(--primary)]" />
                 Reprendre aussi les objectifs, seuils, année ({preview.year ?? "—"}) et mode de calcul des délais
               </label>
             )}
-            <Button size="lg" loading={pending} onClick={doImport} icon={<Upload className="size-5" />}>
+            <Button size="lg" loading={pending} onClick={doImport} icon={<Upload className="size-4" />}>
               Importer
             </Button>
           </div>
@@ -125,11 +125,11 @@ export function ImportPanel({ canSettings }: { canSettings: boolean }) {
         {pending && !preview && <p className="mt-4 text-sm text-subtle">Lecture du fichier…</p>}
       </section>
 
-      <section className="glass rounded-3xl p-6">
-        <h2 className="font-head text-2xl font-bold text-fg">Exporter</h2>
-        <p className="mt-1 text-sm text-muted">Classeur au même format (réimportable) : paramètres, registres et tableau de bord du mois.</p>
+      <section className="glass rounded-xl p-6">
+        <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">Exporter</h2>
+        <p className="mt-1 text-[13.5px] text-muted">Classeur au même format (réimportable) : paramètres, registres et tableau de bord du mois.</p>
         <a href="/api/export/indicateurs" className={buttonClasses("primary", "lg", "mt-5 w-full")}>
-          <FileSpreadsheet className="size-5" /> Télécharger le classeur
+          <FileSpreadsheet className="size-4" /> Télécharger le classeur
         </a>
         <p className="mt-4 text-xs text-subtle">
           Les tickets du site comptent automatiquement comme demandes (Réactivité) : date de création → date de résolution. Ils figurent dans l&apos;onglet Réactivité de l&apos;export (source « Ticket »).

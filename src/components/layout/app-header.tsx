@@ -1,25 +1,33 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { BrandLogo } from "@/components/brand/logo";
+import { LinkButton } from "@/components/ui/button";
 import type { CurrentUser } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/permissions";
+import { ROLE_LABELS, isMethodeRole } from "@/lib/permissions";
 import type { Appearance } from "@/lib/settings";
 import { DesktopNav } from "./app-nav";
 import type { NavItem } from "./nav-items";
 import { UserMenu } from "./user-menu";
 
-/** En-tête blanc (charte TDM by Insidix) : logo, navigation centrée soulignée en jaune, compte. */
-export function AppHeader({ user, appearance, items }: { user: CurrentUser; appearance: Appearance; items: NavItem[] }) {
+/** En-tête fin : logo, onglets (espace Méthode), bouton « Nouveau ticket », compte. */
+export function AppHeader({ user, appearance, items, canCreate }: { user: CurrentUser; appearance: Appearance; items: NavItem[]; canCreate: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/90 dark:bg-[#0b1730]/95">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-4 sm:px-6 lg:h-[84px] lg:px-8">
-        <Link href="/" className="shrink-0 rounded-lg" aria-label="Accueil">
-          <BrandLogo logoUrl={appearance.logo_url} height={40} className="hidden dark:hidden sm:block" />
-          <BrandLogo logoUrl={appearance.logo_url} height={32} className="sm:hidden dark:hidden" />
-          <BrandLogo variant="white" height={36} className="hidden dark:block" />
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+      <div className="mx-auto flex h-14 max-w-7xl items-stretch gap-6 px-4 sm:px-6 lg:h-16 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Accueil">
+          <BrandLogo logoUrl={appearance.logo_url} height={26} className="dark:hidden" />
+          <BrandLogo variant="white" height={24} className="hidden dark:block" />
+          <span className="hidden h-5 w-px bg-line-strong md:block" aria-hidden />
+          <span className="eyebrow hidden md:block">{isMethodeRole(user.role) ? "Bureau Méthode" : "Assistance atelier"}</span>
         </Link>
         <DesktopNav items={items} />
-        <div className="ml-auto lg:ml-0">
-          <UserMenu name={user.fullName} email={user.email} roleLabel={ROLE_LABELS[user.role]} />
+        <div className="ml-auto flex items-center gap-3">
+          {canCreate && (
+            <LinkButton href="/tickets/nouveau" size="sm" icon={<Plus className="size-4" strokeWidth={2} />} className="hidden lg:inline-flex">
+              Nouveau ticket
+            </LinkButton>
+          )}
+          <UserMenu name={user.fullName} email={user.email} roleLabel={ROLE_LABELS[user.role]} showMyTickets={isMethodeRole(user.role)} />
         </div>
       </div>
     </header>

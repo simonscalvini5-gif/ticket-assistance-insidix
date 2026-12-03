@@ -61,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
           can(user, "export_data") && (
             <>
               <a href={`/api/export/dashboard${withParams(params, {})}`} className={buttonClasses("secondary", "md")}>
-                <FileSpreadsheet className="size-4 text-emerald-600" /> Excel
+                <FileSpreadsheet className="size-4" /> Excel
               </a>
               <PdfExportButton title="Dashboard TDM" subtitle={`${scopeLabel} - du ${formatDate(data.range.from)} au ${formatDate(data.range.to)}`} filename={`dashboard-${new Date().toISOString().slice(0, 10)}.pdf`} />
             </>
@@ -80,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
       </Suspense>
 
       <div id="dashboard-content" className="space-y-6">
-        <div data-kpi-grid className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
+        <div data-kpi-grid className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
           {kpis.map((k) => (
             <KpiCard key={k} k={k} value={data.kpis[k]} previous={data.prevKpis[k]} objective={objectives[k]} />
           ))}

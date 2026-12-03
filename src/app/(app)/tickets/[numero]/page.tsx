@@ -9,7 +9,8 @@ import { InfoRequestList } from "@/components/tickets/detail/info-requests";
 import { TicketActions } from "@/components/tickets/detail/ticket-actions";
 import { Timeline } from "@/components/tickets/detail/timeline";
 import { SlaIndicator } from "@/components/tickets/sla-indicator";
-import { CriticalityBadge, StatusBadge, TypeBadge } from "@/components/ui/badge";
+import { TicketProgress } from "@/components/tickets/ticket-progress";
+import { CriticalityBadge, StatusBadge, Swatch, TypeBadge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { can, requireUser } from "@/lib/auth";
 import { formatDateTime, formatDuration, formatNumber, minutesBetween, nowMs } from "@/lib/format";
@@ -17,7 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fieldOptions } from "@/lib/tickets/form";
 import { getTicketByNumber, ticketLocation } from "@/lib/tickets/queries";
 import { FREQUENCY_LABELS, GAIN_LABELS, isOpen } from "@/lib/tickets/status";
-import { fullName } from "@/lib/utils";
+import { cn, fullName } from "@/lib/utils";
 
 type Params = { params: Promise<{ numero: string }> };
 
@@ -114,42 +115,47 @@ export default async function TicketPage({ params }: Params) {
     <div className="space-y-6">
       <Link
         href={can(user, "view_all_tickets") ? "/methode" : "/accueil"}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-subtle transition hover:text-fg"
+        className="eyebrow inline-flex items-center gap-2 transition-colors hover:text-fg"
       >
-        <ArrowLeft className="size-4" /> {can(user, "view_all_tickets") ? "Tous les tickets" : "Mes tickets"}
+        <ArrowLeft className="size-3.5" /> {can(user, "view_all_tickets") ? "Tous les tickets" : "Mes tickets"}
       </Link>
 
       {/* En-tête */}
-      <Card strong className="relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: `linear-gradient(90deg, ${ticket.criticality?.color ?? "var(--brand)"}, var(--brand))` }} />
+      <header className="glass-strong relative overflow-hidden rounded-xl">
+        <span className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: ticket.criticality?.color ?? "var(--primary)" }} aria-hidden />
         <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-fg/5 px-2 py-1 font-mono text-sm font-bold text-fg">{ticket.number}</span>
+              <span className="tabular inline-flex h-8 items-center border border-line-strong bg-sunken px-2.5 font-mono text-[13px] font-medium text-fg">
+                {ticket.number}
+              </span>
               <StatusBadge status={ticket.status} size="lg" />
               <CriticalityBadge criticality={ticket.criticality} size="lg" />
-              <TypeBadge type={ticket.request_type} className="px-3.5 py-1.5 text-sm" />
-              {ticket.archived && <span className="rounded-full bg-fg/5 px-3 py-1 text-sm text-subtle">Archivé</span>}
+              <TypeBadge type={ticket.request_type} className="h-8 px-3 text-[13px]" />
+              {ticket.archived && <span className="eyebrow ml-1">Archivé</span>}
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-fg sm:text-3xl">{ticket.title}</h1>
-            <p className="mt-2 text-sm text-muted">
-              Créé par <strong className="text-fg">{ticket.created_by_name ?? "—"}</strong> le {formatDateTime(ticket.created_at)}
+            <h1 className="mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[30px]">{ticket.title}</h1>
+            <p className="mt-2 text-[13.5px] text-muted">
+              Créé par <span className="font-medium text-fg">{ticket.created_by_name ?? "—"}</span> le {formatDateTime(ticket.created_at)}
               {ticket.assignee && (
                 <>
                   {" "}
-                  · suivi par <strong className="text-fg">{fullName(ticket.assignee)}</strong>
+                  · suivi par <span className="font-medium text-fg">{fullName(ticket.assignee)}</span>
                 </>
               )}
             </p>
-            {isOpen(ticket.status) && <SlaIndicator ticket={ticket} className="mt-3 text-sm" />}
+            {isOpen(ticket.status) && <SlaIndicator ticket={ticket} className="mt-3" />}
           </div>
           {ticket.production_stopped && isOpen(ticket.status) && (
-            <div className="flex shrink-0 items-center gap-2 rounded-2xl bg-rose-600 px-4 py-3 text-sm font-bold text-white shadow-[0_12px_30px_-12px_rgb(225_29_72)]">
-              <TriangleAlert className="size-5" /> Production arrêtée
+            <div className="flex shrink-0 items-center gap-2.5 border border-danger bg-danger/10 px-4 py-2.5 font-mono text-[12px] font-medium uppercase tracking-[0.1em] text-danger">
+              <Swatch color="var(--danger)" pulse /> Production arrêtée
             </div>
           )}
         </div>
-      </Card>
+        <div className="border-t border-line bg-sunken/50 px-5 py-4 sm:px-7">
+          <TicketProgress status={ticket.status} />
+        </div>
+      </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
@@ -165,10 +171,11 @@ export default async function TicketPage({ params }: Params) {
                   <TextBlock label="Amélioration proposée" value={ticket.suggestion_proposal} />
                   {ticket.suggestion_gains.length > 0 && (
                     <div>
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-subtle">Gain attendu</p>
+                      <p className="eyebrow mb-2">Gain attendu</p>
                       <div className="flex flex-wrap gap-2">
                         {ticket.suggestion_gains.map((g) => (
-                          <span key={g} className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                          <span key={g} className="inline-flex h-7 items-center gap-2 border border-line-strong px-2.5 text-[13px] font-medium text-fg">
+                            <Swatch color="var(--success)" />
                             {GAIN_LABELS[g] ?? g}
                           </span>
                         ))}
@@ -201,8 +208,8 @@ export default async function TicketPage({ params }: Params) {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Paperclip className="size-4 text-brand" /> Photos et pièces jointes
-                <span className="rounded-full bg-fg/5 px-2 py-0.5 text-xs text-subtle">{attachmentViews.length}</span>
+                <Paperclip className="size-3.5" /> Photos et pièces jointes
+                <span className="tabular text-subtle">{String(attachmentViews.length).padStart(2, "0")}</span>
               </CardTitle>
             </CardHeader>
             <CardBody>
@@ -214,7 +221,7 @@ export default async function TicketPage({ params }: Params) {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <History className="size-4 text-brand" /> Historique et commentaires
+                <History className="size-3.5" /> Historique et commentaires
               </CardTitle>
             </CardHeader>
             <CardBody className="space-y-6">
@@ -231,7 +238,7 @@ export default async function TicketPage({ params }: Params) {
             <Card strong>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-brand" /> Traitement
+                  <ShieldCheck className="size-3.5" /> Traitement
                 </CardTitle>
               </CardHeader>
               <CardBody>
@@ -273,7 +280,7 @@ export default async function TicketPage({ params }: Params) {
             </Card>
           )}
 
-          <SideCard icon={<MapPin className="size-4" />} title="Localisation">
+          <SideCard icon={<MapPin className="size-3.5" />} title="Localisation">
             <Info label="Atelier › poste › machine" value={ticketLocation(ticket)} />
             <Info label="Version" value={ticket.version?.label} />
             <Info label="Référence pièce / OF" value={ticket.part_reference} />
@@ -281,8 +288,8 @@ export default async function TicketPage({ params }: Params) {
           </SideCard>
 
           {!isSuggestion && (
-            <SideCard icon={<Factory className="size-4" />} title="Impact">
-              <div className="grid grid-cols-2 gap-3">
+            <SideCard icon={<Factory className="size-3.5" />} title="Impact">
+              <div className="grid grid-cols-2 gap-px border border-line bg-line [&>*:last-child:nth-child(odd)]:col-span-2">
                 <Stat label="Production arrêtée" value={ticket.production_stopped ? "Oui" : "Non"} danger={ticket.production_stopped} />
                 <Stat label="Temps d'arrêt" value={ticket.downtime_minutes ? formatDuration(ticket.downtime_minutes) : "0"} />
                 <Stat label="Pièces impactées" value={formatNumber(ticket.parts_impacted ?? 0)} />
@@ -292,7 +299,7 @@ export default async function TicketPage({ params }: Params) {
             </SideCard>
           )}
 
-          <SideCard icon={<CalendarClock className="size-4" />} title="Délais">
+          <SideCard icon={<CalendarClock className="size-3.5" />} title="Délais">
             <Info label="Délai cible" value={formatDuration(ticket.target_minutes)} />
             <Info label="Échéance" value={formatDateTime(ticket.due_at)} />
             <Info label="Prise en charge" value={ticket.taken_at ? `${formatDateTime(ticket.taken_at)} (${formatDuration(takeDelay)})` : "En attente"} />
@@ -301,7 +308,7 @@ export default async function TicketPage({ params }: Params) {
           </SideCard>
 
           {(ticket.resolution_action || ticket.cause) && (
-            <SideCard icon={<Gauge className="size-4" />} title="Résolution" tone="success">
+            <SideCard icon={<Gauge className="size-3.5" />} title="Résolution" tone="success">
               <Info label="Cause identifiée" value={ticket.cause?.label} />
               <Info label="Action réalisée" value={ticket.resolution_action} />
               <Info label="Temps passé" value={ticket.time_spent_minutes != null ? formatDuration(ticket.time_spent_minutes) : null} />
@@ -309,13 +316,13 @@ export default async function TicketPage({ params }: Params) {
           )}
 
           {ticket.status === "rejete" && ticket.rejection_reason && (
-            <SideCard icon={<TriangleAlert className="size-4" />} title="Motif du rejet" tone="danger">
+            <SideCard icon={<TriangleAlert className="size-3.5" />} title="Motif du rejet" tone="danger">
               <p className="whitespace-pre-line text-[15px] text-fg">{ticket.rejection_reason}</p>
             </SideCard>
           )}
 
           {perms.edit && (requests.data ?? []).length > 0 && (
-            <SideCard icon={<History className="size-4" />} title="Demandes d'informations">
+            <SideCard icon={<History className="size-3.5" />} title="Demandes d'informations">
               <InfoRequestList items={(requests.data ?? []).map((r) => ({ ...r, expired: new Date(r.expires_at).getTime() < nowMs() }))} />
             </SideCard>
           )}
@@ -329,7 +336,7 @@ function TextBlock({ label, value }: { label: string; value: string | null | und
   if (!value) return null;
   return (
     <div>
-      <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-subtle">{label}</p>
+      <p className="eyebrow mb-1.5">{label}</p>
       <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-fg">{value}</p>
     </div>
   );
@@ -338,28 +345,27 @@ function TextBlock({ label, value }: { label: string; value: string | null | und
 function Info({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <p className="text-xs font-semibold text-subtle">{label}</p>
-      <p className="mt-0.5 whitespace-pre-line break-words text-[15px] font-medium text-fg">{value || "—"}</p>
+      <p className="text-[12px] text-subtle">{label}</p>
+      <p className="mt-0.5 whitespace-pre-line break-words text-[14.5px] font-medium text-fg">{value || "—"}</p>
     </div>
   );
 }
 
 function Stat({ label, value, danger }: { label: string; value: string; danger?: boolean }) {
   return (
-    <div className={danger ? "rounded-2xl bg-rose-500/10 p-3 ring-1 ring-rose-500/25" : "rounded-2xl bg-sunken p-3"}>
-      <p className="text-xs font-semibold text-subtle">{label}</p>
-      <p className={danger ? "mt-1 text-lg font-bold text-rose-700 dark:text-rose-300" : "mt-1 text-lg font-bold text-fg"}>{value}</p>
+    <div className={cn("bg-surface p-3", danger && "bg-[color-mix(in_oklab,var(--danger)_8%,var(--surface))]")}>
+      <p className="text-[11.5px] text-subtle">{label}</p>
+      <p className={cn("tabular mt-1 font-mono text-[17px] font-medium", danger ? "text-danger" : "text-fg")}>{value}</p>
     </div>
   );
 }
 
 function SideCard({ icon, title, children, tone }: { icon: ReactNode; title: string; children: ReactNode; tone?: "success" | "danger" }) {
-  const toneCls = tone === "success" ? "text-emerald-600" : tone === "danger" ? "text-rose-600" : "text-brand";
   return (
-    <Card>
+    <Card className={cn(tone && "border-l-2", tone === "success" && "border-l-success", tone === "danger" && "border-l-danger")}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <span className={toneCls}>{icon}</span> {title}
+        <CardTitle className={cn("flex items-center gap-2", tone === "success" && "text-success", tone === "danger" && "text-danger")}>
+          {icon} {title}
         </CardTitle>
       </CardHeader>
       <CardBody className="space-y-3.5">{children}</CardBody>

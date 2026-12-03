@@ -5,18 +5,21 @@ import { MobileNav } from "@/components/layout/app-nav";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { QueryToasts } from "@/components/layout/query-toasts";
 import { can, requireUser } from "@/lib/auth";
+import { isMethodeRole } from "@/lib/permissions";
 import { getAppearance } from "@/lib/settings";
 
-/** Zone protégée : en-tête avec le logo TDM sur toutes les pages. */
+/** Zone protégée. Opérateurs : en-tête minimal (logo + compte). Bureau Méthode : onglets de l'espace Méthode. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const [user, appearance] = await Promise.all([requireUser(), getAppearance()]);
-  const items = NAV_ITEMS.filter((i) => !i.permission || can(user, i.permission));
+  const methode = isMethodeRole(user.role);
+  const items = methode ? NAV_ITEMS.filter((i) => !i.permission || can(user, i.permission)) : [];
+  const canCreate = can(user, "create_ticket");
   return (
     <>
-      <AppHeader user={user} appearance={appearance} items={items} />
-      <main className="mx-auto w-full max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
+      <AppHeader user={user} appearance={appearance} items={items} canCreate={methode && canCreate} />
+      <main className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
       <AppFooter siteName={appearance.site_name} />
-      <MobileNav items={items} />
+      {methode && <MobileNav items={items} canCreate={canCreate} />}
       <Suspense>
         <QueryToasts />
       </Suspense>

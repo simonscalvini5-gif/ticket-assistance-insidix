@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { createTicket, finalizeTicketCreation } from "@/app/(app)/tickets/nouveau/actions";
 import { Button, LinkButton } from "@/components/ui/button";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
-import { TiltCard } from "@/components/ui/tilt-card";
+import { TypeTileButton } from "@/components/tickets/type-tile";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -25,7 +25,7 @@ import {
 } from "@/lib/tickets/form";
 import { FREQUENCY_LABELS, GAIN_LABELS } from "@/lib/tickets/status";
 import { uploadAttachment, type LocalFile } from "@/lib/tickets/upload";
-import { cn, readableTextColor } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { FieldRenderer, type WizardLists } from "./field-renderer";
 
 export type WizardType = { id: string; code: string; label: string; description: string | null; icon: string; color: string; is_suggestion: boolean };
@@ -216,24 +216,23 @@ export function TicketWizard(props: Props) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto max-w-xl py-8 text-center">
         <motion.div
-          initial={{ scale: 0, rotate: -30 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
-          className="mx-auto grid size-28 place-items-center rounded-full bg-emerald-500 text-white shadow-[0_25px_50px_-15px_rgb(16_185_129)]"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.05 }}
+          className="hud mx-auto grid size-24 place-items-center border border-line bg-surface text-success [--hud-color:var(--success)]"
         >
-          <CircleCheckBig className="size-16" strokeWidth={2.2} />
+          <CircleCheckBig className="size-12" strokeWidth={1.5} />
         </motion.div>
-        <h1 className="mt-8 text-3xl font-bold tracking-tight text-fg">Ticket envoyé !</h1>
-        <p className="mt-3 text-lg text-muted">
-          Votre ticket <span className="font-mono font-bold text-fg">{created.number}</span> est enregistré. Le Bureau Méthode est prévenu.
-        </p>
+        <p className="eyebrow mt-8">Ticket enregistré</p>
+        <h1 className="mt-2 font-mono text-3xl font-medium tracking-tight text-fg">{created.number}</h1>
+        <p className="mt-3 text-base text-muted">Le Bureau Méthode est prévenu. Vous pouvez suivre son avancement depuis votre accueil.</p>
         {created.failed > 0 && (
-          <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+          <p className="mt-4 flex items-center justify-center gap-2 border border-warning/40 bg-warning/[0.08] px-4 py-3 text-sm font-medium text-fg">
             <TriangleAlert className="size-4" />
             {created.failed} fichier(s) n&apos;ont pas pu être envoyés : ajoutez-les depuis la page du ticket.
           </p>
         )}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <LinkButton href={`/tickets/${created.number}`} size="lg" icon={<ArrowRight className="size-5" />}>
             Voir mon ticket
           </LinkButton>
@@ -252,18 +251,20 @@ export function TicketWizard(props: Props) {
   return (
     <div ref={topRef} className="mx-auto max-w-4xl scroll-mt-28">
       {/* Progression */}
-      <div className="mb-6">
+      <div className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-subtle">
-            Étape {stepIndex + 1} sur {steps.length}
+          <p className="eyebrow">
+            Étape <span className="tabular text-fg">{String(stepIndex + 1).padStart(2, "0")}</span> / {String(steps.length).padStart(2, "0")}
+            <span className="mx-2 text-line-strong">—</span>
+            {STEP_LABELS[step]}
           </p>
           {restored && (
-            <button type="button" onClick={resetDraft} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-              <RotateCcw className="size-4" /> Brouillon restauré — recommencer
+            <button type="button" onClick={resetDraft} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand hover:underline">
+              <RotateCcw className="size-3.5" /> Brouillon restauré — recommencer
             </button>
           )}
         </div>
-        <ol className="flex gap-1.5 sm:gap-2" aria-label="Étapes">
+        <ol className="flex gap-[3px]" aria-label="Étapes">
           {steps.map((s, i) => {
             const done = i < stepIndex;
             const current = i === stepIndex;
@@ -276,21 +277,21 @@ export function TicketWizard(props: Props) {
                   className="group w-full text-left disabled:cursor-default"
                   aria-current={current ? "step" : undefined}
                 >
-                  <span className="block h-2 overflow-hidden rounded-full bg-fg/10">
+                  <span className="block h-[4px] overflow-hidden bg-line">
                     <motion.span
-                      className="bg-brand-gradient block h-full rounded-full"
+                      className="block h-full bg-primary"
                       initial={false}
                       animate={{ width: done || current ? "100%" : "0%" }}
-                      transition={{ duration: 0.4 }}
+                      transition={{ duration: 0.3 }}
                     />
                   </span>
                   <span
                     className={cn(
-                      "mt-2 hidden items-center gap-1 text-xs font-semibold sm:flex",
-                      current ? "text-fg" : done ? "text-brand group-hover:underline" : "text-subtle",
+                      "mt-2 hidden items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.08em] sm:flex",
+                      current ? "text-fg" : done ? "text-muted group-hover:text-brand" : "text-subtle/70",
                     )}
                   >
-                    {done && <Check className="size-3.5" strokeWidth={3} />}
+                    {done && <Check className="size-3" strokeWidth={2.5} />}
                     {STEP_LABELS[s]}
                   </span>
                 </button>
@@ -304,42 +305,18 @@ export function TicketWizard(props: Props) {
         <motion.section
           key={step}
           custom={direction}
-          initial={{ opacity: 0, x: direction * 60, rotateY: direction * 6 }}
-          animate={{ opacity: 1, x: 0, rotateY: 0 }}
-          exit={{ opacity: 0, x: direction * -60, rotateY: direction * -6 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-          style={{ transformPerspective: 1400 }}
+          initial={{ opacity: 0, x: direction * 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: direction * -24 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
         >
           {step === "type" && (
             <>
               <StepTitle title="Quel est le type de demande ?" subtitle="Touchez la carte qui correspond le mieux." />
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {types.map((t) => {
-                  const active = draft.request_type_id === t.id;
-                  return (
-                    <TiltCard key={t.id} intensity={8} depth={24}>
-                      <button
-                        type="button"
-                        onClick={() => chooseType(t)}
-                        aria-pressed={active}
-                        className={cn(
-                          "glass flex h-full min-h-40 w-full flex-col items-start gap-3 rounded-3xl p-4 text-left transition-all active:scale-[0.97] sm:p-5",
-                          active && "ring-4",
-                        )}
-                        style={active ? { ["--tw-ring-color" as string]: t.color } : undefined}
-                      >
-                        <span
-                          className="grid size-14 place-items-center rounded-2xl text-white shadow-lg"
-                          style={{ background: `linear-gradient(135deg, color-mix(in oklab, ${t.color} 75%, white), ${t.color})`, boxShadow: `0 12px 24px -10px ${t.color}` }}
-                        >
-                          <DynamicIcon name={t.icon} className="size-7" />
-                        </span>
-                        <span className="text-[15px] font-bold leading-snug text-fg sm:text-base">{t.label}</span>
-                        {t.description && <span className="text-xs leading-snug text-subtle sm:text-sm">{t.description}</span>}
-                      </button>
-                    </TiltCard>
-                  );
-                })}
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {types.map((t, i) => (
+                  <TypeTileButton key={t.id} type={t} index={i} active={draft.request_type_id === t.id} onClick={() => chooseType(t)} />
+                ))}
               </div>
             </>
           )}
@@ -347,46 +324,39 @@ export function TicketWizard(props: Props) {
           {step === "criticite" && (
             <>
               <StepTitle title="Quelle est la criticité ?" subtitle="Le délai cible de traitement dépend de votre choix." />
-              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-                {criticalities.map((c) => {
+              <div className="grid gap-3 sm:grid-cols-2">
+                {criticalities.map((c, i) => {
                   const active = draft.criticality_id === c.id;
-                  const fg = readableTextColor(c.color);
                   return (
-                    <TiltCard key={c.id} intensity={6} depth={20}>
-                      <button
-                        type="button"
-                        onClick={() => chooseCriticality(c)}
-                        aria-pressed={active}
-                        className={cn(
-                          "relative flex h-full min-h-32 w-full items-center gap-4 overflow-hidden rounded-3xl p-5 text-left transition-all active:scale-[0.98]",
-                          active ? "shadow-deep ring-4 ring-white/70 dark:ring-white/30" : "glass",
-                        )}
-                        style={
-                          active
-                            ? { background: `linear-gradient(135deg, color-mix(in oklab, ${c.color} 80%, white), ${c.color})`, color: fg }
-                            : undefined
-                        }
-                      >
-                        <span
-                          className="grid size-16 shrink-0 place-items-center rounded-2xl text-3xl shadow-inner"
-                          style={{ backgroundColor: active ? "rgb(255 255 255 / 0.25)" : `color-mix(in oklab, ${c.color} 15%, transparent)` }}
-                          aria-hidden
-                        >
-                          {c.emoji || "●"}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className={cn("block text-xl font-bold", !active && "text-fg")}>{c.label}</span>
-                          {c.description && <span className={cn("mt-0.5 block text-sm", active ? "opacity-90" : "text-muted")}>{c.description}</span>}
-                          <span
-                            className={cn("mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold", active ? "bg-white/25" : "")}
-                            style={active ? undefined : { backgroundColor: `color-mix(in oklab, ${c.color} 15%, transparent)`, color: `color-mix(in oklab, ${c.color} 80%, var(--fg))` }}
-                          >
-                            Délai cible : {formatDuration(c.target_minutes)}
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => chooseCriticality(c)}
+                      aria-pressed={active}
+                      className={cn(
+                        "group relative flex min-h-28 w-full items-stretch overflow-hidden rounded-xl border bg-surface text-left transition-colors",
+                        active ? "border-[var(--primary)] shadow-[inset_0_0_0_1px_var(--primary)]" : "border-line hover:border-[var(--primary)]",
+                      )}
+                    >
+                      <span className="w-[6px] shrink-0" style={{ backgroundColor: c.color }} aria-hidden />
+                      <span className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+                        <span className="flex items-start justify-between gap-3">
+                          <span>
+                            <span className="block text-lg font-semibold text-fg">{c.label}</span>
+                            {c.description && <span className="mt-0.5 block text-[13px] text-muted">{c.description}</span>}
                           </span>
+                          <span className="tabular font-mono text-[11px] text-subtle">{String(i + 1).padStart(2, "0")}</span>
                         </span>
-                        {active && <Check className="size-7 shrink-0" strokeWidth={3} />}
-                      </button>
-                    </TiltCard>
+                        <span className="eyebrow">
+                          Délai cible <span className="ml-1 text-fg">{formatDuration(c.target_minutes)}</span>
+                        </span>
+                      </span>
+                      {active && (
+                        <span className="absolute bottom-3 right-3 grid size-6 place-items-center bg-primary text-white">
+                          <Check className="size-4" strokeWidth={2.5} />
+                        </span>
+                      )}
+                    </button>
                   );
                 })}
               </div>
@@ -413,7 +383,7 @@ export function TicketWizard(props: Props) {
                       : "Ces chiffres alimentent le suivi de l'atelier. Laissez à 0 si vous ne savez pas."
                 }
               />
-              <div className="glass space-y-7 rounded-4xl p-5 sm:p-7">
+              <div className="glass space-y-7 rounded-xl p-5 sm:p-7">
                 {visibleFields(step).map((f) => (
                   <FieldRenderer
                     key={f.key}
@@ -434,7 +404,7 @@ export function TicketWizard(props: Props) {
             <>
               <StepTitle title="Photos et envoi" subtitle="Ajoutez une photo si possible, vérifiez le récapitulatif puis envoyez." />
               <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
-                <div className="glass space-y-7 rounded-4xl p-5 sm:p-7">
+                <div className="glass space-y-7 rounded-xl p-5 sm:p-7">
                   {visibleFields("pieces_jointes").length === 0 && <p className="text-muted">Aucune pièce jointe demandée.</p>}
                   {visibleFields("pieces_jointes").map((f) => (
                     <FieldRenderer
@@ -467,8 +437,8 @@ export function TicketWizard(props: Props) {
       </AnimatePresence>
 
       {/* Navigation */}
-      <div className="sticky bottom-3 z-30 mt-8 pb-[env(safe-area-inset-bottom)] lg:bottom-4">
-        <div className="glass-strong flex items-center gap-3 rounded-3xl p-2.5">
+      <div className="sticky bottom-0 z-30 -mx-4 mt-10 border-t border-line bg-bg/90 px-4 py-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none lg:bottom-4">
+        <div className="flex items-center gap-3 sm:glass-strong sm:rounded-xl sm:p-2">
           {stepIndex > 0 ? (
             <Button variant="ghost" size="lg" onClick={() => goTo(stepIndex - 1)} disabled={busy} icon={<ArrowLeft className="size-5" />}>
               <span className="hidden sm:inline">Retour</span>
@@ -480,7 +450,7 @@ export function TicketWizard(props: Props) {
           )}
           <div className="flex-1" />
           {isLast ? (
-            <Button size="lg" className="h-16 min-w-56 text-lg" onClick={submit} loading={busy} icon={!busy ? <Send className="size-5" /> : undefined}>
+            <Button size="lg" className="h-14 min-w-56 text-base" onClick={submit} loading={busy} icon={!busy ? <Send className="size-4" /> : undefined}>
               {phase === "creating"
                 ? "Enregistrement…"
                 : phase === "uploading"
@@ -492,10 +462,10 @@ export function TicketWizard(props: Props) {
           ) : (
             (step !== "type" && step !== "criticite") || (step === "type" ? draft.request_type_id : draft.criticality_id) ? (
               <Button size="lg" className="min-w-44" onClick={next} disabled={busy}>
-                Suivant <ArrowRight className="size-5" />
+                Suivant <ArrowRight className="size-4" />
               </Button>
             ) : (
-              <p className="pr-3 text-sm text-subtle">Touchez une carte pour continuer</p>
+              <p className="eyebrow pr-3">Choisissez une rubrique</p>
             )
           )}
         </div>
@@ -511,9 +481,9 @@ export function TicketWizard(props: Props) {
 
 function StepTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="mb-5">
-      <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-muted">{subtitle}</p>}
+    <div className="mb-6">
+      <h1 className="text-2xl font-semibold tracking-[-0.02em] text-fg sm:text-[28px]">{title}</h1>
+      {subtitle && <p className="mt-1.5 text-[15px] text-muted">{subtitle}</p>}
     </div>
   );
 }
@@ -594,22 +564,26 @@ function Recap({
     }));
 
   return (
-    <div className="glass rounded-4xl p-5 sm:p-7">
-      <h2 className="text-lg font-bold text-fg">Récapitulatif</h2>
+    <div className="glass rounded-xl p-5 sm:p-7">
+      <h2 className="eyebrow">Récapitulatif</h2>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {type && (
-          <button type="button" onClick={() => onEdit("type")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-white" style={{ backgroundColor: type.color }}>
-            <DynamicIcon name={type.icon} className="size-4" /> {type.label}
+          <button
+            type="button"
+            onClick={() => onEdit("type")}
+            className="inline-flex h-8 items-center gap-2 rounded-sm border border-line px-3 text-[13px] font-medium text-fg transition-colors hover:border-line-strong"
+          >
+            <DynamicIcon name={type.icon} className="size-4" style={{ color: type.color }} /> {type.label}
           </button>
         )}
         {criticality && (
           <button
             type="button"
             onClick={() => onEdit("criticite")}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold"
-            style={{ backgroundColor: criticality.color, color: readableTextColor(criticality.color) }}
+            className="inline-flex h-8 items-center gap-2 rounded-sm border border-line px-3 text-[13px] font-medium text-fg transition-colors hover:border-line-strong"
           >
-            {criticality.emoji} {criticality.label} · {formatDuration(criticality.target_minutes)}
+            <span className="inline-block size-[7px]" style={{ backgroundColor: criticality.color }} aria-hidden />
+            {criticality.label} · <span className="font-mono text-[12px] text-muted">{formatDuration(criticality.target_minutes)}</span>
           </button>
         )}
       </div>
@@ -617,8 +591,8 @@ function Recap({
         {sections.map((sec) => (
           <div key={sec.step}>
             <div className="mb-2 flex items-center justify-between">
-              <dt className="text-xs font-bold uppercase tracking-wider text-subtle">{STEP_LABELS[sec.step]}</dt>
-              <button type="button" onClick={() => onEdit(sec.step)} className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+              <dt className="eyebrow">{STEP_LABELS[sec.step]}</dt>
+              <button type="button" onClick={() => onEdit(sec.step)} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
                 <Pencil className="size-3.5" /> Modifier
               </button>
             </div>
@@ -635,7 +609,7 @@ function Recap({
           </div>
         ))}
         <div>
-          <dt className="mb-1 text-xs font-bold uppercase tracking-wider text-subtle">Pièces jointes</dt>
+          <dt className="eyebrow mb-1">Pièces jointes</dt>
           <dd className="text-sm font-medium text-fg">{fileCount ? `${fileCount} fichier(s)` : "Aucune"}</dd>
         </div>
       </dl>

@@ -56,18 +56,18 @@ export function Attachments({ ticketId, items, canAdd }: { ticketId: string; ite
     <div>
       {items.length === 0 && !canAdd && <p className="text-sm text-subtle">Aucune pièce jointe.</p>}
       {images.length > 0 && (
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {images.map((a) => (
             <li key={a.id}>
               <button
                 type="button"
                 onClick={() => setOpen(a)}
-                className="group relative block aspect-square w-full overflow-hidden rounded-2xl bg-sunken ring-1 ring-line"
+                className="group relative block aspect-square w-full overflow-hidden rounded-md border border-line bg-sunken transition-colors hover:border-[var(--primary)]"
                 aria-label={`Agrandir ${a.file_name}`}
               >
                 {a.url && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.url} alt={a.file_name} loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+                  <img src={a.url} alt={a.file_name} loading="lazy" className="size-full object-cover" />
                 )}
               </button>
             </li>
@@ -75,19 +75,19 @@ export function Attachments({ ticketId, items, canAdd }: { ticketId: string; ite
         </ul>
       )}
       {others.length > 0 && (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 divide-y divide-line border border-line">
           {others.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 rounded-2xl bg-surface-strong/70 px-3 py-2.5 ring-1 ring-line">
-              <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand">
-                {a.mime_type?.startsWith("video/") ? <Play className="size-5" /> : <FileText className="size-5" />}
+            <li key={a.id} className="flex items-center gap-3 bg-surface px-3 py-2.5">
+              <span className="grid size-9 place-items-center border border-line bg-sunken text-muted">
+                {a.mime_type?.startsWith("video/") ? <Play className="size-4" strokeWidth={1.75} /> : <FileText className="size-4" strokeWidth={1.75} />}
               </span>
               <button type="button" onClick={() => setOpen(a)} className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-sm font-semibold text-fg">{a.file_name}</span>
-                <span className="text-xs text-subtle">{formatBytes(a.size_bytes)}</span>
+                <span className="block truncate text-[13.5px] font-medium text-fg">{a.file_name}</span>
+                <span className="tabular font-mono text-[11px] text-subtle">{formatBytes(a.size_bytes)}</span>
               </button>
               {a.url && (
-                <a href={a.url} download={a.file_name} className="rounded-xl p-2 text-subtle hover:bg-fg/5 hover:text-fg" aria-label="Télécharger">
-                  <Download className="size-5" />
+                <a href={a.url} download={a.file_name} className="grid size-9 place-items-center rounded-sm text-subtle hover:bg-sunken hover:text-fg" aria-label="Télécharger">
+                  <Download className="size-4" />
                 </a>
               )}
             </li>
@@ -96,23 +96,23 @@ export function Attachments({ ticketId, items, canAdd }: { ticketId: string; ite
       )}
 
       {canAdd && (
-        <div className="mt-4 flex flex-wrap gap-2.5">
+        <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => cameraRef.current?.click()}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl bg-surface-strong px-4 text-sm font-semibold text-fg ring-1 ring-line transition hover:shadow-md"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-line-strong bg-surface px-3.5 text-[13px] font-medium text-fg transition-colors hover:border-solid hover:border-[var(--primary)]"
           >
-            <Camera className="size-5 text-brand" /> Prendre une photo
+            <Camera className="size-4 text-brand" strokeWidth={1.75} /> Prendre une photo
           </button>
           <button
             type="button"
             onClick={() => filesRef.current?.click()}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl bg-surface-strong px-4 text-sm font-semibold text-fg ring-1 ring-line transition hover:shadow-md"
+            className="inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-line-strong bg-surface px-3.5 text-[13px] font-medium text-fg transition-colors hover:border-solid hover:border-[var(--primary)]"
           >
-            <ImagePlus className="size-5 text-brand" /> Ajouter des fichiers
+            <ImagePlus className="size-4 text-muted" strokeWidth={1.75} /> Ajouter des fichiers
           </button>
           {uploading > 0 && (
-            <span className="inline-flex items-center gap-2 text-sm text-subtle">
+            <span className="eyebrow inline-flex items-center gap-2">
               <LoaderCircle className="size-4 animate-spin" /> Envoi en cours ({uploading})…
             </span>
           )}
@@ -151,7 +151,7 @@ export function Attachments({ ticketId, items, canAdd }: { ticketId: string; ite
                 </ConfirmButton>
               )}
               {open.url && (
-                <a href={open.url} download={open.file_name} className="inline-flex h-11 items-center gap-2 rounded-2xl bg-brand px-4 text-sm font-semibold text-white">
+                <a href={open.url} download={open.file_name} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-white hover:bg-[var(--primary-hover)]">
                   <Download className="size-4" /> Télécharger
                 </a>
               )}
@@ -161,9 +161,9 @@ export function Attachments({ ticketId, items, canAdd }: { ticketId: string; ite
       >
         {open?.url && open.mime_type?.startsWith("image/") && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={open.url} alt={open.file_name} className="mx-auto max-h-[70dvh] rounded-2xl object-contain" />
+          <img src={open.url} alt={open.file_name} className="mx-auto max-h-[70dvh] object-contain" />
         )}
-        {open?.url && open.mime_type?.startsWith("video/") && <video src={open.url} controls playsInline className="mx-auto max-h-[70dvh] w-full rounded-2xl" />}
+        {open?.url && open.mime_type?.startsWith("video/") && <video src={open.url} controls playsInline className="mx-auto max-h-[70dvh] w-full" />}
         {open?.url && !open.mime_type?.startsWith("image/") && !open.mime_type?.startsWith("video/") && (
           <p className="text-muted">Aperçu indisponible : téléchargez le fichier pour l&apos;ouvrir.</p>
         )}

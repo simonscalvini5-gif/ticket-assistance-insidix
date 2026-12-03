@@ -22,9 +22,12 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-1 border-b-2 border-accent/70 pb-2 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="font-head text-2xl font-bold text-fg">{title}</h2>
-        {note && <p className="text-sm text-subtle">{note}</p>}
+      <div className="flex flex-col gap-1 border-b border-line pb-2.5 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="flex items-center gap-2.5 text-[19px] font-semibold tracking-[-0.015em] text-fg">
+          <span className="inline-block size-[6px] bg-accent" aria-hidden />
+          {title}
+        </h2>
+        {note && <p className="font-mono text-[11px] text-subtle">{note}</p>}
       </div>
       {children}
     </section>
@@ -42,7 +45,7 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
   const thisYear = new Date().getFullYear();
   const years = Array.from(new Set([thisYear - 2, thisYear - 1, thisYear, settings.year, filters.year])).sort();
   const monthLabel = `${MONTHS[filters.month - 1]} ${filters.year}`;
-  const causeColors = ["#7c3aed", "#a78bfa", "#c4b5fd", "#ddd6fe"];
+  const causeColors = ["#6d5bbf", "#9a8dd6", "#c0b8e6", "#ddd8f2"];
 
   return (
     <div>
@@ -53,14 +56,14 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
         actions={
           <>
             {can(user, "manage_indicators") && (
-              <a href="/methode/indicateurs" className={buttonClasses("accent", "md")}>
+              <a href="/methode/indicateurs" className={buttonClasses("primary", "md")}>
                 <ClipboardList className="size-4" /> Saisir les données
               </a>
             )}
             {can(user, "export_data") && (
               <>
                 <a href={`/api/export/indicateurs${withParams(params, {})}`} className={buttonClasses("secondary", "md")}>
-                  <FileSpreadsheet className="size-4 text-emerald-600" /> Excel
+                  <FileSpreadsheet className="size-4" /> Excel
                 </a>
                 <PdfExportButton title="Indicateurs Méthodes" subtitle={`Machine : ${machineLabel} - Version : ${versionLabel} - Réactivité & NC : ${monthLabel}`} filename={`indicateurs-methodes-${filters.year}-${String(filters.month).padStart(2, "0")}.pdf`} />
               </>
@@ -74,16 +77,16 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
         </Suspense>
       </PageHeader>
 
-      <div id="dashboard-content" className="space-y-12">
+      <div id="dashboard-content" className="space-y-10">
         <Section title="Indicateurs" note={`Délai & Qualité : toutes dates (filtres machine / version) · Réactivité & NC : mois de ${MONTHS[filters.month - 1].toLowerCase()}`}>
           <IndicatorCards cards={d.cards} synthesis={d.synthesis} settings={settings} month={filters.month} year={filters.year} />
-          <p className="text-xs text-subtle">
+          <p className="font-mono text-[11px] leading-relaxed text-subtle">
             Données : {counts.documents} document(s) attendu(s), {counts.controls} contrôle(s), {counts.requests} demande(s) ({counts.ticketRequests} tickets du site + {counts.manualRequests} saisies), {counts.ncs} non-conformité(s). Délais {filters.delayMode === "ouvres" ? "en jours ouvrés" : "en jours calendaires"}.
           </p>
         </Section>
 
         <Section title="Délai & qualité par machine et version" note="Toutes dates · toutes machines et versions (indépendant des filtres)">
-          <div data-pdf-block className="glass rounded-3xl p-3 sm:p-4">
+          <div data-pdf-block className="glass rounded-xl p-2 sm:p-3">
             <MachineMatrix rows={d.matrix} versions={versions} settings={settings} />
           </div>
         </Section>
@@ -104,7 +107,7 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
               color={INDICATORS.qualite_anomalies.color}
               unit="%"
             />
-            <ParetoChart title="Pareto – anomalies par cause première" description="Dossiers en anomalie, toutes dates" data={d.paretoAnomalies} color="#7c3aed" />
+            <ParetoChart title="Pareto – anomalies par cause première" description="Dossiers en anomalie, toutes dates" data={d.paretoAnomalies} color={INDICATORS.qualite_anomalies.color} />
             <StackedCausesChart
               causes={anomalyCauses}
               colors={causeColors}
@@ -114,18 +117,18 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
         </Section>
 
         <Section title="Évolution mensuelle – réactivité & non-conformités" note="Vert = dans la cible · orange = vigilance · rouge = hors cible · mois analysé surligné">
-          <div data-pdf-block className="glass rounded-3xl p-3 sm:p-4">
+          <div data-pdf-block className="glass rounded-xl p-2 sm:p-3">
             <MonthlyTable evolution={d.evolution} settings={settings} month={filters.month} />
           </div>
         </Section>
 
         <Section title="Tendances mensuelles" note={`Année ${filters.year}`}>
           <div className="grid gap-6 lg:grid-cols-2">
-            <MonthlyBarChart title="Délai moyen de traitement des demandes (j)" rows={d.months.map((m) => ({ label: m.label, value: m.requestsAvgDelay }))} objective={settings.items.reactivite_delai.objective} color="#0891b2" unit="jours" />
-            <MonthlyBarChart title="Volume de demandes en attente" rows={d.months.map((m) => ({ label: m.label, value: m.requestsPending }))} objective={settings.items.reactivite_attente.objective} color="#67b7cf" unit="nb" />
-            <MonthlyBarChart title="Délai moyen de traitement des NC (j)" rows={d.months.map((m) => ({ label: m.label, value: m.ncAvgDelay }))} objective={settings.items.nc_delai.objective} color="#db2777" unit="jours" />
+            <MonthlyBarChart title="Délai moyen de traitement des demandes (j)" rows={d.months.map((m) => ({ label: m.label, value: m.requestsAvgDelay }))} objective={settings.items.reactivite_delai.objective} color={INDICATORS.reactivite_delai.color} unit="jours" />
+            <MonthlyBarChart title="Volume de demandes en attente" rows={d.months.map((m) => ({ label: m.label, value: m.requestsPending }))} objective={settings.items.reactivite_attente.objective} color="#7cbfb3" unit="nb" />
+            <MonthlyBarChart title="Délai moyen de traitement des NC (j)" rows={d.months.map((m) => ({ label: m.label, value: m.ncAvgDelay }))} objective={settings.items.nc_delai.objective} color={INDICATORS.nc_delai.color} unit="jours" />
             <NcFlowChart rows={d.months.map((m) => ({ label: m.label, created: m.ncCreated, closed: m.ncClosed, pending: m.ncPending }))} />
-            <ParetoChart title="Pareto – NC par cause première" description={`NC créées en ${filters.year}`} data={d.paretoNc} color="#db2777" />
+            <ParetoChart title="Pareto – NC par cause première" description={`NC créées en ${filters.year}`} data={d.paretoNc} color={INDICATORS.nc_delai.color} />
             <NcByMachineChart rows={d.byMachine.map((m) => ({ machine: m.machine, created: m.ncCreated, open: m.ncOpen }))} />
           </div>
         </Section>

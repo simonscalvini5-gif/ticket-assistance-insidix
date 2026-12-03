@@ -1,3 +1,4 @@
+import type React from "react";
 import {
   Archive, Award, BadgeCheck, Battery, Bell, Boxes, Building2, CalendarClock, CircleCheck, CircleHelp, CircleX, ClipboardList,
   Cog, Construction, Cpu, Database, Drill, Droplets, Factory, Fan, Flag, Flame, Forklift, Gauge, Hammer, HardHat, Hourglass,
@@ -68,7 +69,17 @@ export const ICONS: Record<string, LucideIcon> = {
 
 export const ICON_NAMES = Object.keys(ICONS);
 
-export function DynamicIcon({ name, className, strokeWidth }: { name: string | null | undefined; className?: string; strokeWidth?: number }) {
+export function DynamicIcon({
+  name,
+  className,
+  strokeWidth = 1.75,
+  style,
+}: {
+  name: string | null | undefined;
+  className?: string;
+  strokeWidth?: number;
+  style?: React.CSSProperties;
+}) {
   const Icon = (name && ICONS[name]) || CircleHelp;
-  return <Icon className={className} strokeWidth={strokeWidth} aria-hidden />;
+  return <Icon className={className} strokeWidth={strokeWidth} style={style} aria-hidden />;
 }

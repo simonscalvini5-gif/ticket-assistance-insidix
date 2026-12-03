@@ -39,7 +39,7 @@ export function CommentForm({ ticketId }: { ticketId: string }) {
         className="flex-1"
         maxLength={5000}
       />
-      <Button size="lg" onClick={submit} loading={pending} disabled={!body.trim()} icon={<Send className="size-5" />}>
+      <Button size="lg" onClick={submit} loading={pending} disabled={!body.trim()} icon={<Send className="size-4" />}>
         Envoyer
       </Button>
     </div>

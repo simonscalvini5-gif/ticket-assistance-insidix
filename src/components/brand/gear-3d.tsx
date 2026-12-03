@@ -31,103 +31,88 @@ function gearShape(teeth: number, outer: number, inner: number, hole: number) {
   return shape;
 }
 
-function Gear({
+/** Engrenage en fil de fer (arêtes seules), façon plan technique. */
+function WireGear({
   teeth,
   radius,
   depth,
   color,
+  opacity,
   speed,
   position,
-  hole = 0.18,
-  metalness = 0.7,
+  hole = 0.22,
 }: {
   teeth: number;
   radius: number;
   depth: number;
   color: string;
+  opacity: number;
   speed: number;
   position: [number, number, number];
   hole?: number;
-  metalness?: number;
 }) {
-  const ref = useRef<THREE.Mesh>(null);
+  const ref = useRef<THREE.LineSegments>(null);
   const geometry = useMemo(() => {
     const g = new THREE.ExtrudeGeometry(gearShape(teeth, radius, radius * 0.84, hole * radius), {
       depth,
-      bevelEnabled: true,
-      bevelThickness: 0.05,
-      bevelSize: 0.04,
-      bevelSegments: 4,
-      curveSegments: 32,
+      bevelEnabled: false,
+      curveSegments: 48,
     });
     g.center();
-    return g;
+    const edges = new THREE.EdgesGeometry(g, 20);
+    g.dispose();
+    return edges;
   }, [teeth, radius, depth, hole]);
   useFrame((_, dt) => {
     if (ref.current) ref.current.rotation.z += dt * speed;
   });
   return (
-    <mesh ref={ref} geometry={geometry} position={position} castShadow>
-      <meshStandardMaterial color={color} metalness={metalness} roughness={0.28} envMapIntensity={1} />
-    </mesh>
+    <lineSegments ref={ref} geometry={geometry} position={position}>
+      <lineBasicMaterial color={color} transparent opacity={opacity} />
+    </lineSegments>
   );
 }
 
-function LogoHub({ url, depth }: { url: string; depth: number }) {
-  // Moyeu : disque blanc portant le logo TDM (texture carrée dédiée)
-  // Texture créée et configurée au même endroit (chargement asynchrone géré par Three.js)
-  const texture = useMemo(() => {
-    const t = new THREE.TextureLoader().load(url);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [url]);
-  return (
-    <mesh position={[0, 0, depth / 2 + 0.07]}>
-      <circleGeometry args={[0.78, 64]} />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} />
-    </mesh>
-  );
+/** Cercles de cote autour de l'engrenage principal. */
+function Rings() {
+  const ring = useMemo(() => {
+    const pts = new THREE.EllipseCurve(0, 0, 1.75, 1.75, 0, Math.PI * 2).getPoints(128);
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineDashedMaterial({ color: "#9fb3d9", transparent: true, opacity: 0.3, dashSize: 0.06, gapSize: 0.05 }),
+    );
+    line.computeLineDistances();
+    line.position.z = -0.3;
+    return line;
+  }, []);
+  return <primitive object={ring} />;
 }
 
-function Scene({ logoUrl }: { logoUrl: string }) {
+function Scene() {
   const group = useRef<THREE.Group>(null);
-  const mainSpeed = 0.35;
+  const mainSpeed = 0.28;
   useFrame((state) => {
     if (!group.current) return;
     const t = state.clock.getElapsedTime();
-    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, state.pointer.x * 0.45 + Math.sin(t * 0.4) * 0.12, 0.05);
-    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -state.pointer.y * 0.3 + 0.12, 0.05);
-    group.current.position.y = Math.sin(t * 0.8) * 0.08;
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, state.pointer.x * 0.35 + Math.sin(t * 0.3) * 0.1 - 0.25, 0.04);
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -state.pointer.y * 0.25 + 0.2, 0.04);
   });
-  // Rapports de vitesse cohérents avec le nombre de dents (engrenage réaliste)
+  // Rapports de vitesse cohérents avec le nombre de dents
   return (
     <group ref={group}>
-      <group>
-        <Gear teeth={16} radius={1.3} depth={0.35} color="#dfe6f2" speed={mainSpeed} position={[0, 0, 0]} hole={0} metalness={0.55} />
-        <LogoHub url={logoUrl} depth={0.35} />
-      </group>
-      <Gear teeth={10} radius={0.82} depth={0.3} color="#f2b705" speed={-mainSpeed * 1.6} position={[1.93, 0.98, -0.12]} metalness={0.35} />
-      <Gear teeth={8} radius={0.62} depth={0.26} color="#7fb2e5" speed={-mainSpeed * 2} position={[-1.5, -1.3, -0.2]} metalness={0.45} />
+      <WireGear teeth={18} radius={1.3} depth={0.34} color="#c3d1f3" opacity={0.85} speed={mainSpeed} position={[0, 0, 0]} />
+      <WireGear teeth={10} radius={0.74} depth={0.28} color="#f2b705" opacity={0.95} speed={(-mainSpeed * 18) / 10} position={[1.92, 0.9, 0]} />
+      <WireGear teeth={8} radius={0.58} depth={0.24} color="#7f97c9" opacity={0.6} speed={(-mainSpeed * 18) / 8} position={[-1.68, -1.0, 0]} />
+      <Rings />
     </group>
   );
 }
 
-/** Engrenage 3D animé (page d'accueil / connexion). Suit légèrement le pointeur. */
-export default function Gear3D({ color = "#1f3f84", logoUrl = "/logo-hub.png" }: { color?: string; logoUrl?: string }) {
+/** Engrenages filaires animés (page de connexion). Suivent légèrement le pointeur. */
+export default function Gear3D() {
   return (
-    <Canvas
-      dpr={[1, 2]}
-      camera={{ position: [0, 0, 6.2], fov: 40 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-      aria-hidden
-    >
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[4, 5, 6]} intensity={2.4} />
-      <directionalLight position={[-5, -2, 3]} intensity={0.9} color="#a5b4fc" />
-      <pointLight position={[0, 0, 3]} intensity={10} distance={8} color="#9cc4ff" />
-      <pointLight position={[-3, 2, 2]} intensity={6} distance={9} color={color} />
-      <hemisphereLight args={["#ffffff", "#1e293b", 0.6]} />
-      <Scene logoUrl={logoUrl} />
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.4], fov: 40 }} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} aria-hidden>
+      <Scene />
     </Canvas>
   );
 }

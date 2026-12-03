@@ -26,10 +26,10 @@ export function FormFieldsEditor({ fields }: { fields: FormField[] }) {
         description="Les étapes « Type » et « Criticité » sont fixes. Pour les autres, ajoutez des champs (texte, liste, nombre, date, oui/non, photo), rendez-les obligatoires ou facultatifs, masquez-les ou changez leur ordre. Les champs d'origine peuvent être masqués mais pas supprimés."
       >
         <div className="flex flex-wrap gap-2 text-xs text-subtle">
-          <span className="inline-flex items-center gap-1 rounded-full bg-fg/5 px-2.5 py-1">
+          <span className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-0.5">
             <Lock className="size-3" /> Champ indispensable
           </span>
-          <span className="rounded-full bg-brand/10 px-2.5 py-1 font-semibold text-brand">Champ personnalisé</span>
+          <span className="rounded-sm border border-[var(--primary)]/40 px-2 py-0.5 font-medium text-brand">Champ personnalisé</span>
         </div>
       </Section>
       {STEPS.map((step, i) => {
@@ -54,7 +54,7 @@ export function FormFieldsEditor({ fields }: { fields: FormField[] }) {
                     <p className="flex flex-wrap items-center gap-2 font-semibold text-fg">
                       {f.label}
                       {f.locked && <Lock className="size-3.5 text-subtle" aria-label="Indispensable" />}
-                      {!f.is_system && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">Personnalisé</span>}
+                      {!f.is_system && <span className="eyebrow text-brand">Personnalisé</span>}
                     </p>
                     <p className="text-xs text-subtle">
                       {FIELD_TYPE_LABELS[f.type]} · {APPLIES[f.applies_to]}
@@ -74,7 +74,7 @@ export function FormFieldsEditor({ fields }: { fields: FormField[] }) {
                     {!f.is_system && (
                       <ConfirmButton
                         size="sm"
-                        icon={<Trash2 className="size-4 text-rose-600" />}
+                        icon={<Trash2 className="size-4 text-danger" />}
                         ariaLabel={`Supprimer ${f.label}`}
                         title={`Supprimer le champ « ${f.label} » ?`}
                         description="Le champ disparaît du formulaire. Les valeurs déjà saisies restent enregistrées dans les tickets."
@@ -184,7 +184,7 @@ function FieldModal({ field, step, onClose }: { field: FormField | null; step: s
           </Field>
         )}
         {!field?.locked && (
-          <div className="grid gap-3 rounded-2xl bg-sunken p-4 sm:col-span-2">
+          <div className="grid gap-3 rounded-md border border-line bg-sunken/60 p-4 sm:col-span-2">
             <Switch checked={v.required} onChange={(b) => setV({ ...v, required: b })} label="Obligatoire" />
             <Switch checked={v.visible} onChange={(b) => setV({ ...v, visible: b })} label="Visible dans le formulaire" />
           </div>

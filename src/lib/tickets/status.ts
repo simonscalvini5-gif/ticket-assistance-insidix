@@ -14,14 +14,30 @@ export const STATUS_ORDER: TicketStatus[] = [
 ];
 
 export const STATUS_META: Record<TicketStatus, { label: string; color: string; badge: string; dot: string; icon: string }> = {
-  nouveau: { label: "Nouveau", color: "#0ea5e9", badge: "bg-sky-500/15 text-sky-700 ring-sky-500/30 dark:text-sky-300", dot: "bg-sky-500", icon: "sparkles" },
-  pris_en_charge: { label: "Pris en charge", color: "#8b5cf6", badge: "bg-violet-500/15 text-violet-700 ring-violet-500/30 dark:text-violet-300", dot: "bg-violet-500", icon: "hard-hat" },
-  en_attente_infos: { label: "En attente d'infos", color: "#f59e0b", badge: "bg-amber-500/15 text-amber-800 ring-amber-500/30 dark:text-amber-300", dot: "bg-amber-500", icon: "hourglass" },
-  en_cours: { label: "En cours", color: "#6366f1", badge: "bg-indigo-500/15 text-indigo-700 ring-indigo-500/30 dark:text-indigo-300", dot: "bg-indigo-500", icon: "wrench" },
-  resolu: { label: "Résolu", color: "#10b981", badge: "bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:text-emerald-300", dot: "bg-emerald-500", icon: "circle-check" },
-  cloture: { label: "Clôturé", color: "#64748b", badge: "bg-slate-500/15 text-slate-700 ring-slate-500/30 dark:text-slate-300", dot: "bg-slate-500", icon: "archive" },
-  rejete: { label: "Rejeté", color: "#f43f5e", badge: "bg-rose-500/15 text-rose-700 ring-rose-500/30 dark:text-rose-300", dot: "bg-rose-500", icon: "circle-x" },
+  nouveau: { label: "Nouveau", color: "#2f63d1", badge: "border-[#2f63d1]/45 bg-[#2f63d1]/[0.08] text-fg", dot: "bg-[#2f63d1]", icon: "sparkles" },
+  pris_en_charge: { label: "Pris en charge", color: "#0f8f9c", badge: "border-[#0f8f9c]/45 bg-[#0f8f9c]/[0.08] text-fg", dot: "bg-[#0f8f9c]", icon: "hard-hat" },
+  en_attente_infos: { label: "En attente d'infos", color: "#c08410", badge: "border-[#c08410]/45 bg-[#c08410]/[0.08] text-fg", dot: "bg-[#c08410]", icon: "hourglass" },
+  en_cours: { label: "En cours", color: "#5a5fd0", badge: "border-[#5a5fd0]/45 bg-[#5a5fd0]/[0.08] text-fg", dot: "bg-[#5a5fd0]", icon: "wrench" },
+  resolu: { label: "Résolu", color: "#1f8f5b", badge: "border-[#1f8f5b]/45 bg-[#1f8f5b]/[0.08] text-fg", dot: "bg-[#1f8f5b]", icon: "circle-check" },
+  cloture: { label: "Clôturé", color: "#6b7380", badge: "border-[#6b7380]/45 bg-[#6b7380]/[0.08] text-fg", dot: "bg-[#6b7380]", icon: "archive" },
+  rejete: { label: "Rejeté", color: "#c94040", badge: "border-[#c94040]/45 bg-[#c94040]/[0.08] text-fg", dot: "bg-[#c94040]", icon: "circle-x" },
 };
+
+/** Étapes d'avancement affichées à l'opérateur (le rejet est traité à part). */
+export const PROGRESS_STEPS: { key: TicketStatus; label: string }[] = [
+  { key: "nouveau", label: "Reçu" },
+  { key: "pris_en_charge", label: "Pris en charge" },
+  { key: "en_cours", label: "En traitement" },
+  { key: "resolu", label: "Résolu" },
+  { key: "cloture", label: "Clôturé" },
+];
+
+/** Position d'un statut dans les étapes d'avancement (l'attente d'infos compte comme « en traitement »). */
+export function progressIndex(status: TicketStatus): number {
+  if (status === "en_attente_infos") return 2;
+  if (status === "rejete") return -1;
+  return PROGRESS_STEPS.findIndex((s) => s.key === status);
+}
 
 export const OPEN_STATUSES: TicketStatus[] = ["nouveau", "pris_en_charge", "en_attente_infos", "en_cours"];
 export const DONE_STATUSES: TicketStatus[] = ["resolu", "cloture"];

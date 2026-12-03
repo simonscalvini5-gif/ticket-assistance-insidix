@@ -36,27 +36,21 @@ export function PhotoPicker({ files, onChange, max = 10 }: { files: LocalFile[];
   }
 
   const btn =
-    "flex min-h-24 flex-col items-center justify-center gap-2 rounded-3xl bg-surface-strong/80 px-3 py-4 text-sm font-semibold text-fg ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]";
+    "group flex min-h-24 flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-line-strong bg-surface px-3 py-4 text-[13px] font-medium text-fg transition-colors hover:border-solid hover:border-[var(--primary)] hover:bg-sunken";
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2">
         <button type="button" className={btn} onClick={() => cameraRef.current?.click()}>
-          <span className="bg-brand-gradient grid size-12 place-items-center rounded-2xl text-white shadow-lg">
-            <Camera className="size-6" />
-          </span>
+          <Camera className="size-6 text-brand" strokeWidth={1.5} />
           Prendre une photo
         </button>
         <button type="button" className={btn} onClick={() => videoRef.current?.click()}>
-          <span className="grid size-12 place-items-center rounded-2xl bg-violet-600 text-white shadow-lg">
-            <Video className="size-6" />
-          </span>
+          <Video className="size-6 text-subtle group-hover:text-fg" strokeWidth={1.5} />
           Filmer
         </button>
         <button type="button" className={btn} onClick={() => filesRef.current?.click()}>
-          <span className="grid size-12 place-items-center rounded-2xl bg-slate-600 text-white shadow-lg">
-            <ImagePlus className="size-6" />
-          </span>
+          <ImagePlus className="size-6 text-subtle group-hover:text-fg" strokeWidth={1.5} />
           Choisir des fichiers
         </button>
       </div>
@@ -67,7 +61,7 @@ export function PhotoPicker({ files, onChange, max = 10 }: { files: LocalFile[];
       {files.length > 0 && (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {files.map((f) => (
-            <li key={f.id} className="group relative aspect-square overflow-hidden rounded-2xl bg-sunken ring-1 ring-line">
+            <li key={f.id} className="group relative aspect-square overflow-hidden rounded-md border border-line bg-sunken">
               {f.kind === "image" && f.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={f.previewUrl} alt={f.file.name} className="size-full object-cover" />
@@ -79,13 +73,13 @@ export function PhotoPicker({ files, onChange, max = 10 }: { files: LocalFile[];
                   {f.file.name}
                 </div>
               )}
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-5 text-[11px] font-medium text-white">
+              <span className="absolute inset-x-0 bottom-0 bg-black/65 px-2 py-1 font-mono text-[10.5px] text-white">
                 {formatBytes(f.file.size)}
               </span>
               <button
                 type="button"
                 onClick={() => remove(f.id)}
-                className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition hover:bg-rose-600"
+                className="absolute right-1 top-1 grid size-8 place-items-center rounded-sm bg-black/65 text-white transition-colors hover:bg-danger"
                 aria-label={`Retirer ${f.file.name}`}
               >
                 <X className="size-5" />

@@ -31,8 +31,8 @@ export function SplashScreen() {
         <motion.div
           className="splash-screen"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.04, filter: "blur(6px)" }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
         >
           <LoadingScreen label="Bienvenue" progress="fill" className="z-[100]" />
         </motion.div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Select } from "@/components/ui/form";
 import { formatDuration } from "@/lib/format";
-import { cn, readableTextColor } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Section } from "./section";
 import { SortableList } from "./sortable";
 import { useRun } from "./use-run";
@@ -59,7 +59,7 @@ function LevelRow({ level }: { level: Level }) {
   return (
     <div className={cn("grid gap-3 py-1 lg:grid-cols-[auto_1fr_auto]", level.hidden && "opacity-55")}>
       <div className="flex items-center gap-2">
-        <span className="grid size-12 place-items-center rounded-2xl text-xl font-bold shadow" style={{ backgroundColor: v.color, color: readableTextColor(v.color) }}>
+        <span className="grid size-12 place-items-center border border-line-strong bg-surface text-xl" style={{ boxShadow: `inset 4px 0 0 ${v.color}` }}>
           {v.emoji || "●"}
         </span>
         <input type="color" value={v.color} onChange={(e) => setV({ ...v, color: e.target.value })} className="size-10 cursor-pointer rounded-xl border border-line bg-transparent" aria-label="Couleur" />
@@ -93,7 +93,7 @@ function LevelRow({ level }: { level: Level }) {
           <Button size="sm" variant="ghost" onClick={() => run(() => setListItemHidden("criticality_levels", level.id, !level.hidden))} icon={level.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />} aria-label={level.hidden ? "Afficher" : "Masquer"} />
           <ConfirmButton
             size="sm"
-            icon={<Trash2 className="size-4 text-rose-600" />}
+            icon={<Trash2 className="size-4 text-danger" />}
             ariaLabel={`Supprimer ${level.label}`}
             title={`Supprimer « ${level.label} » ?`}
             description="Impossible si des tickets ont cette criticité : masquez-la dans ce cas."

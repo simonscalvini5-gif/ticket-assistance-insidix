@@ -35,7 +35,7 @@ export function IndicatorSettingsForm({ settings }: { settings: IndicatorSetting
             <option value="ouvres">Ouvrés</option>
           </Select>
         </Field>
-        <div className="rounded-2xl bg-sunken p-4">
+        <div className="rounded-md border border-line bg-sunken/60 p-4">
           <Switch checked={v.include_suggestions} onChange={(b) => setV({ ...v, include_suggestions: b })} label="Compter les suggestions" description="Les tickets « suggestion » comptent comme demandes (réactivité)" />
         </div>
       </div>
@@ -58,7 +58,7 @@ export function IndicatorSettingsForm({ settings }: { settings: IndicatorSetting
               const it = v.items[k];
               return (
                 <tr key={k} className="border-t border-line">
-                  <td className="px-3 py-2 text-xs font-bold uppercase tracking-wider" style={{ color: def.color }}>
+                  <td className="px-3 py-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
                     {def.category}
                   </td>
                   <td className="px-3 py-2">

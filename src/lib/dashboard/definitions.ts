@@ -15,16 +15,16 @@ export type KpiKey =
 export type KpiUnit = "count" | "minutes" | "percent";
 
 export const KPI_DEFS: Record<KpiKey, { label: string; hint: string; unit: KpiUnit; better: "higher" | "lower" | "none"; icon: string; color: string }> = {
-  open: { label: "Tickets ouverts", hint: "En cours de traitement, toutes dates confondues", unit: "count", better: "lower", icon: "layers", color: "#0ea5e9" },
-  critical_open: { label: "Critiques en cours", hint: "Tickets ouverts de criticité la plus haute", unit: "count", better: "lower", icon: "flame", color: "#dc2626" },
-  avg_take: { label: "Délai moyen de prise en charge", hint: "Création → prise en charge", unit: "minutes", better: "lower", icon: "hourglass", color: "#8b5cf6" },
-  avg_resolution: { label: "Délai moyen de résolution", hint: "Création → résolution", unit: "minutes", better: "lower", icon: "calendar-clock", color: "#6366f1" },
-  on_time_rate: { label: "Respect des délais cibles", hint: "Tickets résolus dans le délai cible", unit: "percent", better: "higher", icon: "target", color: "#10b981" },
-  downtime: { label: "Temps d'arrêt cumulé", hint: "Somme des temps d'arrêt déclarés", unit: "minutes", better: "lower", icon: "factory", color: "#f97316" },
-  created: { label: "Tickets créés", hint: "Sur la période", unit: "count", better: "none", icon: "sparkles", color: "#2563eb" },
-  resolved: { label: "Tickets résolus", hint: "Résolus sur la période", unit: "count", better: "higher", icon: "circle-check", color: "#059669" },
-  scrapped: { label: "Pièces rebutées", hint: "Somme déclarée sur la période", unit: "count", better: "lower", icon: "recycle", color: "#e11d48" },
-  suggestions: { label: "Suggestions proposées", hint: "Idées d'amélioration sur la période", unit: "count", better: "higher", icon: "lightbulb", color: "#16a34a" },
+  open: { label: "Tickets ouverts", hint: "En cours de traitement, toutes dates confondues", unit: "count", better: "lower", icon: "layers", color: "#2c55ad" },
+  critical_open: { label: "Critiques en cours", hint: "Tickets ouverts de criticité la plus haute", unit: "count", better: "lower", icon: "flame", color: "#c43b3b" },
+  avg_take: { label: "Délai moyen de prise en charge", hint: "Création → prise en charge", unit: "minutes", better: "lower", icon: "hourglass", color: "#6d5bbf" },
+  avg_resolution: { label: "Délai moyen de résolution", hint: "Création → résolution", unit: "minutes", better: "lower", icon: "calendar-clock", color: "#6d5bbf" },
+  on_time_rate: { label: "Respect des délais cibles", hint: "Tickets résolus dans le délai cible", unit: "percent", better: "higher", icon: "target", color: "#1d8a57" },
+  downtime: { label: "Temps d'arrêt cumulé", hint: "Somme des temps d'arrêt déclarés", unit: "minutes", better: "lower", icon: "factory", color: "#c08410" },
+  created: { label: "Tickets créés", hint: "Sur la période", unit: "count", better: "none", icon: "sparkles", color: "#2c55ad" },
+  resolved: { label: "Tickets résolus", hint: "Résolus sur la période", unit: "count", better: "higher", icon: "circle-check", color: "#1d8a57" },
+  scrapped: { label: "Pièces rebutées", hint: "Somme déclarée sur la période", unit: "count", better: "lower", icon: "recycle", color: "#c43b3b" },
+  suggestions: { label: "Suggestions proposées", hint: "Idées d'amélioration sur la période", unit: "count", better: "higher", icon: "lightbulb", color: "#16897b" },
 };
 
 export type ChartKey = "timeline" | "by_type" | "by_criticality" | "by_location" | "top_recurring" | "suggestions" | "by_status" | "downtime_by_machine";

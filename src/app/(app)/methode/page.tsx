@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, FileSpreadsheet, Flame, Hourglass, Inbox, Sparkles, TriangleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileSpreadsheet, Inbox } from "lucide-react";
 import { AssigneeSelect } from "@/components/methode/assignee-select";
 import { FiltersBar } from "@/components/methode/filters-bar";
 import { SlaIndicator } from "@/components/tickets/sla-indicator";
 import { TicketCard } from "@/components/tickets/ticket-card";
-import { CriticalityBadge, StatusBadge } from "@/components/ui/badge";
+import { CriticalityBadge, StatusBadge, Swatch } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { DynamicIcon } from "@/components/ui/dynamic-icon";
 import { EmptyState, PageHeader } from "@/components/ui/misc";
-import { TiltCard } from "@/components/ui/tilt-card";
 import { can, requirePermission } from "@/lib/auth";
 import { formatDate, formatRelative } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -61,10 +60,10 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
   const canAssign = can(user, "assign_ticket");
 
   const quick = [
-    { label: "Nouveaux", value: cNew.count ?? 0, icon: Sparkles, color: "#0ea5e9", href: "?statut=nouveau" },
-    { label: `${topCrit?.label ?? "Critiques"} en cours`, value: cCritical.count ?? 0, icon: Flame, color: "#dc2626", href: topCrit ? `?crit=${topCrit.id}` : "?" },
-    { label: "En retard", value: cLate.count ?? 0, icon: TriangleAlert, color: "#e11d48", href: "?retard=1" },
-    { label: "En attente d'infos", value: cWaiting.count ?? 0, icon: Hourglass, color: "#f59e0b", href: "?statut=en_attente_infos" },
+    { label: "Nouveaux", value: cNew.count ?? 0, color: "var(--primary)", href: "?statut=nouveau" },
+    { label: `${topCrit?.label ?? "Critiques"} en cours`, value: cCritical.count ?? 0, color: "var(--danger)", href: topCrit ? `?crit=${topCrit.id}` : "?" },
+    { label: "En retard", value: cLate.count ?? 0, color: "var(--danger)", href: "?retard=1" },
+    { label: "En attente d'infos", value: cWaiting.count ?? 0, color: "var(--warning)", href: "?statut=en_attente_infos" },
   ];
 
   return (
@@ -76,26 +75,22 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
         actions={
           can(user, "export_data") && (
             <a href={`/api/export/tickets${withParams(params, { page: null })}`} className={buttonClasses("secondary", "md")}>
-              <FileSpreadsheet className="size-4 text-emerald-600" /> Exporter la liste (Excel)
+              <FileSpreadsheet className="size-4" /> Exporter (Excel)
             </a>
           )
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
         {quick.map((k) => (
-          <Link key={k.label} href={`/methode${k.href}`} className="block rounded-3xl">
-            <TiltCard intensity={8} depth={20}>
-              <div className="glass flex h-full items-center gap-3 rounded-3xl p-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-lg" style={{ background: k.color, boxShadow: `0 10px 22px -10px ${k.color}` }}>
-                  <k.icon className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-2xl font-bold leading-none text-fg">{k.value}</span>
-                  <span className="mt-1 block truncate text-xs font-semibold text-subtle sm:text-sm">{k.label}</span>
-                </span>
-              </div>
-            </TiltCard>
+          <Link key={k.label} href={`/methode${k.href}`} className="group bg-surface px-4 py-4 transition-colors hover:bg-sunken sm:px-5">
+            <span className="eyebrow flex items-center gap-2">
+              <Swatch color={k.value ? k.color : "var(--line-strong)"} />
+              <span className="truncate">{k.label}</span>
+            </span>
+            <span className={cn("tabular mt-2 block font-mono text-[28px] font-medium leading-none", k.value ? "text-fg" : "text-subtle")}>
+              {String(k.value).padStart(2, "0")}
+            </span>
           </Link>
         ))}
       </div>
@@ -114,7 +109,7 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
         />
       </Suspense>
 
-      <p className="mb-3 text-sm text-subtle">
+      <p className="eyebrow mb-3">
         {total} ticket{total > 1 ? "s" : ""}
         {pages > 1 && ` · page ${f.page} sur ${pages}`}
       </p>
@@ -124,52 +119,49 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
       ) : (
         <>
           {/* Tableau (ordinateur) */}
-          <div className="glass hidden overflow-hidden rounded-3xl xl:block">
+          <div className="glass hidden overflow-hidden rounded-xl xl:block">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-subtle">
-                  <th className="px-5 py-3.5">Ticket</th>
-                  <th className="px-3 py-3.5">Criticité</th>
-                  <th className="px-3 py-3.5">Statut</th>
-                  <th className="px-3 py-3.5">Créé</th>
-                  <th className="px-3 py-3.5">Délai</th>
-                  <th className="px-3 py-3.5">En charge</th>
+                <tr className="border-b border-line bg-sunken/60 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-subtle">
+                  <th className="px-5 py-3">Ticket</th>
+                  <th className="px-3 py-3">Criticité</th>
+                  <th className="px-3 py-3">Statut</th>
+                  <th className="px-3 py-3">Créé</th>
+                  <th className="px-3 py-3">Délai</th>
+                  <th className="px-3 py-3">En charge</th>
                 </tr>
               </thead>
               <tbody>
                 {tickets.map((t) => (
-                  <tr key={t.id} className="group border-b border-line/60 transition last:border-0 hover:bg-brand/[0.04]">
-                    <td className="max-w-md px-5 py-3.5">
+                  <tr key={t.id} className="group border-b border-line transition-colors last:border-0 hover:bg-sunken/70">
+                    <td className="relative max-w-md px-5 py-3">
+                      <span className="absolute inset-y-0 left-0 w-[3px]" style={{ backgroundColor: t.criticality?.color ?? "transparent" }} aria-hidden />
                       <Link href={`/tickets/${t.number}`} className="flex items-center gap-3">
-                        <span
-                          className="grid size-10 shrink-0 place-items-center rounded-xl text-white shadow"
-                          style={{ backgroundColor: t.request_type?.color ?? "#64748b" }}
-                          title={t.request_type?.label}
-                        >
-                          <DynamicIcon name={t.request_type?.icon} className="size-5" />
+                        <span className="grid size-9 shrink-0 place-items-center border border-line bg-sunken" title={t.request_type?.label}>
+                          <DynamicIcon name={t.request_type?.icon} className="size-4" style={{ color: t.request_type?.color }} />
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-mono text-xs font-semibold text-subtle">{t.number}</span>
-                          <span className="block truncate font-semibold text-fg group-hover:text-brand">{t.title}</span>
-                          <span className="block truncate text-xs text-subtle">{ticketLocation(t)}</span>
+                          <span className="block font-mono text-[11.5px] text-subtle">{t.number}</span>
+                          <span className="block truncate text-[14px] font-medium text-fg group-hover:text-brand">{t.title}</span>
+                          <span className="block truncate text-[12px] text-subtle">{ticketLocation(t)}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className="px-3 py-3.5">
+                    <td className="px-3 py-3">
                       <CriticalityBadge criticality={t.criticality} />
-                      {t.production_stopped && isOpen(t.status) && <span className="mt-1 block text-[11px] font-bold text-rose-600">Production arrêtée</span>}
+                      {t.production_stopped && isOpen(t.status) && <span className="mt-1.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-danger">Prod. arrêtée</span>}
                     </td>
-                    <td className="px-3 py-3.5">
+                    <td className="px-3 py-3">
                       <StatusBadge status={t.status} />
                     </td>
-                    <td className="px-3 py-3.5 text-xs text-muted">
+                    <td className="px-3 py-3 text-[12px] text-muted">
                       <span className="block font-medium text-fg" title={formatDate(t.created_at, "d MMM yyyy HH:mm")}>
                         {formatRelative(t.created_at)}
                       </span>
                       {t.created_by_name}
                     </td>
-                    <td className="px-3 py-3.5">{isOpen(t.status) ? <SlaIndicator ticket={t} /> : <SlaIndicator ticket={t} className="opacity-80" />}</td>
-                    <td className="px-3 py-3.5">
+                    <td className="px-3 py-3">{isOpen(t.status) ? <SlaIndicator ticket={t} /> : <SlaIndicator ticket={t} className="opacity-80" />}</td>
+                    <td className="px-3 py-3">
                       {canAssign ? <AssigneeSelect ticketId={t.id} value={t.assigned_to} options={assigneeOptions} /> : <span className="text-sm">{t.assignee ? fullName(t.assignee) : "—"}</span>}
                     </td>
                   </tr>
@@ -179,7 +171,7 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
           </div>
 
           {/* Cartes (tablette / smartphone) */}
-          <div className="grid gap-4 md:grid-cols-2 xl:hidden">
+          <div className="space-y-2 xl:hidden">
             {tickets.map((t) => (
               <TicketCard key={t.id} ticket={t} showCreator />
             ))}
@@ -196,7 +188,7 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
           >
             <ChevronLeft className="size-4" /> Précédent
           </Link>
-          <span className="text-sm font-semibold text-muted">
+          <span className="tabular font-mono text-[12px] text-muted">
             {f.page} / {pages}
           </span>
           <Link

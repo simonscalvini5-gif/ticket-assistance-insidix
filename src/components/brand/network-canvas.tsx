@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Fond « réseau » animé du bandeau (charte TDM by Insidix) : nuage de points reliés,
- * plus dense vers le bas et à droite, comme une vague de données.
+ * Fond « réseau » animé (charte TDM by Insidix) : repères carrés reliés par des filets fins,
+ * plus denses vers le bas, comme une vague de données.
  */
 export function NetworkCanvas({ className, density = 11 }: { className?: string; density?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -54,8 +54,8 @@ export function NetworkCanvas({ className, density = 11 }: { className?: string;
           const b = pts[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 120) {
-            ctx!.strokeStyle = `rgba(200,225,255,${0.3 * (1 - d / 120)})`;
-            ctx!.lineWidth = 0.8;
+            ctx!.strokeStyle = `rgba(195,209,243,${0.18 * (1 - d / 120)})`;
+            ctx!.lineWidth = 0.6;
             ctx!.beginPath();
             ctx!.moveTo(a.x, a.y);
             ctx!.lineTo(b.x, b.y);
@@ -63,18 +63,12 @@ export function NetworkCanvas({ className, density = 11 }: { className?: string;
           }
         }
       }
-      ctx!.fillStyle = "rgba(230,242,255,.8)";
+      ctx!.fillStyle = "rgba(195,209,243,.55)";
       for (const p of pts) {
-        ctx!.beginPath();
-        ctx!.arc(p.x, p.y, p.r, 0, 7);
-        ctx!.fill();
+        // Points carrés (repères de mesure)
+        const s = p.r * 1.4;
+        ctx!.fillRect(p.x - s / 2, p.y - s / 2, s, s);
       }
-      // Voile à gauche pour la lisibilité du titre
-      const g = ctx!.createLinearGradient(0, 0, w * 0.6, 0);
-      g.addColorStop(0, "rgba(23,44,88,.55)");
-      g.addColorStop(1, "rgba(23,44,88,0)");
-      ctx!.fillStyle = g;
-      ctx!.fillRect(0, 0, w, h);
       if (!reduce && visible) raf = requestAnimationFrame(frame);
     }
 

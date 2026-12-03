@@ -66,7 +66,7 @@ export function PdfExportButton({ title, subtitle, filename }: { title: string; 
   }
 
   return (
-    <Button variant="secondary" onClick={exportPdf} loading={busy} icon={<FileText className="size-4 text-rose-600" />}>
+    <Button variant="secondary" onClick={exportPdf} loading={busy} icon={<FileText className="size-4" />}>
       PDF
     </Button>
   );

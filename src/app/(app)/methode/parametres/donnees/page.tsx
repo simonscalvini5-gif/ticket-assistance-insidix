@@ -101,11 +101,11 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
 
       <Section title="Journal des actions" description="Qui a modifié quel paramètre, et quand. Les actions sur les tickets sont dans l'historique de chaque ticket.">
         <div className="mb-4 flex flex-wrap gap-1.5">
-          <Link href="?" className={cn("rounded-xl px-3 py-1.5 text-sm font-semibold", !entity ? "bg-fg text-bg" : "bg-surface-strong/70 text-muted ring-1 ring-line hover:text-fg")}>
+          <Link href="?" className={cn("rounded-sm border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em]", !entity ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-strong hover:text-fg")}>
             Tout
           </Link>
           {Object.entries(ENTITY).map(([k, l]) => (
-            <Link key={k} href={`?entite=${k}`} className={cn("rounded-xl px-3 py-1.5 text-sm font-semibold", entity === k ? "bg-fg text-bg" : "bg-surface-strong/70 text-muted ring-1 ring-line hover:text-fg")}>
+            <Link key={k} href={`?entite=${k}`} className={cn("rounded-sm border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em]", entity === k ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-strong hover:text-fg")}>
               {l}
             </Link>
           ))}
@@ -113,7 +113,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-subtle">
+              <tr className="border-b border-line font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle">
                 <th className="py-2.5 pr-3">Date</th>
                 <th className="py-2.5 pr-3">Par</th>
                 <th className="py-2.5 pr-3">Action</th>
@@ -129,7 +129,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
                     <td className="whitespace-nowrap py-3 pr-3 text-muted">{formatDateTime(l.created_at)}</td>
                     <td className="py-3 pr-3 font-medium text-fg">{l.actor_name ?? "Système"}</td>
                     <td className="py-3 pr-3">
-                      <span className="rounded-full bg-fg/5 px-2 py-0.5 text-xs font-semibold text-muted">{ENTITY[l.entity] ?? l.entity}</span>
+                      <span className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-[10.5px] text-muted">{ENTITY[l.entity] ?? l.entity}</span>
                       <span className="ml-1.5 text-fg">{l.action}</span>
                     </td>
                     <td className="py-3 text-muted">

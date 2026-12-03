@@ -41,8 +41,8 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
             aria-selected={tab === t.key}
             scroll={false}
             className={cn(
-              "shrink-0 rounded-2xl px-4 py-2.5 text-sm font-semibold transition",
-              tab === t.key ? "bg-fg text-bg" : "glass text-muted hover:text-fg",
+              "shrink-0 rounded-sm border px-3 py-1.5 text-[13px] font-medium transition-colors",
+              tab === t.key ? "border-fg bg-fg text-bg" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
             )}
           >
             {t.label}

@@ -8,8 +8,8 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   return (
     <div>
       <PageHeader eyebrow="Bureau Méthode" title="Paramètres" description="Tout se règle ici, sans toucher au code. Chaque modification est enregistrée et appliquée immédiatement." />
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
           <SettingsNav />
         </aside>
         <div className="min-w-0 space-y-6">{children}</div>

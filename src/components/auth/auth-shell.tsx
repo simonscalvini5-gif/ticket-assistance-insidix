@@ -5,32 +5,44 @@ import { NetworkCanvas } from "@/components/brand/network-canvas";
 import type { Appearance } from "@/lib/settings";
 
 /**
- * Portail d'accueil (charte TDM by Insidix) : panneau bleu « réseau » avec l'engrenage 3D
- * et le message de bienvenue, formulaire sur fond blanc.
+ * Portail de connexion : pupitre sombre quadrillé (réseau + engrenage filaire)
+ * à gauche, formulaire sobre à droite.
  */
 export function AuthShell({ appearance, children }: { appearance: Appearance; children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[1.15fr_1fr]">
-      <section className="bg-brand-gradient relative flex flex-col overflow-hidden px-6 pb-10 pt-8 text-white sm:px-10 lg:px-14 lg:py-12">
-        <NetworkCanvas className="absolute inset-0 size-full" density={9} />
-        <div className="relative">
-          <BrandLogo variant="white" height={38} />
+    <main className="grid min-h-dvh bg-bg lg:grid-cols-[1.1fr_1fr]">
+      <section className="bg-hero relative flex flex-col overflow-hidden px-6 pb-8 pt-6 text-white sm:px-10 lg:px-12 lg:py-10">
+        <NetworkCanvas className="absolute inset-0 size-full opacity-70" density={10} />
+        <div className="relative flex items-center justify-between gap-4">
+          <BrandLogo variant="white" height={30} />
+          <span className="hidden items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/55 sm:inline-flex">
+            <span className="animate-blink inline-block size-[6px] bg-[#35b57a]" aria-hidden />
+            Service en ligne
+          </span>
         </div>
-        <div className="relative mx-auto my-2 h-52 w-full max-w-md sm:h-64 lg:my-6 lg:h-[24rem] lg:max-w-none">
-          <Gear3DLazy color={appearance.primary_color} />
+
+        <div className="relative mx-auto my-4 hidden h-60 w-full max-w-md sm:block lg:my-6 lg:h-[22rem] lg:max-w-none">
+          <span className="absolute left-0 top-0 font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">Fig. 01 — Transmission</span>
+          <Gear3DLazy />
         </div>
-        <div className="relative mt-auto">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent">Atelier · Bureau Méthode</p>
-          <h1 className="font-head mt-1 text-4xl font-bold leading-[1.05] sm:text-5xl">{appearance.site_name}</h1>
-          <p className="mt-3 max-w-lg text-lg leading-relaxed text-white/85">{appearance.welcome_message}</p>
+
+        <div className="relative mt-6 sm:mt-auto">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">
+            <span className="inline-block size-[5px] bg-accent" aria-hidden />
+            Atelier · Bureau Méthode
+          </p>
+          <h1 className="mt-3 text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[46px]">{appearance.site_name}</h1>
+          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/70 sm:text-base">{appearance.welcome_message}</p>
         </div>
       </section>
-      <section className="flex items-center justify-center bg-white px-4 py-10 dark:bg-[#0a1428] sm:px-8">
-        <div className="w-full max-w-md">
-          <BrandLogo logoUrl={appearance.logo_url} height={44} className="mb-8 dark:hidden" />
-          <div className="rounded-3xl border border-line bg-surface p-6 shadow-[0_10px_30px_rgb(21_43_92/0.08)] sm:p-8">{children}</div>
-          <p className="mt-6 text-center text-xs text-subtle">
-            Outil interne atelier · <span className="font-medium tracking-[0.06em] text-[#b88a00] dark:text-accent">Designed by Simon Scalvini</span>
+
+      <section className="flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-[420px]">
+          <BrandLogo logoUrl={appearance.logo_url} height={34} className="mb-8 hidden dark:hidden lg:block" />
+          <div className="glass hud rounded-xl p-6 sm:p-8">{children}</div>
+          <p className="eyebrow mt-6 flex flex-wrap items-center justify-between gap-2">
+            <span>Outil interne atelier</span>
+            <span>Designed by Simon Scalvini</span>
           </p>
         </div>
       </section>

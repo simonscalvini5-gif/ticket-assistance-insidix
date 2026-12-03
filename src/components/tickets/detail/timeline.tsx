@@ -23,24 +23,24 @@ function statusLabel(s: unknown) {
 
 function describe(e: TimelineEvent): { icon: ReactNode; color: string; text: ReactNode; detail?: ReactNode } {
   const data = d(e.data);
-  const who = <strong className="font-semibold text-fg">{e.actor_name ?? "Système"}</strong>;
+  const who = <span className="font-medium text-fg">{e.actor_name ?? "Système"}</span>;
   switch (e.type) {
     case "created":
-      return { icon: <Sparkles className="size-4" />, color: "bg-sky-500", text: <>{who} a créé le ticket</> };
+      return { icon: <Sparkles className="size-3.5" strokeWidth={1.75} />, color: "text-brand", text: <>{who} a créé le ticket</> };
     case "status_changed":
       return {
-        icon: <ArrowRightLeft className="size-4" />,
-        color: "bg-indigo-500",
+        icon: <ArrowRightLeft className="size-3.5" strokeWidth={1.75} />,
+        color: "text-brand",
         text: (
           <>
-            {who} a changé le statut : {statusLabel(data.from)} → <strong className="text-fg">{statusLabel(data.to)}</strong>
+            {who} a changé le statut : {statusLabel(data.from)} → <span className="font-medium text-fg">{statusLabel(data.to)}</span>
           </>
         ),
       };
     case "resolved":
       return {
-        icon: <CircleCheck className="size-4" />,
-        color: "bg-emerald-500",
+        icon: <CircleCheck className="size-3.5" strokeWidth={1.75} />,
+        color: "text-success",
         text: <>{who} a marqué le ticket résolu</>,
         detail: (
           <ul className="space-y-0.5">
@@ -51,16 +51,16 @@ function describe(e: TimelineEvent): { icon: ReactNode; color: string; text: Rea
         ),
       };
     case "rejected":
-      return { icon: <CircleX className="size-4" />, color: "bg-rose-500", text: <>{who} a rejeté le ticket</>, detail: data.reason ? <>Motif : {String(data.reason)}</> : undefined };
+      return { icon: <CircleX className="size-3.5" strokeWidth={1.75} />, color: "text-danger", text: <>{who} a rejeté le ticket</>, detail: data.reason ? <>Motif : {String(data.reason)}</> : undefined };
     case "reopened":
-      return { icon: <RotateCcw className="size-4" />, color: "bg-amber-500", text: <>{who} a rouvert le ticket ({statusLabel(data.to)})</> };
+      return { icon: <RotateCcw className="size-3.5" strokeWidth={1.75} />, color: "text-warning", text: <>{who} a rouvert le ticket ({statusLabel(data.to)})</> };
     case "assigned":
       return {
-        icon: <UserCheck className="size-4" />,
-        color: "bg-violet-500",
+        icon: <UserCheck className="size-3.5" strokeWidth={1.75} />,
+        color: "text-fg",
         text: data.assignee_name ? (
           <>
-            {who} a assigné le ticket à <strong className="text-fg">{String(data.assignee_name)}</strong>
+            {who} a assigné le ticket à <span className="font-medium text-fg">{String(data.assignee_name)}</span>
           </>
         ) : (
           <>{who} a retiré l&apos;assignation</>
@@ -69,8 +69,8 @@ function describe(e: TimelineEvent): { icon: ReactNode; color: string; text: Rea
     case "updated": {
       const fields = Array.isArray(data.fields) ? (data.fields as string[]).join(", ") : "";
       return {
-        icon: <Pencil className="size-4" />,
-        color: "bg-slate-500",
+        icon: <Pencil className="size-3.5" strokeWidth={1.75} />,
+        color: "text-subtle",
         text: (
           <>
             {who} a modifié : {fields}
@@ -84,32 +84,32 @@ function describe(e: TimelineEvent): { icon: ReactNode; color: string; text: Rea
       };
     }
     case "attachment":
-      return { icon: <Paperclip className="size-4" />, color: "bg-cyan-600", text: <>{who} a ajouté un fichier : {String(data.file_name ?? "")}</> };
+      return { icon: <Paperclip className="size-3.5" strokeWidth={1.75} />, color: "text-muted", text: <>{who} a ajouté un fichier : {String(data.file_name ?? "")}</> };
     case "info_requested":
       return {
-        icon: <HelpCircle className="size-4" />,
-        color: "bg-amber-500",
+        icon: <HelpCircle className="size-3.5" strokeWidth={1.75} />,
+        color: "text-warning",
         text: (
           <>
-            {who} a demandé des informations à <strong className="text-fg">{String(data.name || data.email)}</strong>
+            {who} a demandé des informations à <span className="font-medium text-fg">{String(data.name || data.email)}</span>
           </>
         ),
       };
     case "forwarded":
       return {
-        icon: <Forward className="size-4" />,
-        color: "bg-teal-600",
+        icon: <Forward className="size-3.5" strokeWidth={1.75} />,
+        color: "text-muted",
         text: (
           <>
-            {who} a transféré le ticket à <strong className="text-fg">{String(data.name || data.email)}</strong>
+            {who} a transféré le ticket à <span className="font-medium text-fg">{String(data.name || data.email)}</span>
           </>
         ),
         detail: data.message ? <>« {String(data.message)} »</> : undefined,
       };
     case "archived":
-      return { icon: <Archive className="size-4" />, color: "bg-slate-500", text: <>{who} a {data.archived ? "archivé" : "désarchivé"} le ticket</> };
+      return { icon: <Archive className="size-3.5" strokeWidth={1.75} />, color: "text-subtle", text: <>{who} a {data.archived ? "archivé" : "désarchivé"} le ticket</> };
     default:
-      return { icon: <Sparkles className="size-4" />, color: "bg-slate-400", text: <>{who} — {e.type}</> };
+      return { icon: <Sparkles className="size-3.5" strokeWidth={1.75} />, color: "text-subtle", text: <>{who} — {e.type}</> };
   }
 }
 
@@ -121,23 +121,23 @@ export function Timeline({ events, comments }: { events: TimelineEvent[]; commen
   ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
   return (
-    <ol className="relative space-y-5 before:absolute before:inset-y-2 before:left-[17px] before:w-0.5 before:bg-line">
+    <ol className="relative space-y-5 before:absolute before:inset-y-2 before:left-[15px] before:w-px before:bg-line">
       {items.map((item) => {
         if (item.kind === "comment") {
           const c = item.comment;
           const name = c.author_name ?? c.author_email ?? "—";
           return (
             <li key={`c-${c.id}`} className="relative flex gap-3">
-              <Avatar name={name} className={cn("relative z-10 ring-4 ring-bg", c.is_external && "bg-none bg-amber-500")} />
-              <div className={cn("min-w-0 flex-1 rounded-2xl rounded-tl-md px-4 py-3", c.is_external ? "bg-amber-500/10 ring-1 ring-amber-500/30" : "bg-surface-strong ring-1 ring-line")}>
-                <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                  <strong className="font-semibold text-fg">{name}</strong>
-                  {c.is_external && <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">Réponse externe</span>}
-                  <time className="text-xs text-subtle" dateTime={c.created_at} title={formatDateTime(c.created_at)}>
+              <Avatar name={name} className={cn("relative z-10 size-8 text-[11px]", c.is_external && "bg-warning text-white")} />
+              <div className={cn("min-w-0 flex-1 rounded-md border px-4 py-3", c.is_external ? "border-warning/50 bg-warning/[0.06]" : "border-line bg-surface")}>
+                <p className="flex flex-wrap items-baseline gap-x-2.5 text-[13.5px]">
+                  <span className="font-medium text-fg">{name}</span>
+                  {c.is_external && <span className="eyebrow text-warning">Réponse externe</span>}
+                  <time className="tabular font-mono text-[11px] text-subtle" dateTime={c.created_at} title={formatDateTime(c.created_at)}>
                     {formatRelative(c.created_at)}
                   </time>
                 </p>
-                <p className="mt-1 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg">{c.body}</p>
+                <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-fg">{c.body}</p>
               </div>
             </li>
           );
@@ -146,15 +146,15 @@ export function Timeline({ events, comments }: { events: TimelineEvent[]; commen
         const info = describe(e);
         return (
           <li key={`e-${e.id}`} className="relative flex gap-3">
-            <span className={cn("relative z-10 grid size-9 shrink-0 place-items-center rounded-full text-white ring-4 ring-bg", info.color)}>{info.icon}</span>
-            <div className="min-w-0 flex-1 pt-1.5">
-              <p className="text-sm text-muted">
+            <span className={cn("relative z-10 grid size-8 shrink-0 place-items-center rounded-sm border border-line-strong bg-surface", info.color)}>{info.icon}</span>
+            <div className="min-w-0 flex-1 pt-1">
+              <p className="text-[13.5px] text-muted">
                 {info.text}
-                <time className="ml-2 text-xs text-subtle" dateTime={e.created_at} title={formatDateTime(e.created_at)}>
+                <time className="tabular ml-2.5 font-mono text-[11px] text-subtle" dateTime={e.created_at} title={formatDateTime(e.created_at)}>
                   {formatDateTime(e.created_at)}
                 </time>
               </p>
-              {info.detail && <div className="mt-1.5 rounded-xl bg-sunken px-3 py-2 text-sm text-muted">{info.detail}</div>}
+              {info.detail && <div className="mt-1.5 border-l-2 border-line-strong bg-sunken/60 px-3 py-2 text-[13px] text-muted">{info.detail}</div>}
             </div>
           </li>
         );

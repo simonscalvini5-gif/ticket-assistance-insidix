@@ -12,13 +12,13 @@ export function ResetForm({ email, firstName }: { email: string; firstName: stri
   return (
     <form action={action} className="space-y-5">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-fg">Choisissez votre mot de passe</h2>
-        <p className="mt-1 text-muted">
+        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-fg">Choisissez votre mot de passe</h2>
+        <p className="mt-1.5 text-[14px] text-muted">
           {firstName ? `${firstName}, ` : ""}compte <strong className="text-fg">{email}</strong>
         </p>
       </div>
       {state?.error && (
-        <p role="alert" className="rounded-2xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+        <p role="alert" className="border-l-2 border-danger bg-danger/[0.08] px-4 py-3 text-[13.5px] text-fg [&>svg]:text-danger">
           {state.error}
         </p>
       )}
@@ -29,7 +29,7 @@ export function ResetForm({ email, firstName }: { email: string; firstName: stri
       <Field label="Confirmez le mot de passe" htmlFor="confirm" required>
         <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required minLength={8} />
       </Field>
-      <Button type="submit" size="lg" className="w-full" loading={pending} icon={<KeyRound className="size-5" />}>
+      <Button type="submit" size="lg" className="w-full" loading={pending} icon={<KeyRound className="size-4" />}>
         Enregistrer et me connecter
       </Button>
     </form>

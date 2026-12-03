@@ -144,7 +144,7 @@ export function groupCount(tickets: DashTicket[], key: (t: DashTicket) => { name
   for (const t of tickets) {
     const k = key(t);
     if (!k) continue;
-    const cur = map.get(k.name) ?? { name: k.name, value: 0, color: k.color ?? "#64748b" };
+    const cur = map.get(k.name) ?? { name: k.name, value: 0, color: k.color ?? "#6b7380" };
     cur.value++;
     map.set(k.name, cur);
   }
@@ -167,7 +167,7 @@ export function byStatus(tickets: DashTicket[]) {
 }
 
 export function byLocation(tickets: DashTicket[], level: "workstation" | "machine", limit = 10) {
-  return groupCount(tickets, (t) => (t[level] ? { name: t[level]!.name, color: "#6366f1" } : null), limit);
+  return groupCount(tickets, (t) => (t[level] ? { name: t[level]!.name, color: "#2c55ad" } : null), limit);
 }
 
 export function downtimeByMachine(tickets: DashTicket[], limit = 10): Slice[] {
@@ -178,7 +178,7 @@ export function downtimeByMachine(tickets: DashTicket[], limit = 10): Slice[] {
     map.set(name, (map.get(name) ?? 0) + t.downtime_minutes);
   }
   return [...map.entries()]
-    .map(([name, value]) => ({ name, value, color: "#f97316" }))
+    .map(([name, value]) => ({ name, value, color: "#c08410" }))
     .sort((a, b) => b.value - a.value)
     .slice(0, limit);
 }

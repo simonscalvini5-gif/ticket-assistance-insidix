@@ -42,7 +42,7 @@ export function AppearanceForm({ appearance }: { appearance: Appearance }) {
         <div className="space-y-5">
           <Field label="Logo" hint="PNG transparent conseillé, carré, 512 × 512 px. Sans logo personnalisé, /logo-tdm.png est utilisé.">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="grid size-20 place-items-center rounded-3xl bg-sunken ring-1 ring-line">
+              <span className="grid size-20 place-items-center rounded-md border border-line bg-sunken">
                 <BrandLogo logoUrl={v.logo_url} showName={false} size={60} />
               </span>
               <Button variant="secondary" loading={uploading} icon={<ImageUp className="size-4" />} onClick={() => fileRef.current?.click()}>
@@ -84,14 +84,14 @@ export function AppearanceForm({ appearance }: { appearance: Appearance }) {
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-subtle">Aperçu</p>
-          <div className="glass-strong space-y-4 rounded-3xl p-5" style={{ "--brand": v.primary_color } as CSSProperties}>
+          <p className="eyebrow mb-2">Aperçu</p>
+          <div className="glass space-y-4 rounded-xl p-5" style={{ "--brand": v.primary_color } as CSSProperties}>
             <BrandLogo logoUrl={v.logo_url} siteName={v.site_name} size={40} />
             <p className="text-sm text-muted">{v.welcome_message}</p>
-            <div className="bg-brand-gradient rounded-2xl p-4 font-bold text-white shadow-[0_14px_30px_-14px_var(--brand)]">+ Créer un ticket</div>
+            <div className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-white">Nouveau ticket</div>
             <div className="flex gap-2">
-              <span className="rounded-full bg-brand/15 px-3 py-1 text-xs font-bold text-brand">Badge</span>
-              <span className="text-brand-gradient text-sm font-bold">Texte accentué</span>
+              <span className="inline-flex h-6 items-center rounded-sm border border-[var(--primary)]/45 px-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-brand">Badge</span>
+              <span className="text-sm font-medium text-brand">Texte accentué</span>
             </div>
           </div>
         </div>

@@ -72,7 +72,7 @@ function Row<T extends { id: string }>({ item, children, onDrop, disabled }: { i
       dragListener={false}
       dragControls={controls}
       onDragEnd={onDrop}
-      className="flex items-center gap-2 rounded-2xl bg-surface-strong/80 px-2 py-2 ring-1 ring-line"
+      className="flex items-center gap-2 rounded-md border border-line bg-surface px-2 py-2"
       whileDrag={{ scale: 1.02, boxShadow: "var(--shadow-deep)" }}
     >
       <button

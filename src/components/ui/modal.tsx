@@ -53,7 +53,7 @@ export function Modal({
       {open && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#05070a]/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -64,19 +64,18 @@ export function Modal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            initial={{ opacity: 0, y: 40, scale: 0.97, rotateX: 8 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            exit={{ opacity: 0, y: 30, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            style={{ transformPerspective: 1200 }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className={cn(
-              "glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-4xl sm:rounded-4xl",
+              "glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-xl border-t-2 border-t-[var(--primary)] sm:rounded-xl",
               { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }[size],
             )}
           >
-            <div className="flex items-start justify-between gap-4 px-6 pt-6">
+            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
               <div>
-                <h2 id={titleId} className="text-xl font-bold tracking-tight text-fg">
+                <h2 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
                   {title}
                 </h2>
                 {description && <p className="mt-1 text-sm text-muted">{description}</p>}
@@ -85,14 +84,14 @@ export function Modal({
                 type="button"
                 data-close
                 onClick={onClose}
-                className="-mr-2 -mt-1 rounded-xl p-2 text-subtle transition hover:bg-fg/5 hover:text-fg"
+                className="-mr-2 -mt-0.5 rounded-md p-2 text-subtle transition-colors hover:bg-fg/5 hover:text-fg"
                 aria-label="Fermer"
               >
                 <X className="size-5" />
               </button>
             </div>
             <div className="scroll-thin flex-1 overflow-y-auto px-6 py-5">{children}</div>
-            {footer && <div className="flex flex-wrap justify-end gap-3 border-t border-line px-6 py-4">{footer}</div>}
+            {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-sunken/60 px-6 py-3.5">{footer}</div>}
           </motion.div>
         </div>
       )}

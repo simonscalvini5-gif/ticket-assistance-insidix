@@ -16,8 +16,9 @@ export function IndicatorFilters({ year, month, machines, versions, years, delay
   const [pending, start] = useTransition();
   const go = (patch: Record<string, string | null>) => start(() => router.push(`${pathname}${withParams(params, patch)}`, { scroll: false }));
 
-  const field = "h-11 w-full rounded-xl border border-white/30 bg-white px-3 text-[15px] font-medium text-[#1f2a44] focus:outline-none focus:ring-4 focus:ring-accent/40";
-  const label = "mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75";
+  const field =
+    "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-[14px] text-fg focus:border-brand focus:shadow-[0_0_0_1px_var(--primary)] focus:outline-none dark:bg-surface-sunken";
+  const label = "eyebrow mb-1.5 block";
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-busy={pending}>
       <label className="col-span-1">
@@ -69,7 +70,7 @@ export function IndicatorFilters({ year, month, machines, versions, years, delay
           <option value="ouvres">Ouvrés</option>
         </select>
       </label>
-      <div className="flex items-end">{pending && <LoaderCircle className="mb-3 size-5 animate-spin text-accent" aria-label="Chargement" />}</div>
+      <div className="flex items-end">{pending && <LoaderCircle className="mb-2.5 size-4 animate-spin text-brand" aria-label="Chargement" />}</div>
     </div>
   );
 }

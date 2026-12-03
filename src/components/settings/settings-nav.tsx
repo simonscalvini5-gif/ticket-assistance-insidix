@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS = [
 export function SettingsNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Paramètres" className="scroll-thin -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
+    <nav aria-label="Paramètres" className="scroll-thin -mx-4 flex gap-1 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-line lg:px-0 lg:pb-0">
       {SETTINGS_SECTIONS.map((s) => {
         const href = `/methode/parametres/${s.href}`;
         const active = pathname.startsWith(href);
@@ -31,14 +31,14 @@ export function SettingsNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition lg:py-3",
-              active ? "bg-brand text-white shadow-[0_10px_24px_-12px_var(--brand)]" : "glass text-muted hover:text-fg lg:bg-transparent lg:shadow-none lg:[border-color:transparent] lg:hover:bg-fg/5",
+              "relative flex shrink-0 items-center gap-3 rounded-sm border px-3 py-2 text-[13.5px] font-medium transition-colors lg:-ml-px lg:rounded-none lg:border-0 lg:border-l-2 lg:py-2.5 lg:pl-4",
+              active ? "border-fg bg-fg text-bg lg:border-[var(--primary)] lg:bg-transparent lg:text-fg" : "border-line text-muted hover:text-fg lg:border-transparent",
             )}
           >
-            <s.icon className="size-5 shrink-0" />
+            <s.icon className="size-4 shrink-0" strokeWidth={1.75} />
             <span className="whitespace-nowrap">
               {s.label}
-              <span className={cn("hidden text-xs font-medium lg:block", active ? "text-white/75" : "text-subtle")}>{s.hint}</span>
+              <span className="hidden font-mono text-[10.5px] font-normal text-subtle lg:block">{s.hint}</span>
             </span>
           </Link>
         );

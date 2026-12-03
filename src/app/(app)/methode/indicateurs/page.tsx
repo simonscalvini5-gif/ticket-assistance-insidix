@@ -299,22 +299,22 @@ export default async function IndicatorsDataPage({ searchParams }: { searchParam
         title="Saisie des indicateurs"
         description="Les registres du classeur « Indicateurs Méthodes » : chaque saisie met à jour le tableau de bord immédiatement."
         actions={
-          <Link href="/methode/dashboard" className={buttonClasses("accent", "md")}>
+          <Link href="/methode/dashboard" className={buttonClasses("secondary", "md")}>
             <BarChart3 className="size-4" /> Voir le tableau de bord
           </Link>
         }
       >
-        <nav className="flex flex-wrap gap-2" aria-label="Registres">
+        <nav className="-mb-6 flex gap-1 overflow-x-auto" aria-label="Registres">
           {TABS.map((t) => (
             <Link
               key={t.key}
               href={`?onglet=${t.key}`}
               scroll={false}
               aria-current={tab === t.key ? "page" : undefined}
-              className={cn("rounded-xl px-4 py-2 text-sm font-semibold transition", tab === t.key ? "bg-accent text-[#1f2a44] shadow" : "glass-on-dark text-white hover:bg-white/15")}
+              className={cn("relative shrink-0 whitespace-nowrap px-3 pb-3 pt-1 text-[13.5px] font-medium transition-colors", tab === t.key ? "text-fg after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-[var(--primary)]" : "text-subtle hover:text-fg")}
             >
               {t.label}
-              <span className={cn("ml-1.5 hidden text-xs font-medium sm:inline", tab === t.key ? "text-[#1f2a44]/70" : "text-white/60")}>{t.hint}</span>
+              <span className="ml-1.5 hidden font-mono text-[10.5px] uppercase tracking-[0.06em] text-subtle xl:inline">{t.hint}</span>
             </Link>
           ))}
         </nav>

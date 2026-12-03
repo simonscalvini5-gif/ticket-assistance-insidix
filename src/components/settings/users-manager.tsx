@@ -29,9 +29,9 @@ type U = {
 };
 
 const ROLE_STYLE: Record<Role, string> = {
-  operateur: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  methode: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  admin: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  operateur: "border-line text-muted",
+  methode: "border-[var(--primary)]/45 text-brand",
+  admin: "border-fg/60 text-fg",
 };
 
 export function UsersManager({ users, workshops, currentUser }: { users: U[]; workshops: { id: string; name: string }[]; currentUser: { id: string; isAdmin: boolean } }) {
@@ -99,13 +99,13 @@ export function UsersManager({ users, workshops, currentUser }: { users: U[]; wo
                   <p className="flex flex-wrap items-center gap-2 font-semibold text-fg">
                     {name}
                     {self && <span className="text-xs font-medium text-subtle">(vous)</span>}
-                    <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", ROLE_STYLE[u.role])}>{ROLE_LABELS[u.role]}</span>
+                    <span className={cn("inline-flex h-6 items-center rounded-sm border px-2 font-mono text-[10.5px] uppercase tracking-[0.08em]", ROLE_STYLE[u.role])}>{ROLE_LABELS[u.role]}</span>
                     {u.can_manage_settings && u.role !== "admin" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand">
+                      <span className="inline-flex h-6 items-center gap-1 rounded-sm border border-line px-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
                         <ShieldCheck className="size-3" /> Paramètres
                       </span>
                     )}
-                    {!u.active && <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs font-bold text-subtle">Désactivé</span>}
+                    {!u.active && <span className="inline-flex h-6 items-center rounded-sm border border-danger/40 px-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-danger">Désactivé</span>}
                   </p>
                   <p className="truncate text-sm text-subtle">
                     {u.email} · {workshopName(u.workshop_id)} · {u.tickets} ticket{u.tickets > 1 ? "s" : ""} · depuis le {formatDate(u.created_at)}
@@ -139,7 +139,7 @@ export function UsersManager({ users, workshops, currentUser }: { users: U[]; wo
                 <ConfirmButton
                   size="sm"
                   variant="ghost"
-                  className="text-rose-600"
+                  className="text-danger"
                   disabled={self || protectedAdmin}
                   icon={<Trash2 className="size-4" />}
                   title={`Supprimer le compte de ${name} ?`}
@@ -257,7 +257,7 @@ function UserModal({
           </Select>
         </Field>
         {v.role === "methode" && (
-          <div className="rounded-2xl bg-sunken p-4 sm:col-span-2">
+          <div className="rounded-md border border-line bg-sunken/60 p-4 sm:col-span-2">
             <Switch
               checked={v.can_manage_settings}
               disabled={!canAdmin}

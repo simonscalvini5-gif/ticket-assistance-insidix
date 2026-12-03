@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
 import { ClipboardList, House, Inbox, LayoutDashboard, Plus, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav-items";
@@ -10,15 +9,16 @@ import type { NavItem } from "./nav-items";
 const ICONS = { home: House, plus: Plus, inbox: Inbox, dashboard: LayoutDashboard, settings: Settings, indicators: ClipboardList };
 
 function isActive(pathname: string, item: NavItem) {
-  if (item.exact) return pathname === item.href;
+  if (item.exact) return pathname === item.href || (item.href === "/methode" && pathname.startsWith("/tickets/"));
   return pathname === item.href || pathname.startsWith(item.href + "/");
 }
 
-/** Navigation principale (ordinateur / tablette en paysage). */
+/** Onglets de l'espace Méthode (ordinateur) : texte sobre, filet actif sous l'onglet. */
 export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  if (items.length === 0) return null;
   return (
-    <nav className="hidden flex-1 items-stretch justify-center gap-1 self-stretch lg:flex" aria-label="Navigation principale">
+    <nav className="hidden items-stretch gap-1 lg:flex" aria-label="Navigation principale">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = isActive(pathname, item);
@@ -27,21 +27,14 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "relative inline-flex items-center gap-2 whitespace-nowrap px-2.5 text-[15px] transition-colors xl:px-3.5 xl:text-[15.5px]",
-              active ? "font-medium text-brand" : "text-muted hover:text-brand",
+              "relative inline-flex items-center gap-2 whitespace-nowrap px-3 text-[14px] transition-colors",
+              active ? "font-medium text-fg" : "text-subtle hover:text-fg",
             )}
             aria-current={active ? "page" : undefined}
           >
-            <Icon className={cn("size-4", item.icon === "plus" && "text-accent")} strokeWidth={2.2} />
-            <span className="xl:hidden">{item.short}</span>
-            <span className="hidden xl:inline">{item.label}</span>
-            {active && (
-              <motion.span
-                layoutId="nav-ink"
-                className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-accent"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
+            <Icon className={cn("size-4", active ? "text-brand" : "")} strokeWidth={1.75} />
+            {item.label}
+            {active && <span className="absolute inset-x-3 -bottom-px h-[2px] bg-[var(--primary)]" aria-hidden />}
           </Link>
         );
       })}
@@ -49,41 +42,43 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
   );
 }
 
-/** Barre d'onglets en bas d'écran (smartphone, tablette) : grosses zones tactiles. */
-export function MobileNav({ items }: { items: NavItem[] }) {
+/** Barre d'onglets en bas d'écran (espace Méthode sur smartphone / tablette). */
+export function MobileNav({ items, canCreate }: { items: NavItem[]; canCreate: boolean }) {
   const pathname = usePathname();
   // Mode « focus » pendant la création d'un ticket : la barre d'actions de l'assistant prend la place
   if (pathname === "/tickets/nouveau") return null;
-  items = items.filter((i) => !i.desktopOnly);
+  const visible = items.filter((i) => !i.desktopOnly);
+  const entries: (NavItem | "create")[] = [...visible];
+  if (canCreate) entries.splice(Math.min(1, entries.length), 0, "create");
   return (
     <nav
-      className="fixed inset-x-3 bottom-3 z-40 flex items-stretch justify-around rounded-3xl border border-line bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),0.25rem)] pt-1 shadow-deep backdrop-blur-md lg:hidden dark:bg-[#101e3b]/95"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       aria-label="Navigation"
     >
-      {items.map((item) => {
-        const Icon = ICONS[item.icon];
-        const active = isActive(pathname, item);
-        if (item.icon === "plus") {
+      {entries.map((item) => {
+        if (item === "create") {
           return (
-            <Link key={item.href} href={item.href} className="-mt-7 flex flex-col items-center gap-1 px-1" aria-label={item.label}>
-              <span className="grid size-16 place-items-center rounded-full bg-brand text-white shadow-[0_14px_30px_-10px_var(--brand)] ring-4 ring-accent transition active:scale-95">
-                <Plus className="size-8" strokeWidth={2.5} />
+            <Link key="create" href="/tickets/nouveau" className="flex flex-1 flex-col items-center justify-center gap-1 py-2" aria-label="Nouveau ticket">
+              <span className="grid size-9 place-items-center bg-primary text-white">
+                <Plus className="size-5" strokeWidth={2} />
               </span>
-              <span className="text-[11px] font-bold text-brand">{item.short}</span>
             </Link>
           );
         }
+        const Icon = ICONS[item.icon];
+        const active = isActive(pathname, item);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-[11px] font-semibold transition",
-              active ? "text-brand" : "text-subtle",
+              "relative flex flex-1 flex-col items-center justify-center gap-1 py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors",
+              active ? "text-fg" : "text-subtle",
             )}
           >
-            <Icon className="size-6" strokeWidth={active ? 2.4 : 2} />
+            {active && <span className="absolute inset-x-4 top-0 h-[2px] bg-[var(--primary)]" aria-hidden />}
+            <Icon className={cn("size-5", active && "text-brand")} strokeWidth={1.75} />
             {item.short}
           </Link>
         );

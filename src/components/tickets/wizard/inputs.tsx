@@ -44,16 +44,16 @@ export function ChipPicker<T extends string>({
     <div>
       {showSearch && (
         <div className="relative mb-3">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Rechercher…"
-            className="h-12 w-full rounded-2xl border border-line bg-surface-strong pl-12 pr-4 text-[16px] text-fg focus:border-brand/60 focus:outline-none focus:ring-4 focus:ring-brand/15"
+            className="h-11 w-full rounded-md border border-line-strong bg-surface pl-11 pr-4 text-[16px] text-fg focus:border-brand focus:shadow-[0_0_0_1px_var(--primary)] focus:outline-none sm:text-[15px]"
           />
         </div>
       )}
-      <div className={cn("grid gap-2.5", columns)} role={multiple ? "group" : "radiogroup"} aria-label={ariaLabel}>
+      <div className={cn("grid gap-2", columns)} role={multiple ? "group" : "radiogroup"} aria-label={ariaLabel}>
         {allowNone && !multiple && (
           <ChipButton active={value === null} onClick={() => onChange(null)} muted>
             {noneLabel}
@@ -94,18 +94,18 @@ function ChipButton({
       aria-checked={active}
       onClick={onClick}
       className={cn(
-        "relative flex min-h-14 items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition-all active:scale-[0.97]",
+        "relative flex min-h-[52px] items-center gap-2.5 rounded-md border px-4 py-2.5 text-left text-[14px] font-medium transition-colors",
         active
-          ? "bg-brand text-white shadow-[0_10px_24px_-10px_var(--brand)] ring-2 ring-brand"
-          : cn("bg-surface-strong/80 text-fg ring-1 ring-line hover:-translate-y-0.5 hover:shadow-md", muted && "text-subtle"),
+          ? "border-[var(--primary)] bg-primary text-white"
+          : cn("border-line-strong bg-surface text-fg hover:border-fg/50", muted && "text-subtle"),
       )}
     >
       {icon}
       <span className="min-w-0 flex-1">
         <span className="block leading-tight">{children}</span>
-        {hint && <span className={cn("mt-0.5 block text-xs font-medium", active ? "text-white/80" : "text-subtle")}>{hint}</span>}
+        {hint && <span className={cn("mt-0.5 block text-xs", active ? "text-white/75" : "text-subtle")}>{hint}</span>}
       </span>
-      {active && <Check className="size-5 shrink-0" strokeWidth={3} />}
+      {active && <Check className="size-4 shrink-0" strokeWidth={2.5} />}
     </button>
   );
 }
@@ -130,15 +130,15 @@ export function NumberStepper({
 }) {
   const v = value ?? 0;
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-stretch gap-2">
         <button
           type="button"
           onClick={() => onChange(Math.max(0, v - step))}
-          className="grid h-14 w-16 shrink-0 place-items-center rounded-2xl bg-surface-strong text-fg ring-1 ring-line transition hover:bg-fg/5 active:scale-95"
+          className="grid h-12 w-14 shrink-0 place-items-center rounded-md border border-line-strong bg-surface text-fg transition-colors hover:border-fg/50 hover:bg-sunken"
           aria-label="Diminuer"
         >
-          <Minus className="size-6" />
+          <Minus className="size-5" strokeWidth={1.75} />
         </button>
         <div className="relative flex-1">
           <input
@@ -150,17 +150,17 @@ export function NumberStepper({
             placeholder="0"
             aria-invalid={invalid || undefined}
             onChange={(e) => onChange(e.target.value === "" ? null : Math.max(0, Number(e.target.value)))}
-            className="h-14 w-full rounded-2xl border border-line bg-surface-strong px-4 text-center text-xl font-bold text-fg focus:border-brand/60 focus:outline-none focus:ring-4 focus:ring-brand/15"
+            className="tabular h-12 w-full rounded-md border border-line-strong bg-surface px-4 text-center font-mono text-xl font-medium text-fg focus:border-brand focus:shadow-[0_0_0_1px_var(--primary)] focus:outline-none"
           />
-          {unit && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-subtle">{unit}</span>}
+          {unit && <span className="eyebrow pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">{unit}</span>}
         </div>
         <button
           type="button"
           onClick={() => onChange(v + step)}
-          className="grid h-14 w-16 shrink-0 place-items-center rounded-2xl bg-surface-strong text-fg ring-1 ring-line transition hover:bg-fg/5 active:scale-95"
+          className="grid h-12 w-14 shrink-0 place-items-center rounded-md border border-line-strong bg-surface text-fg transition-colors hover:border-fg/50 hover:bg-sunken"
           aria-label="Augmenter"
         >
-          <Plus className="size-6" />
+          <Plus className="size-5" strokeWidth={1.75} />
         </button>
       </div>
       {quick && (
@@ -171,8 +171,8 @@ export function NumberStepper({
               type="button"
               onClick={() => onChange(q)}
               className={cn(
-                "h-10 rounded-xl px-3.5 text-sm font-semibold ring-1 transition",
-                value === q ? "bg-brand text-white ring-brand" : "bg-surface-strong/70 text-muted ring-line hover:text-fg",
+                "tabular h-9 rounded-sm border px-3 font-mono text-[12px] transition-colors",
+                value === q ? "border-[var(--primary)] bg-primary text-white" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
               )}
             >
               {q}
@@ -188,7 +188,7 @@ export function NumberStepper({
 /** Oui / Non en deux gros boutons. */
 export function YesNo({ value, onChange, yesTone = "danger" }: { value: boolean | null; onChange: (v: boolean) => void; yesTone?: "danger" | "brand" }) {
   return (
-    <div className="grid grid-cols-2 gap-3" role="radiogroup">
+    <div className="grid grid-cols-2 gap-2" role="radiogroup">
       {[
         { v: true, label: "Oui" },
         { v: false, label: "Non" },
@@ -202,14 +202,14 @@ export function YesNo({ value, onChange, yesTone = "danger" }: { value: boolean 
             aria-checked={active}
             onClick={() => onChange(o.v)}
             className={cn(
-              "h-16 rounded-2xl text-lg font-bold transition-all active:scale-[0.97]",
+              "h-14 rounded-md border text-base font-semibold transition-colors",
               active
                 ? o.v
                   ? yesTone === "danger"
-                    ? "bg-rose-600 text-white shadow-[0_12px_28px_-12px_rgb(225_29_72)]"
-                    : "bg-brand text-white"
-                  : "bg-emerald-600 text-white shadow-[0_12px_28px_-12px_rgb(5_150_105)]"
-                : "bg-surface-strong/80 text-fg ring-1 ring-line hover:-translate-y-0.5",
+                    ? "border-danger bg-danger text-white"
+                    : "border-[var(--primary)] bg-primary text-white"
+                  : "border-fg bg-fg text-bg"
+                : "border-line-strong bg-surface text-fg hover:border-fg/50",
             )}
           >
             {o.label}

@@ -27,7 +27,7 @@ export function AssigneeSelect({ ticketId, value, options, disabled }: { ticketI
         })
       }
       className={cn(
-        "h-10 w-full max-w-44 rounded-xl border border-line bg-surface-strong px-2.5 text-sm font-medium text-fg focus:border-brand/60 focus:outline-none focus:ring-4 focus:ring-brand/15",
+        "h-9 w-full max-w-44 rounded-sm border border-line bg-surface px-2 text-[13px] text-fg hover:border-line-strong focus:border-brand focus:outline-none",
         !value && "text-subtle",
         pending && "opacity-60",
       )}

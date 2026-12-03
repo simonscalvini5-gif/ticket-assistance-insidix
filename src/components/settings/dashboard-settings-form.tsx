@@ -64,7 +64,7 @@ function Choice({ active, onClick, label, hint }: { active: boolean; onClick: ()
       role="checkbox"
       aria-checked={active}
       onClick={onClick}
-      className={cn("flex items-start gap-3 rounded-2xl p-3.5 text-left ring-1 transition", active ? "bg-brand/10 ring-brand/40" : "bg-surface-strong/70 ring-line hover:ring-brand/30")}
+      className={cn("flex items-start gap-3 rounded-md border p-3.5 text-left transition-colors", active ? "border-[var(--primary)] bg-[var(--primary)]/[0.06]" : "border-line bg-surface hover:border-line-strong")}
     >
       <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg", active ? "bg-brand text-white" : "bg-fg/10 text-transparent")}>
         <Check className="size-4" strokeWidth={3} />

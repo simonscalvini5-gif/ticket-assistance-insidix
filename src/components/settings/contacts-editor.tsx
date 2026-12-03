@@ -27,7 +27,7 @@ export function ContactsEditor({ items }: { items: C[] }) {
     >
       <ul className="grid gap-2 md:grid-cols-2">
         {items.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-surface-strong/80 p-3 ring-1 ring-line">
+          <li key={c.id} className="flex items-center gap-3 rounded-md border border-line bg-surface p-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-fg">{c.name}</p>
               <p className="truncate text-sm text-subtle">
@@ -36,7 +36,7 @@ export function ContactsEditor({ items }: { items: C[] }) {
               </p>
             </div>
             <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditing(c)} aria-label={`Modifier ${c.name}`} />
-            <ConfirmButton size="sm" icon={<Trash2 className="size-4 text-rose-600" />} ariaLabel={`Supprimer ${c.name}`} title={`Supprimer ${c.name} ?`} confirmLabel="Supprimer" onConfirm={() => deleteContact(c.id)} />
+            <ConfirmButton size="sm" icon={<Trash2 className="size-4 text-danger" />} ariaLabel={`Supprimer ${c.name}`} title={`Supprimer ${c.name} ?`} confirmLabel="Supprimer" onConfirm={() => deleteContact(c.id)} />
           </li>
         ))}
         {items.length === 0 && <p className="text-sm text-subtle">Aucun contact.</p>}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { LogIn, Mail, TriangleAlert } from "lucide-react";
+import { ArrowRight, Mail, TriangleAlert } from "lucide-react";
 import { login } from "@/app/connexion/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
@@ -13,17 +13,18 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-fg">Connexion</h2>
-        <p className="mt-1 text-muted">Accès réservé au personnel TDM.</p>
+        <p className="eyebrow">Accès sécurisé</p>
+        <h2 className="mt-1.5 text-[22px] font-semibold tracking-[-0.015em] text-fg">Connexion</h2>
+        <p className="mt-1 text-[14px] text-muted">Accès réservé au personnel TDM.</p>
       </div>
       {notice && !state?.error && (
-        <p className="flex items-start gap-2 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+        <p className="flex items-start gap-2.5 border-l-2 border-warning bg-warning/[0.08] px-4 py-3 text-[13.5px] text-fg [&>svg]:text-warning">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {notice}
         </p>
       )}
       {state?.error && (
-        <p role="alert" className="flex items-start gap-2 rounded-2xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+        <p role="alert" className="flex items-start gap-2.5 border-l-2 border-danger bg-danger/[0.08] px-4 py-3 text-[13.5px] text-fg [&>svg]:text-danger">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
           {state.error}
         </p>
@@ -31,7 +32,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       <input type="hidden" name="suivant" value={next ?? ""} />
       <Field label="Adresse e-mail" htmlFor="email" required>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
           <Input
             id="email"
             name="email"
@@ -40,7 +41,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
             inputMode="email"
             placeholder="prenom.nom@entreprise.fr"
             defaultValue={state?.fields?.email}
-            className="pl-12"
+            className="pl-10"
             required
             aria-invalid={!!state?.error || undefined}
           />
@@ -50,11 +51,11 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         <PasswordInput id="password" name="password" autoComplete="current-password" required aria-invalid={!!state?.error || undefined} />
       </Field>
       <div className="flex justify-end">
-        <Link href="/mot-de-passe-oublie" className="text-sm font-semibold text-brand hover:underline">
+        <Link href="/mot-de-passe-oublie" className="text-[13px] font-medium text-brand hover:underline">
           Mot de passe oublié ?
         </Link>
       </div>
-      <Button type="submit" size="lg" className="w-full" loading={pending} icon={<LogIn className="size-5" />}>
+      <Button type="submit" size="lg" className="w-full" loading={pending} icon={<ArrowRight className="size-4" />}>
         Se connecter
       </Button>
     </form>

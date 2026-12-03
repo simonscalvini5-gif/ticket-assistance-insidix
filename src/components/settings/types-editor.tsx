@@ -43,7 +43,7 @@ export function TypesEditor({ items }: { items: T[] }) {
               <p className="flex items-center gap-2 font-semibold text-fg">
                 {t.label}
                 {t.is_suggestion && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  <span className="eyebrow inline-flex items-center gap-1 text-success">
                     <Lightbulb className="size-3" /> Suggestion
                   </span>
                 )}
@@ -60,7 +60,7 @@ export function TypesEditor({ items }: { items: T[] }) {
             />
             <ConfirmButton
               size="sm"
-              icon={<Trash2 className="size-4 text-rose-600" />}
+              icon={<Trash2 className="size-4 text-danger" />}
               ariaLabel={`Supprimer ${t.label}`}
               title={`Supprimer « ${t.label} » ?`}
               description="Impossible si des tickets utilisent ce type : masquez-le dans ce cas."
@@ -102,12 +102,12 @@ function TypeModal({ type, onClose }: { type: T | null; onClose: () => void }) {
       }
     >
       <div className="space-y-5">
-        <div className="flex items-center gap-4 rounded-2xl bg-sunken p-4">
-          <span className="grid size-14 place-items-center rounded-2xl text-white shadow-lg" style={{ backgroundColor: v.color }}>
+        <div className="flex items-center gap-4 rounded-md border border-line bg-sunken/60 p-4">
+          <span className="grid size-14 place-items-center border border-line-strong bg-surface" style={{ color: v.color }}>
             <DynamicIcon name={v.icon} className="size-7" />
           </span>
           <div>
-            <p className="font-bold text-fg">{v.label || "Aperçu"}</p>
+            <p className="font-medium text-fg">{v.label || "Aperçu"}</p>
             <p className="text-sm text-subtle">{v.description || "Description courte"}</p>
           </div>
         </div>

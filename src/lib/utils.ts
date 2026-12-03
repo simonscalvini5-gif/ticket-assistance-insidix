@@ -29,6 +29,23 @@ export function readableTextColor(hex: string) {
   return lum > 0.45 ? "#0f172a" : "#ffffff";
 }
 
+/**
+ * Couleur « industrielle » : mélange une couleur saisie (souvent très saturée) avec un gris
+ * neutre pour les grandes surfaces (graphiques). Les couleurs non hexadécimales sont rendues telles quelles.
+ */
+export function softenColor(color: string, amount = 0.25) {
+  const m = color.replace("#", "").match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return color;
+  const grey = [0x7a, 0x82, 0x8e];
+  return (
+    "#" +
+    m
+      .slice(1)
+      .map((v, i) => Math.round(parseInt(v, 16) * (1 - amount) + grey[i] * amount).toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
 export function isUuid(v: string | null | undefined): v is string {
   return !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 }

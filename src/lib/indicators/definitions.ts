@@ -37,7 +37,7 @@ export const INDICATORS: Record<
     label: "Respect des délais de mise à disposition",
     formula: "Dossiers disponibles à la date prévue / dossiers attendus échus × 100 – toutes dates, par machine / version",
     unit: "%",
-    color: "#2563eb",
+    color: "#2c55ad",
   },
   qualite_anomalies: {
     id: 2,
@@ -46,7 +46,7 @@ export const INDICATORS: Record<
     label: "Taux d'anomalies des données industrielles",
     formula: "Dossiers présentant une anomalie Méthodes / dossiers contrôlés × 100 – toutes dates, par machine / version",
     unit: "%",
-    color: "#7c3aed",
+    color: "#6d5bbf",
   },
   reactivite_delai: {
     id: 3,
@@ -55,7 +55,7 @@ export const INDICATORS: Record<
     label: "Délai moyen de traitement des demandes",
     formula: "Total des délais de traitement / demandes clôturées (mois)",
     unit: "jours",
-    color: "#0891b2",
+    color: "#16897b",
   },
   reactivite_attente: {
     id: 4,
@@ -64,7 +64,7 @@ export const INDICATORS: Record<
     label: "Volume de demandes en attente",
     formula: "Nombre de demandes non clôturées (fin de mois)",
     unit: "nb",
-    color: "#0891b2",
+    color: "#16897b",
   },
   nc_delai: {
     id: 5,
@@ -73,7 +73,7 @@ export const INDICATORS: Record<
     label: "Délai moyen de traitement des NC",
     formula: "Total des délais de traitement / NC clôturées (mois)",
     unit: "jours",
-    color: "#db2777",
+    color: "#a2486f",
   },
   nc_volume: {
     id: 6,
@@ -82,7 +82,7 @@ export const INDICATORS: Record<
     label: "Volume des NC à traiter",
     formula: "Nombre de NC non clôturées (fin de mois)",
     unit: "nb",
-    color: "#db2777",
+    color: "#a2486f",
   },
   nc_ratio: {
     id: 7,
@@ -91,7 +91,7 @@ export const INDICATORS: Record<
     label: "NC traitées vs NC créées",
     formula: "NC clôturées dans le mois / NC créées dans le mois × 100",
     unit: "%",
-    color: "#db2777",
+    color: "#a2486f",
   },
 };
 
@@ -137,10 +137,10 @@ export function normalizeIndicatorSettings(raw: unknown): IndicatorSettings {
 }
 
 export const STATUS_META: Record<Status, { label: string; color: string; soft: string; text: string }> = {
-  cible: { label: "Dans la cible", color: "#22c55e", soft: "#eaf6ee", text: "#1e7b3a" },
-  vigilance: { label: "Vigilance", color: "#f59e0b", soft: "#fff7e0", text: "#8a5300" },
-  hors_cible: { label: "Hors cible", color: "#ef4444", soft: "#fdefee", text: "#b42318" },
-  sans_donnees: { label: "Pas de données", color: "#cbd5e1", soft: "#f1f5f9", text: "#64748b" },
+  cible: { label: "Dans la cible", color: "#1f9a60", soft: "#e6f3ec", text: "#17683f" },
+  vigilance: { label: "Vigilance", color: "#d0901a", soft: "#f8efdc", text: "#7d5606" },
+  hors_cible: { label: "Hors cible", color: "#d04545", soft: "#f8e5e5", text: "#9c2b2b" },
+  sans_donnees: { label: "Pas de données", color: "#9aa1ac", soft: "#eef0f2", text: "#5d6570" },
 };
 
 export const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];

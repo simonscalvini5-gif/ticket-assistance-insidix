@@ -26,11 +26,11 @@ export type RegisterField = {
 };
 
 const TONES: Record<Tone, string> = {
-  ok: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  warn: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  ko: "bg-rose-500/12 text-rose-700 dark:text-rose-300",
-  muted: "bg-fg/5 text-subtle",
-  info: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
+  ok: "border-success/45 bg-success/[0.08] text-fg [--sw:var(--success)]",
+  warn: "border-warning/50 bg-warning/[0.08] text-fg [--sw:var(--warning)]",
+  ko: "border-danger/45 bg-danger/[0.08] text-fg [--sw:var(--danger)]",
+  muted: "border-line text-subtle [--sw:var(--line-strong)]",
+  info: "border-[var(--primary)]/40 bg-[var(--primary)]/[0.07] text-fg [--sw:var(--primary)]",
 };
 
 /** Registre de saisie (onglets Délai, Qualité, Réactivité, Non-conformités du classeur). */
@@ -78,12 +78,12 @@ export function RegisterEditor({
   );
 
   return (
-    <section className="glass rounded-3xl p-5 sm:p-6">
+    <section className="glass rounded-xl p-5 sm:p-6">
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="font-head text-2xl font-bold text-fg">{title}</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted">{description}</p>
-          {summary && <p className="mt-2 text-sm font-semibold text-brand">{summary}</p>}
+          <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-fg">{title}</h2>
+          <p className="mt-1 max-w-3xl text-[13.5px] text-muted">{description}</p>
+          {summary && <p className="mt-2 font-mono text-[11.5px] text-brand">{summary}</p>}
         </div>
         {canEdit && (
           <Button
@@ -100,11 +100,11 @@ export function RegisterEditor({
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher…" className="h-11 pl-11" aria-label="Rechercher" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher…" className="h-10 pl-10" aria-label="Rechercher" />
         </div>
         {machines && machines.length > 0 && (
-          <Select value={machine} onChange={(e) => setMachine(e.target.value)} className="h-11 sm:w-56" aria-label="Machine">
+          <Select value={machine} onChange={(e) => setMachine(e.target.value)} className="h-10 sm:w-56" aria-label="Machine">
             <option value="">Toutes les machines</option>
             {machines.map((m) => (
               <option key={m.id} value={m.id}>
@@ -115,12 +115,12 @@ export function RegisterEditor({
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-line">
+      <div className="overflow-x-auto rounded-md border border-line">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-sunken">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} className={cn("px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-subtle", c.align === "right" && "text-right", c.align === "center" && "text-center")}>
+                <th key={c.key} className={cn("px-3 py-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle", c.align === "right" && "text-right", c.align === "center" && "text-center")}>
                   {c.label}
                 </th>
               ))}
@@ -129,15 +129,18 @@ export function RegisterEditor({
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id} className="border-t border-line hover:bg-brand/[0.03]">
+              <tr key={r.id} className="border-t border-line transition-colors hover:bg-sunken/60">
                 {columns.map((c) => {
                   const cell = r.cells[c.key];
                   return (
-                    <td key={c.key} className={cn("px-3 py-2.5 align-top text-fg", c.align === "right" && "text-right tabular-nums", c.align === "center" && "text-center", c.className)}>
+                    <td key={c.key} className={cn("px-3 py-2.5 align-top text-fg", c.align === "right" && "text-right font-mono text-[12.5px] tabular-nums", c.align === "center" && "text-center", c.className)}>
                       {!cell || !cell.text ? (
                         <span className="text-subtle">–</span>
                       ) : cell.tone ? (
-                        <span className={cn("inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[cell.tone])}>{cell.text}</span>
+                        <span className={cn("inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 font-mono text-[10.5px] uppercase tracking-[0.06em]", TONES[cell.tone])}>
+                          <span className="size-[6px] bg-[var(--sw)]" aria-hidden />
+                          {cell.text}
+                        </span>
                       ) : (
                         <span className={cn(cell.mono && "font-mono text-xs")}>{cell.text}</span>
                       )}
@@ -158,7 +161,7 @@ export function RegisterEditor({
                     />
                     <ConfirmButton
                       size="sm"
-                      icon={<Trash2 className="size-4 text-rose-600" />}
+                      icon={<Trash2 className="size-4 text-danger" />}
                       ariaLabel="Supprimer"
                       title="Supprimer cette ligne ?"
                       description="Elle ne sera plus comptée dans les indicateurs."

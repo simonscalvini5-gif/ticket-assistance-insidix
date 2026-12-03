@@ -127,10 +127,10 @@ export function FieldRenderer({ field, draft, update, error, lists, files, setFi
               placeholder={field.placeholder ?? ""}
               aria-invalid={!!error || undefined}
               onChange={(e) => update({ title: e.target.value })}
-              className="h-14 pr-16 text-lg font-semibold"
+              className="h-12 pr-16 text-base font-medium"
               autoComplete="off"
             />
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-subtle">{draft.title.length}/120</span>
+            <span className="tabular pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-[11px] text-subtle">{draft.title.length}/120</span>
           </div>,
         );
       case "part_reference":
@@ -173,9 +173,9 @@ export function FieldRenderer({ field, draft, update, error, lists, files, setFi
                   key={q.label}
                   type="button"
                   onClick={() => update({ started_at: new Date(Date.now() - q.min * 60_000).toISOString() })}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-surface-strong/70 px-3.5 text-sm font-semibold text-muted ring-1 ring-line transition hover:text-fg"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-line bg-surface px-3 text-[13px] text-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
-                  <Clock className="size-4" /> {q.label}
+                  <Clock className="size-3.5" strokeWidth={1.75} /> {q.label}
                 </button>
               ))}
             </div>

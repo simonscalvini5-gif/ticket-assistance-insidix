@@ -110,7 +110,7 @@ export function TicketActions(props: Props) {
     <div className="space-y-4">
       {targets.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-subtle">Changer le statut</p>
+          <p className="eyebrow mb-2.5">Changer le statut</p>
           <div className="flex flex-wrap gap-2">
             {targets.map((to) => (
               <Button
@@ -134,7 +134,7 @@ export function TicketActions(props: Props) {
 
       {perms.assign && (
         <div>
-          <label htmlFor="assignee" className="mb-2 block text-xs font-bold uppercase tracking-wider text-subtle">
+          <label htmlFor="assignee" className="eyebrow mb-2.5 block">
             Personne en charge
           </label>
           <div className="flex gap-2">
@@ -163,18 +163,18 @@ export function TicketActions(props: Props) {
 
       {perms.edit && (
         <div className="grid gap-2 [&>button]:justify-start">
-          <Button variant="secondary" onClick={() => setModal("info")} icon={<HelpCircle className="size-4 text-amber-500" />}>
+          <Button variant="secondary" onClick={() => setModal("info")} icon={<HelpCircle className="size-4 text-warning" />}>
             Demander des infos
           </Button>
-          <Button variant="secondary" onClick={() => setModal("forward")} icon={<Forward className="size-4 text-teal-600" />}>
+          <Button variant="secondary" onClick={() => setModal("forward")} icon={<Forward className="size-4 text-muted" />}>
             Transférer
           </Button>
           <Button variant="ghost" onClick={() => setModal("edit")} icon={<Pencil className="size-4" />}>
             Modifier
           </Button>
           {perms.indicators && (
-            <a href={`/methode/indicateurs?onglet=nc&depuis=${ticket.id}`} className="inline-flex h-11 items-center justify-start gap-2 rounded-[14px] px-5 text-[15px] font-medium text-muted transition hover:bg-fg/5 hover:text-fg">
-              <ShieldAlert className="size-4 text-pink-600" /> Créer une non-conformité
+            <a href={`/methode/indicateurs?onglet=nc&depuis=${ticket.id}`} className="inline-flex h-10 items-center justify-start gap-2 rounded-md px-4 text-sm font-medium text-muted transition-colors hover:bg-sunken hover:text-fg">
+              <ShieldAlert className="size-4 text-danger" /> Créer une non-conformité
             </a>
           )}
           {perms.delete && (
@@ -182,7 +182,7 @@ export function TicketActions(props: Props) {
               variant="ghost"
               size="md"
               icon={<Trash2 className="size-4" />}
-              className="text-rose-600 hover:text-rose-700"
+              className="text-danger hover:text-danger"
               title={`Supprimer définitivement ${ticket.number} ?`}
               description="Le ticket, son historique et ses pièces jointes seront supprimés. Préférez l'archivage pour garder une trace."
               confirmLabel="Supprimer définitivement"
@@ -331,7 +331,7 @@ function RecipientModal({ mode, open, onClose, ticket, contacts, infoTemplate }:
       <div className="space-y-5">
         {contacts.length > 0 && (
           <div>
-            <p className="mb-2 text-sm font-semibold text-fg">Carnet de contacts</p>
+            <p className="eyebrow mb-2">Carnet de contacts</p>
             {contacts.length > 6 && <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un contact…" className="mb-2 h-11" />}
             <div className="scroll-thin grid max-h-52 gap-2 overflow-y-auto sm:grid-cols-2">
               {filtered.map((c) => {
@@ -345,11 +345,11 @@ function RecipientModal({ mode, open, onClose, ticket, contacts, infoTemplate }:
                       setName(c.name);
                     }}
                     className={cn(
-                      "rounded-2xl px-3 py-2.5 text-left ring-1 transition",
-                      active ? "bg-brand text-white ring-brand" : "bg-surface-strong/70 ring-line hover:shadow-md",
+                      "rounded-md border px-3 py-2.5 text-left transition-colors",
+                      active ? "border-[var(--primary)] bg-primary text-white" : "border-line bg-surface hover:border-line-strong",
                     )}
                   >
-                    <span className="block truncate text-sm font-semibold">{c.name}</span>
+                    <span className="block truncate text-[13.5px] font-medium">{c.name}</span>
                     <span className={cn("block truncate text-xs", active ? "text-white/80" : "text-subtle")}>
                       {c.email} · {CATEGORY_LABELS[c.category] ?? c.category}
                     </span>
@@ -372,7 +372,7 @@ function RecipientModal({ mode, open, onClose, ticket, contacts, infoTemplate }:
         </Field>
         {mode === "info" && email && !known && (
           <label className="flex items-center gap-2 text-sm text-muted">
-            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="size-5 accent-[var(--brand)]" />
+            <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="size-4 accent-[var(--primary)]" />
             <UserPlus className="size-4" /> Ajouter cette personne au carnet de contacts
           </label>
         )}

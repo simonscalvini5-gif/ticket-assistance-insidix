@@ -107,7 +107,7 @@ export function ListEditor({
               <ConfirmButton
                 size="sm"
                 variant="ghost"
-                icon={<Trash2 className="size-4 text-rose-600" />}
+                icon={<Trash2 className="size-4 text-danger" />}
                 ariaLabel={`Supprimer ${item.name}`}
                 title={`Supprimer « ${item.name} » ?`}
                 description="Impossible si l'élément est utilisé par des tickets : masquez-le dans ce cas."
@@ -120,7 +120,7 @@ export function ListEditor({
       />
       {shown.length === 0 && <p className="py-6 text-center text-sm text-subtle">Aucun élément.</p>}
 
-      <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-dashed border-line p-3 sm:flex-row">
+      <div className="mt-4 flex flex-col gap-2 rounded-md border border-dashed border-line-strong p-3 sm:flex-row">
         <Input value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Nouvel élément…" className="h-11 flex-1" aria-label="Nouvel élément" />
         {parent && (
           <Select value={newParent} onChange={(e) => setNewParent(e.target.value)} className="h-11 sm:w-56" aria-label={parent.label}>

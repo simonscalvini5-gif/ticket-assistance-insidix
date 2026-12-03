@@ -12,10 +12,10 @@ type MatrixRow = {
 
 function Cell({ value, status }: { value: string; status: Status }) {
   const m = STATUS_META[status];
-  if (status === "sans_donnees") return <td className="px-2 py-2.5 text-center text-subtle">–</td>;
+  if (status === "sans_donnees") return <td className="border-b border-line px-2 py-2.5 text-center text-subtle">–</td>;
   return (
-    <td className="px-1.5 py-1.5 text-center">
-      <span className="inline-block min-w-14 rounded-lg px-2 py-1 text-sm font-semibold tabular-nums" style={{ backgroundColor: m.soft, color: m.text }}>
+    <td className="border-b border-line px-1.5 py-1.5 text-center">
+      <span className="tabular inline-block min-w-14 border-l-2 px-2 py-1 font-mono text-[12.5px] text-fg" style={{ borderColor: m.color, backgroundColor: `color-mix(in oklab, ${m.color} 12%, transparent)` }}>
         {value}
       </span>
     </td>
@@ -26,32 +26,34 @@ function Cell({ value, status }: { value: string; status: Status }) {
 export function MachineMatrix({ rows, versions, settings }: { rows: MatrixRow[]; versions: { id: string; label: string }[]; settings: IndicatorSettings }) {
   const d = settings.items.delai_respect;
   const q = settings.items.qualite_anomalies;
-  const th = "px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-subtle";
+  const th = "border-b border-line px-2 py-2 text-center font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle";
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[860px] border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
-            <th rowSpan={2} className="border-b border-line bg-sunken px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-subtle">
+            <th rowSpan={2} className="border-b border-line bg-sunken px-3 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle">
               Machine
             </th>
-            <th colSpan={versions.length + 2} className="border-b border-line bg-[#2563eb]/10 px-2 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
+            <th colSpan={versions.length + 2} className="border-b border-l border-line bg-sunken px-2 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-fg">
+              <span className="mr-2 inline-block size-[7px] align-middle" style={{ backgroundColor: INDICATORS.delai_respect.color }} />
               Respect des délais
             </th>
-            <th colSpan={versions.length + 2} className="border-b border-line bg-[#7c3aed]/10 px-2 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-[#7c3aed]">
+            <th colSpan={versions.length + 2} className="border-b border-l border-line bg-sunken px-2 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-fg">
+              <span className="mr-2 inline-block size-[7px] align-middle" style={{ backgroundColor: INDICATORS.qualite_anomalies.color }} />
               Taux d&apos;anomalies
             </th>
           </tr>
           <tr className="bg-sunken">
-            {versions.map((v) => (
-              <th key={`d${v.id}`} className={th}>
+            {versions.map((v, i) => (
+              <th key={`d${v.id}`} className={cn(th, i === 0 && "border-l")}>
                 {v.label}
               </th>
             ))}
             <th className={th}>Total</th>
             <th className={cn(th, "text-left")}>Détail</th>
-            {versions.map((v) => (
-              <th key={`q${v.id}`} className={th}>
+            {versions.map((v, i) => (
+              <th key={`q${v.id}`} className={cn(th, i === 0 && "border-l")}>
                 {v.label}
               </th>
             ))}
@@ -62,7 +64,7 @@ export function MachineMatrix({ rows, versions, settings }: { rows: MatrixRow[];
         <tbody>
           {rows.map((r) => (
             <tr key={r.machine.id} className="border-b border-line">
-              <td className="border-b border-line px-3 py-2 font-semibold text-fg">{r.machine.label}</td>
+              <td className="border-b border-line px-3 py-2 font-medium text-fg">{r.machine.label}</td>
               {r.cells.map((c) => (
                 <Cell key={`d${c.versionId}`} value={formatIndicator("%", c.delai.rate)} status={evaluate(c.delai.rate, d)} />
               ))}
@@ -95,10 +97,10 @@ export function MonthlyTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[980px] border-separate border-spacing-0 text-sm">
         <thead>
-          <tr className="bg-sunken text-[11px] font-semibold uppercase tracking-wider text-subtle">
+          <tr className="bg-sunken font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle">
             <th className="px-3 py-2.5 text-left">Indicateur</th>
             {MONTHS_SHORT.map((m, i) => (
-              <th key={m} className={cn("px-1 py-2.5 text-center", i + 1 === month && "bg-accent/25 text-fg")}>
+              <th key={m} className={cn("px-1 py-2.5 text-center", i + 1 === month && "bg-fg text-bg")}>
                 {m}
               </th>
             ))}
@@ -119,20 +121,20 @@ export function MonthlyTable({
                 {row.values.map((v, i) => {
                   const m = STATUS_META[v.status];
                   return (
-                    <td key={i} className={cn("border-b border-line px-1 py-1.5 text-center", i + 1 === month && "bg-accent/15")}>
+                    <td key={i} className={cn("border-b border-line px-1 py-1.5 text-center", i + 1 === month && "bg-sunken")}>
                       {v.status === "sans_donnees" ? (
                         <span className="text-subtle">·</span>
                       ) : (
-                        <span className="inline-block min-w-11 rounded-md px-1.5 py-0.5 text-[13px] font-semibold tabular-nums" style={{ backgroundColor: m.soft, color: m.text }}>
+                        <span className="tabular inline-block min-w-11 border-l-2 px-1.5 py-0.5 font-mono text-[12px] text-fg" style={{ borderColor: m.color, backgroundColor: `color-mix(in oklab, ${m.color} 12%, transparent)` }}>
                           {formatIndicator(def.unit, v.value)}
                         </span>
                       )}
                     </td>
                   );
                 })}
-                <td className="border-b border-line px-2 py-2 text-center tabular-nums">{formatIndicator(def.unit, s.objective)}</td>
-                <td className="border-b border-line px-2 py-2 text-center tabular-nums">{formatIndicator(def.unit, s.alert)}</td>
-                <td className="border-b border-line px-2 py-2 text-center text-subtle">{s.sense === "hausse" ? "↑ hausse" : "↓ baisse"}</td>
+                <td className="tabular border-b border-line px-2 py-2 text-center font-mono text-[12px]">{formatIndicator(def.unit, s.objective)}</td>
+                <td className="tabular border-b border-line px-2 py-2 text-center font-mono text-[12px]">{formatIndicator(def.unit, s.alert)}</td>
+                <td className="border-b border-line px-2 py-2 text-center font-mono text-[11px] text-subtle">{s.sense === "hausse" ? "↑ hausse" : "↓ baisse"}</td>
               </tr>
             );
           })}

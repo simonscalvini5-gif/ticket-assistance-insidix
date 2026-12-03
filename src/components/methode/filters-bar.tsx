@@ -52,15 +52,15 @@ export function FiltersBar({
   const activeCount = ["crit", "type", "atelier", "poste", "machine", "assigne", "du", "au", "archives", "retard"].filter((k) => params.get(k)).length;
 
   return (
-    <div className="glass mb-6 space-y-4 rounded-3xl p-4 sm:p-5">
+    <div className="glass mb-6 space-y-3.5 rounded-xl p-3.5 sm:p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-subtle" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : numéro, titre, description, référence, créateur…" className="pl-12 pr-10" aria-label="Rechercher" />
-          {pending && <LoaderCircle className="absolute right-4 top-1/2 size-5 -translate-y-1/2 animate-spin text-brand" />}
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher : numéro, titre, description, référence, créateur…" className="pl-10 pr-10" aria-label="Rechercher" />
+          {pending && <LoaderCircle className="absolute right-3.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-brand" />}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Select value={params.get("tri") ?? "recent"} onChange={(e) => go({ tri: e.target.value === "recent" ? null : e.target.value })} className="h-12 w-auto min-w-44" aria-label="Trier">
+          <Select value={params.get("tri") ?? "recent"} onChange={(e) => go({ tri: e.target.value === "recent" ? null : e.target.value })} className="w-auto min-w-44" aria-label="Trier">
             <option value="recent">Plus récents</option>
             <option value="ancien">Plus anciens</option>
             <option value="criticite">Criticité</option>
@@ -69,11 +69,11 @@ export function FiltersBar({
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className={cn("inline-flex h-12 items-center gap-2 rounded-2xl px-4 text-sm font-semibold ring-1 transition", open ? "bg-brand text-white ring-brand" : "bg-surface-strong text-fg ring-line")}
+            className={cn("inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors", open ? "border-[var(--primary)] bg-primary text-white" : "border-line-strong bg-surface text-fg hover:border-fg/50")}
             aria-expanded={open}
           >
             <SlidersHorizontal className="size-4" /> Filtres
-            {activeCount > 0 && <span className={cn("rounded-full px-2 text-xs", open ? "bg-white/25" : "bg-brand text-white")}>{activeCount}</span>}
+            {activeCount > 0 && <span className={cn("tabular grid h-5 min-w-5 place-items-center px-1 font-mono text-[11px]", open ? "bg-white/20" : "bg-primary text-white")}>{activeCount}</span>}
           </button>
           {(activeCount > 0 || q || statusParam) && (
             <button
@@ -82,7 +82,7 @@ export function FiltersBar({
                 setQ("");
                 start(() => router.push(pathname, { scroll: false }));
               }}
-              className="inline-flex h-12 items-center gap-2 rounded-2xl px-3 text-sm font-semibold text-subtle hover:text-fg"
+              className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-medium text-subtle hover:text-fg"
             >
               <RotateCcw className="size-4" /> Réinitialiser
             </button>
@@ -91,21 +91,21 @@ export function FiltersBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Statuts">
-        <ListFilter className="mr-1 size-4 text-subtle" />
+        <ListFilter className="mr-1 size-3.5 text-subtle" />
         {(["ouverts", "tous"] as const).map((p) => (
           <button
             key={p}
             type="button"
             onClick={() => go({ statut: p === "ouverts" ? null : "tous" })}
             className={cn(
-              "h-9 rounded-xl px-3 text-sm font-semibold ring-1 transition",
-              preset === p ? "bg-fg text-bg ring-fg" : "bg-surface-strong/70 text-muted ring-line hover:text-fg",
+              "h-8 rounded-sm border px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
+              preset === p ? "border-fg bg-fg text-bg" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
             )}
           >
             {p === "ouverts" ? "Ouverts" : "Tous"}
           </button>
         ))}
-        <span className="mx-1 h-6 w-px bg-line" />
+        <span className="mx-1 h-5 w-px bg-line-strong" />
         {STATUS_ORDER.map((s) => {
           const active = preset !== "tous" && statuses.includes(s);
           return (
@@ -115,11 +115,11 @@ export function FiltersBar({
               onClick={() => toggleStatus(s)}
               aria-pressed={active}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold ring-1 transition",
-                active ? STATUS_META[s].badge : "bg-surface-strong/50 text-subtle ring-line hover:text-fg",
+                "inline-flex h-8 items-center gap-2 rounded-sm border px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
+                active ? STATUS_META[s].badge : "border-line bg-surface text-subtle hover:border-line-strong hover:text-fg",
               )}
             >
-              <span className={cn("size-2 rounded-full", STATUS_META[s].dot)} />
+              <span className={cn("size-[7px]", active ? STATUS_META[s].dot : "bg-line-strong")} />
               {STATUS_META[s].label}
             </button>
           );
@@ -150,12 +150,12 @@ export function FiltersBar({
             onChange={(v) => go({ assigne: v })}
           />
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-subtle">Créé du</span>
-            <Input type="date" value={params.get("du") ?? ""} onChange={(e) => go({ du: e.target.value || null })} className="h-11" />
+            <span className="eyebrow mb-1.5 block">Créé du</span>
+            <Input type="date" value={params.get("du") ?? ""} onChange={(e) => go({ du: e.target.value || null })} className="h-10" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-subtle">au</span>
-            <Input type="date" value={params.get("au") ?? ""} onChange={(e) => go({ au: e.target.value || null })} className="h-11" />
+            <span className="eyebrow mb-1.5 block">au</span>
+            <Input type="date" value={params.get("au") ?? ""} onChange={(e) => go({ au: e.target.value || null })} className="h-10" />
           </label>
           <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
             <Toggle active={params.get("retard") === "1"} onClick={() => go({ retard: params.get("retard") === "1" ? null : "1" })}>
@@ -174,9 +174,9 @@ export function FiltersBar({
 function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: Opt[]; onChange: (v: string | null) => void }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-subtle">{label}</span>
+      <span className="eyebrow mb-1.5 block">{label}</span>
       <div className="relative">
-        <Select value={value} onChange={(e) => onChange(e.target.value || null)} className="h-11">
+        <Select value={value} onChange={(e) => onChange(e.target.value || null)} className="h-10">
           <option value="">Tous</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
@@ -185,7 +185,7 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
           ))}
         </Select>
         {value && (
-          <button type="button" onClick={() => onChange(null)} className="absolute right-9 top-1/2 -translate-y-1/2 rounded-lg p-1 text-subtle hover:text-fg" aria-label={`Effacer ${label}`}>
+          <button type="button" onClick={() => onChange(null)} className="absolute right-9 top-1/2 -translate-y-1/2 rounded-sm p-1 text-subtle hover:text-fg" aria-label={`Effacer ${label}`}>
             <X className="size-4" />
           </button>
         )}
@@ -200,7 +200,7 @@ function Toggle({ active, onClick, children }: { active: boolean; onClick: () =>
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={cn("inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold ring-1 transition", active ? "bg-brand text-white ring-brand" : "bg-surface-strong/70 text-muted ring-line hover:text-fg")}
+      className={cn("inline-flex h-9 items-center gap-2 rounded-sm border px-3 text-[13px] font-medium transition-colors", active ? "border-[var(--primary)] bg-primary text-white" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg")}
     >
       {children}
     </button>

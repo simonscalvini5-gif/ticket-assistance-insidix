@@ -25,7 +25,7 @@ export function RecipientsEditor({ items, criticalities, types }: { items: R[]; 
     >
       <ul className="space-y-2">
         {items.map((r) => (
-          <li key={r.id} className="grid gap-2 rounded-2xl bg-surface-strong/80 p-3 ring-1 ring-line md:grid-cols-[1fr_1fr_1fr_auto] md:items-center">
+          <li key={r.id} className="grid gap-2 rounded-md border border-line bg-surface p-3 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center">
             <div className="min-w-0">
               <p className="truncate font-semibold text-fg">{r.email}</p>
               <Input defaultValue={r.name ?? ""} placeholder="Nom (facultatif)" className="mt-1 h-9 text-sm" onBlur={(e) => e.target.value !== (r.name ?? "") && save(r, { name: e.target.value || null })} aria-label="Nom" />
@@ -48,7 +48,7 @@ export function RecipientsEditor({ items, criticalities, types }: { items: R[]; 
             </Select>
             <div className="flex items-center gap-2">
               <Switch checked={r.active} disabled={pending} onChange={(b) => save(r, { active: b })} />
-              <ConfirmButton size="sm" icon={<Trash2 className="size-4 text-rose-600" />} ariaLabel={`Retirer ${r.email}`} title={`Retirer ${r.email} ?`} confirmLabel="Retirer" onConfirm={() => deleteRecipient(r.id)} />
+              <ConfirmButton size="sm" icon={<Trash2 className="size-4 text-danger" />} ariaLabel={`Retirer ${r.email}`} title={`Retirer ${r.email} ?`} confirmLabel="Retirer" onConfirm={() => deleteRecipient(r.id)} />
             </div>
           </li>
         ))}

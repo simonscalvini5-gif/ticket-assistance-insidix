@@ -22,9 +22,9 @@ export function TemplatesEditor({ items, alwaysOn }: { items: T[]; alwaysOn: str
     >
       <ul className="space-y-3">
         {items.map((t) => (
-          <li key={t.key} className="rounded-2xl bg-surface-strong/80 ring-1 ring-line">
+          <li key={t.key} className="rounded-md border border-line bg-surface">
             <button type="button" onClick={() => setOpen(open === t.key ? null : t.key)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left" aria-expanded={open === t.key}>
-              <span className={cn("size-2.5 shrink-0 rounded-full", t.enabled || alwaysOn.includes(t.key) ? "bg-emerald-500" : "bg-slate-400")} />
+              <span className={cn("size-[7px] shrink-0", t.enabled || alwaysOn.includes(t.key) ? "bg-success" : "bg-line-strong")} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-fg">{t.label}</span>
                 <span className="block truncate text-sm text-subtle">{t.description}</span>
@@ -80,7 +80,7 @@ function TemplateForm({ template, locked }: { template: T; locked: boolean }) {
         <Textarea id={`b-${template.key}`} ref={bodyRef} rows={10} value={v.body} onFocus={() => setFocus("body")} onChange={(e) => setV({ ...v, body: e.target.value })} className="font-mono text-sm" />
       </Field>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-subtle">Variables disponibles (insérées dans le champ « {focus === "subject" ? "Objet" : "Texte"} »)</p>
+        <p className="eyebrow mb-2">Variables disponibles (insérées dans le champ « {focus === "subject" ? "Objet" : "Texte"} »)</p>
         <div className="flex flex-wrap gap-1.5">
           {template.variables.map((name) => (
             <button
@@ -96,7 +96,7 @@ function TemplateForm({ template, locked }: { template: T; locked: boolean }) {
         </div>
       </div>
       {preview && (
-        <div className="rounded-2xl bg-white p-5 text-slate-900 shadow-inner ring-1 ring-line">
+        <div className="rounded-md border border-line bg-white p-5 text-[#0f1318]">
           <p className="mb-3 border-b border-slate-200 pb-2 text-sm">
             <span className="text-slate-500">Objet : </span>
             <strong>{renderTemplate(v.subject, sample)}</strong>
