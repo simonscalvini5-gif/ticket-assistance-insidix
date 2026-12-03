@@ -17,8 +17,6 @@ export function AppHeader({ user, appearance, items, canCreate }: { user: Curren
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Accueil">
           <BrandLogo logoUrl={appearance.logo_url} height={26} className="dark:hidden" />
           <BrandLogo variant="white" height={24} className="hidden dark:block" />
-          <span className="hidden h-5 w-px bg-line-strong md:block" aria-hidden />
-          <span className="eyebrow hidden md:block">{isMethodeRole(user.role) ? "Bureau Méthode" : "Assistance atelier"}</span>
         </Link>
         <DesktopNav items={items} />
         <div className="ml-auto flex items-center gap-3">

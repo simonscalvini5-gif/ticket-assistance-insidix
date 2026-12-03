@@ -45,10 +45,7 @@ export function LoadingScreen({
           ) : (
             <div className="tdm-line h-px w-full bg-line" />
           )}
-          <p className="eyebrow mt-3 flex items-center justify-between">
-            <span>{label}</span>
-            <span className="inline-block size-[5px] bg-accent" aria-hidden />
-          </p>
+          <p className="eyebrow mt-3 text-center">{label}</p>
         </div>
       </div>
     </div>

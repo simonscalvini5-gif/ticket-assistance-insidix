@@ -5,7 +5,6 @@ import { TicketCard } from "@/components/tickets/ticket-card";
 import { TypeTileLink } from "@/components/tickets/type-tile";
 import { EmptyState } from "@/components/ui/misc";
 import { can, requireUser } from "@/lib/auth";
-import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { TICKET_LIST_SELECT } from "@/lib/tickets/queries";
 import { OPEN_STATUSES } from "@/lib/tickets/status";
@@ -43,11 +42,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-12">
       <section className="animate-fade-up">
-        <p className="eyebrow flex items-center gap-2">
-          <span className="inline-block size-[5px] bg-accent" aria-hidden />
-          {formatDate(new Date(), "EEEE d MMMM yyyy")}
-        </p>
-        <h1 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[38px]">
+        <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.025em] text-fg sm:text-[38px]">
           {hello} {user.firstName || user.fullName}
         </h1>
         {can(user, "create_ticket") ? (
@@ -56,8 +51,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               Que voulez-vous signaler ? Choisissez une rubrique : le Bureau Méthode est prévenu immédiatement.
             </p>
             <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {(types ?? []).map((t, i) => (
-                <TypeTileLink key={t.id} type={t} index={i} href={`/tickets/nouveau?type=${t.code}`} />
+              {(types ?? []).map((t) => (
+                <TypeTileLink key={t.id} type={t} href={`/tickets/nouveau?type=${t.code}`} />
               ))}
             </div>
           </>
@@ -68,7 +63,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       {can(user, "view_all_tickets") && (
         <Link href="/methode" className="glass group flex items-center gap-4 rounded-xl px-5 py-4 transition-colors hover:border-line-strong">
-          <span className="eyebrow">Bureau Méthode</span>
           <span className="flex-1 text-sm text-fg">
             {newCount.count ? `${newCount.count} nouveau${newCount.count > 1 ? "x" : ""} ticket${newCount.count > 1 ? "s" : ""} à prendre en charge` : "Aucun nouveau ticket en attente"}
           </span>

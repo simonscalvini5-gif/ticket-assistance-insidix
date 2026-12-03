@@ -27,7 +27,7 @@ export function IndicatorCards({
             <p className="eyebrow flex items-center gap-2">
               <span className="size-[7px] shrink-0" style={{ backgroundColor: def.color }} aria-hidden />
               <span className="truncate">
-                {String(def.id).padStart(2, "0")} · {def.category}
+                {def.category}
               </span>
               <span className="ml-auto shrink-0 normal-case tracking-normal text-subtle/80">
                 {def.scope === "mois" ? `${MONTHS[month - 1].slice(0, 4).toLowerCase()}. ${year}` : "toutes dates"}

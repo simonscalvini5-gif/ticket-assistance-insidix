@@ -69,7 +69,6 @@ export default async function MethodePage({ searchParams }: { searchParams: SP }
   return (
     <div>
       <PageHeader
-        eyebrow="Bureau Méthode"
         title="Tous les tickets"
         description="Filtrez, recherchez et assignez les tickets de l'atelier."
         actions={

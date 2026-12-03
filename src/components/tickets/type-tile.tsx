@@ -8,18 +8,12 @@ type TileType = { label: string; description?: string | null; icon: string; colo
 const tileCls =
   "group relative flex min-h-[148px] w-full flex-col justify-between rounded-xl border bg-surface p-4 text-left transition-colors duration-150 sm:min-h-[168px] sm:p-5";
 
-function TileContent({ type, index, active }: { type: TileType; index: number; active?: boolean }) {
+function TileContent({ type, active }: { type: TileType; active?: boolean }) {
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <span className="grid size-11 place-items-center border border-line bg-sunken text-fg transition-colors group-hover:border-line-strong">
-          <DynamicIcon name={type.icon} className="size-[22px]" strokeWidth={1.5} />
-        </span>
-        <span className="flex items-center gap-2 font-mono text-[11px] text-subtle">
-          <span className="tabular">{String(index + 1).padStart(2, "0")}</span>
-          <span className="inline-block size-[7px]" style={{ backgroundColor: type.color }} aria-hidden />
-        </span>
-      </div>
+      <span className="grid size-11 place-items-center border border-line bg-sunken text-fg transition-colors group-hover:border-line-strong">
+        <DynamicIcon name={type.icon} className="size-[22px]" strokeWidth={1.5} />
+      </span>
       <div className="mt-4">
         <span className="block text-[15px] font-semibold leading-snug text-fg sm:text-base">{type.label}</span>
         {type.description && <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-subtle">{type.description}</span>}
@@ -40,16 +34,16 @@ function TileContent({ type, index, active }: { type: TileType; index: number; a
 }
 
 /** Rubrique carrée (type de demande) : lien direct vers l'assistant. */
-export function TypeTileLink({ type, index, href }: { type: TileType; index: number; href: string }) {
+export function TypeTileLink({ type, href }: { type: TileType; href: string }) {
   return (
     <Link href={href} className={cn(tileCls, "border-line hover:border-[var(--primary)] hover:bg-surface-strong")}>
-      <TileContent type={type} index={index} />
+      <TileContent type={type} />
     </Link>
   );
 }
 
 /** Rubrique carrée sélectionnable (assistant de création). */
-export function TypeTileButton({ type, index, active, onClick }: { type: TileType; index: number; active: boolean; onClick: () => void }) {
+export function TypeTileButton({ type, active, onClick }: { type: TileType; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -60,7 +54,7 @@ export function TypeTileButton({ type, index, active, onClick }: { type: TileTyp
         active ? "border-[var(--primary)] shadow-[inset_0_0_0_1px_var(--primary)]" : "border-line hover:border-[var(--primary)] hover:bg-surface-strong",
       )}
     >
-      <TileContent type={type} index={index} active={active} />
+      <TileContent type={type} active={active} />
     </button>
   );
 }

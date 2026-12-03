@@ -34,19 +34,17 @@ export default async function ResponsePage({ params }: { params: Promise<{ token
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-14">
       <BrandLogo logoUrl={appearance.logo_url} height={32} className="dark:hidden" />
       <BrandLogo variant="white" height={32} className="hidden dark:block" />
-      <div className="glass hud mt-8 rounded-xl p-6 sm:p-9">
+      <div className="glass mt-8 rounded-xl p-6 sm:p-9">
         {!usable || !ticket ? (
           <div className="py-2">
-            <p className="eyebrow flex items-center gap-2 text-warning">
-              <LinkIcon className="size-3.5" /> Lien expiré
-            </p>
-            <h1 className="mt-3 text-[22px] font-semibold tracking-[-0.015em] text-fg">Ce lien n&apos;est plus valide</h1>
+            <LinkIcon className="size-6 text-warning" strokeWidth={1.75} />
+            <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.015em] text-fg">Ce lien n&apos;est plus valide</h1>
             <p className="mt-2 text-muted">Il a expiré, a déjà été utilisé ou a été désactivé. Contactez la personne qui vous a écrit si besoin.</p>
           </div>
         ) : (
           <>
             <p className="eyebrow flex items-center gap-2">
-              <span className="inline-block size-[5px] bg-accent" aria-hidden /> Demande d&apos;informations · <span className="text-fg">{ticket.number}</span>
+              Demande d&apos;informations · <span className="text-fg">{ticket.number}</span>
             </p>
             <h1 className="mt-3 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[28px]">{ticket.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-muted">

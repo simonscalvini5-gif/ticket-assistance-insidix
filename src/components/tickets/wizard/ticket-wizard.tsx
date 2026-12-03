@@ -219,12 +219,11 @@ export function TicketWizard(props: Props) {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.05 }}
-          className="hud mx-auto grid size-24 place-items-center border border-line bg-surface text-success [--hud-color:var(--success)]"
+          className="mx-auto grid size-20 place-items-center border border-line bg-surface text-success"
         >
           <CircleCheckBig className="size-12" strokeWidth={1.5} />
         </motion.div>
-        <p className="eyebrow mt-8">Ticket enregistré</p>
-        <h1 className="mt-2 font-mono text-3xl font-medium tracking-tight text-fg">{created.number}</h1>
+        <h1 className="mt-8 font-mono text-3xl font-medium tracking-tight text-fg">{created.number}</h1>
         <p className="mt-3 text-base text-muted">Le Bureau Méthode est prévenu. Vous pouvez suivre son avancement depuis votre accueil.</p>
         {created.failed > 0 && (
           <p className="mt-4 flex items-center justify-center gap-2 border border-warning/40 bg-warning/[0.08] px-4 py-3 text-sm font-medium text-fg">
@@ -314,8 +313,8 @@ export function TicketWizard(props: Props) {
             <>
               <StepTitle title="Quel est le type de demande ?" subtitle="Touchez la carte qui correspond le mieux." />
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {types.map((t, i) => (
-                  <TypeTileButton key={t.id} type={t} index={i} active={draft.request_type_id === t.id} onClick={() => chooseType(t)} />
+                {types.map((t) => (
+                  <TypeTileButton key={t.id} type={t} active={draft.request_type_id === t.id} onClick={() => chooseType(t)} />
                 ))}
               </div>
             </>

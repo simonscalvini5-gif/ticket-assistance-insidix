@@ -27,7 +27,7 @@ pilote l'atelier avec un dashboard et règle tout le site depuis la rubrique **P
 | Page | Contenu |
 | --- | --- |
 | **Chargement** | Logo TDM sur fond uni, filet de progression et libellé technique ; au lancement et pendant les transitions longues |
-| **Connexion** `/connexion` | Pupitre sombre quadrillé avec engrenages filaires animés, message de bienvenue, e-mail + mot de passe, « mot de passe oublié » |
+| **Connexion** `/connexion` | Panneau sombre (fond réseau discret) avec le nom du site et le message de bienvenue, e-mail + mot de passe, « mot de passe oublié » |
 | **Accueil opérateur** `/accueil` | Une rubrique carrée par type de demande (un toucher ouvre l'assistant), « Mes tickets » (en cours / terminés) avec statut, délai et barre d'avancement. Les opérateurs n'ont ni menu ni bouton superflu |
 | **Création** `/tickets/nouveau` | Assistant en 6 étapes : type → criticité → localisation → description → impact → photos et récapitulatif. Cartes cliquables géantes (gants, tablettes), passage automatique à l'étape suivante, atelier prérempli, brouillon sauvegardé, photo/vidéo directe depuis la tablette ou le téléphone |
 | **Détail** `/tickets/TDM-2026-0042` | Informations, impact, délais, résolution, photos (galerie), historique complet et commentaires ; pour le Bureau Méthode : statut, résolution (cause, action, temps passé, date), rejet motivé, assignation, modification, **Demander des infos**, **Transférer** |
@@ -48,7 +48,7 @@ Le site est en français, responsive (PC, tablette d'atelier, smartphone), en mo
 - **Next.js 16** (App Router, Server Actions, `proxy.ts`) + **TypeScript** + **Tailwind CSS 4**, hébergé sur **Netlify**
 - **Supabase** : authentification, PostgreSQL avec **RLS par rôle**, stockage des photos
 - **Resend** (API) ou **SMTP** pour les e-mails
-- **Framer Motion** (transitions), **React Three Fiber** (engrenages filaires de la page de connexion)
+- **Framer Motion** (transitions)
 - **Recharts** (graphiques), **ExcelJS** (exports .xlsx), **jsPDF** (export PDF)
 - **Vitest** (tests unitaires et tests d'intégration de la sécurité)
 

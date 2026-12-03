@@ -50,7 +50,6 @@ export default async function IndicatorsDashboardPage({ searchParams }: { search
   return (
     <div>
       <PageHeader
-        eyebrow="Pilotage · Bureau Méthode"
         title="Indicateurs Méthodes"
         description={`Tableau de bord de performance · Machine : ${machineLabel} · Version : ${versionLabel} · Réactivité & NC : ${monthLabel}`}
         actions={

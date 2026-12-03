@@ -54,7 +54,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
   return (
     <div>
       <PageHeader
-        eyebrow="Pilotage · tickets"
         title="Dashboard"
         description={`${periodLabel} — ${data.tickets.length} ticket${data.tickets.length > 1 ? "s" : ""} créé${data.tickets.length > 1 ? "s" : ""} sur la période`}
         actions={

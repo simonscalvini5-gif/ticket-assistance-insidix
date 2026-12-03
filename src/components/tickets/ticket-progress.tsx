@@ -103,9 +103,6 @@ export function TicketProgress({
                       : "text-subtle/70",
                 )}
               >
-                <span className="tabular mr-1.5 text-subtle">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
                 <span className="hidden sm:inline">{s.label}</span>
               </span>
             </li>

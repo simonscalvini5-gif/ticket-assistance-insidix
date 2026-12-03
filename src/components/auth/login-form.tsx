@@ -13,8 +13,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <p className="eyebrow">Accès sécurisé</p>
-        <h2 className="mt-1.5 text-[22px] font-semibold tracking-[-0.015em] text-fg">Connexion</h2>
+        <h2 className="text-[22px] font-semibold tracking-[-0.015em] text-fg">Connexion</h2>
         <p className="mt-1 text-[14px] text-muted">Accès réservé au personnel TDM.</p>
       </div>
       {notice && !state?.error && (

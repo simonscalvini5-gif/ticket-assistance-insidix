@@ -295,7 +295,6 @@ export default async function IndicatorsDataPage({ searchParams }: { searchParam
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Bureau Méthode · Indicateurs"
         title="Saisie des indicateurs"
         description="Les registres du classeur « Indicateurs Méthodes » : chaque saisie met à jour le tableau de bord immédiatement."
         actions={

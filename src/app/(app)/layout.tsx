@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <>
       <AppHeader user={user} appearance={appearance} items={items} canCreate={methode && canCreate} />
       <main className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">{children}</main>
-      <AppFooter siteName={appearance.site_name} />
+      <AppFooter />
       {methode && <MobileNav items={items} canCreate={canCreate} />}
       <Suspense>
         <QueryToasts />

@@ -33,10 +33,7 @@ export function UserMenu({ name, email, roleLabel, showMyTickets }: { name: stri
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <span className="hidden text-right sm:block">
-          <span className="block max-w-44 truncate text-[13px] font-medium leading-tight text-fg">{name}</span>
-          <span className="eyebrow block !text-[10px] leading-tight">{roleLabel}</span>
-        </span>
+        <span className="hidden max-w-44 truncate text-[13px] font-medium text-fg sm:block">{name}</span>
         <Avatar name={name} className="size-8" />
       </button>
       <AnimatePresence>
