@@ -38,18 +38,31 @@ comment on table public.cut_settings is 'Découpe : longueur des barres brutes, 
 -- Réglages des bons de commande (Espace méthode uniquement)
 create table public.cut_order_settings (
   id               smallint primary key default 1 check (id = 1),
-  supplier         text not null default '' check (char_length(supplier) <= 400),
   contact_name     text not null default '' check (char_length(contact_name) <= 80),
   contact_email    text not null default '' check (char_length(contact_email) <= 120),
-  payment_terms    text not null default '30 jours fin de mois' check (char_length(payment_terms) <= 120),
   vat              numeric(5, 2) not null default 20 check (vat between 0 and 100),
   delivery_address text not null default '' check (char_length(delivery_address) <= 400),
   lead_weeks       integer not null default 1 check (lead_weeks between 0 and 12),
+  late_days        integer not null default 7 check (late_days between 1 and 90),
+  notes            text not null default '' check (char_length(notes) <= 600),
   order_prefix     text not null default 'G' check (order_prefix ~ '^[A-Z]{0,4}$'),
   next_order_num   integer not null default 1 check (next_order_num > 0),
   updated_at       timestamptz not null default now()
 );
-comment on table public.cut_order_settings is 'Découpe : fournisseur, contact, conditions, TVA, délai de commande du planning, numérotation des bons';
+comment on table public.cut_order_settings is 'Découpe : contact Insidix, TVA, adresse de livraison, délai de commande du planning, relance, mentions et numérotation des bons';
+
+-- Fournisseurs (Espace méthode uniquement) ; le premier actif est le fournisseur par défaut
+create table public.cut_suppliers (
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null unique check (char_length(trim(name)) between 1 and 80),
+  address       text not null default '' check (char_length(address) <= 400),
+  contact       text not null default '' check (char_length(contact) <= 200),
+  payment_terms text not null default '30 jours fin de mois' check (char_length(payment_terms) <= 120),
+  position      integer not null default 0,
+  active        boolean not null default true,
+  created_at    timestamptz not null default now()
+);
+comment on table public.cut_suppliers is 'Découpe : fournisseurs des barres brutes (un bon de commande par fournisseur)';
 
 -- ---------------------------------------------------------------------
 -- Sections (profilés Elcom et goulottes) et stock de barres brutes
@@ -63,9 +76,16 @@ create table public.cut_sections (
   min_keep   integer check (min_keep between 0 and 12000),
   lot_size   integer not null default 1 check (lot_size between 1 and 500),
   brut_qty   integer not null default 0 check (brut_qty >= 0),
+  bar_length      integer check (bar_length between 100 and 12000),
+  alert_threshold integer check (alert_threshold between 0 and 1000),
+  supplier_id     uuid references public.cut_suppliers (id) on delete set null,
+  photo_url       text check (char_length(photo_url) <= 500),
   created_at timestamptz not null default now()
 );
 comment on table public.cut_sections is 'Découpe : sections (profilés / goulottes), chute mini (vide = automatique), lot d''achat, barres brutes en stock';
+comment on column public.cut_sections.bar_length is 'Longueur d''une barre neuve ; vide = réglage général';
+comment on column public.cut_sections.alert_threshold is 'Seuil d''alerte de stock bas ; vide = réglage général';
+comment on column public.cut_sections.supplier_id is 'Fournisseur ; vide = fournisseur par défaut (premier de la liste)';
 comment on column public.cut_sections.min_keep is 'Chute mini gardée ; vide = plus petite pièce de la section dans les machines, sinon réglage général';
 
 -- Références et prix d'achat (Espace méthode uniquement)
@@ -82,6 +102,7 @@ create table public.cut_machines (
   id         uuid primary key default gen_random_uuid(),
   name       text not null unique check (char_length(trim(name)) between 1 and 40),
   image      text not null default 'cp3' check (image in ('cp3', 'cp3xl')),
+  photo_url  text check (char_length(photo_url) <= 500),
   position   integer not null default 0,
   active     boolean not null default true,
   created_at timestamptz not null default now()
@@ -157,6 +178,17 @@ create index cut_brut_moves_date_idx on public.cut_brut_moves (created_at desc);
 -- ---------------------------------------------------------------------
 -- Commandes de bruts (bons de commande) et planning des machines
 -- ---------------------------------------------------------------------
+create table public.cut_planning (
+  id         uuid primary key default gen_random_uuid(),
+  week       text not null check (week ~ '^\d{4}-W\d{2}$'),
+  machine_id uuid not null references public.cut_machines (id),
+  qty        integer not null check (qty between 1 and 100),
+  status     text not null default 'todo' check (status in ('todo', 'ordered', 'nothing')),
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles (id) on delete set null
+);
+create index cut_planning_week_idx on public.cut_planning (week);
+
 create table public.cut_orders (
   id               uuid primary key default gen_random_uuid(),
   number           text not null unique,
@@ -164,12 +196,16 @@ create table public.cut_orders (
   ref              text check (char_length(ref) <= 160),
   status           text not null default 'ordered' check (status in ('ordered', 'received', 'cancelled')),
   arrival_date     date,
+  supplier_id      uuid references public.cut_suppliers (id) on delete set null,
+  planning_id      uuid references public.cut_planning (id) on delete set null,
+  supplier_name    text not null default '',
   supplier         text not null default '',
   contact_name     text not null default '',
   contact_email    text not null default '',
   payment_terms    text not null default '',
   delivery_address text not null default '',
   vat              numeric(5, 2) not null default 0,
+  notes            text not null default '',
   created_at       timestamptz not null default now(),
   created_by       uuid references public.profiles (id) on delete set null,
   created_by_name  text,
@@ -177,6 +213,7 @@ create table public.cut_orders (
   received_by_name text
 );
 create index cut_orders_date_idx on public.cut_orders (created_at desc);
+create index cut_orders_planning_idx on public.cut_orders (planning_id);
 
 create table public.cut_order_lines (
   id           uuid primary key default gen_random_uuid(),
@@ -189,18 +226,6 @@ create table public.cut_order_lines (
 );
 create index cut_order_lines_order_idx on public.cut_order_lines (order_id);
 
-create table public.cut_planning (
-  id         uuid primary key default gen_random_uuid(),
-  week       text not null check (week ~ '^\d{4}-W\d{2}$'),
-  machine_id uuid not null references public.cut_machines (id),
-  qty        integer not null check (qty between 1 and 100),
-  status     text not null default 'todo' check (status in ('todo', 'ordered', 'nothing')),
-  order_id   uuid references public.cut_orders (id) on delete set null,
-  created_at timestamptz not null default now(),
-  created_by uuid references public.profiles (id) on delete set null
-);
-create index cut_planning_week_idx on public.cut_planning (week);
-
 -- ---------------------------------------------------------------------
 -- Sécurité (RLS)
 --   lecture atelier : réglages de coupe, sections, machines, chutes ;
@@ -208,6 +233,7 @@ create index cut_planning_week_idx on public.cut_planning (week);
 -- ---------------------------------------------------------------------
 alter table public.cut_settings       enable row level security;
 alter table public.cut_order_settings enable row level security;
+alter table public.cut_suppliers      enable row level security;
 alter table public.cut_sections       enable row level security;
 alter table public.cut_section_prices enable row level security;
 alter table public.cut_machines       enable row level security;
@@ -256,7 +282,12 @@ create policy cut_section_prices_update on public.cut_section_prices for update 
 create policy cut_section_prices_delete on public.cut_section_prices for delete to authenticated using (public.is_methode_user());
 
 create policy cut_planning_select on public.cut_planning for select to authenticated using (public.is_methode_user());
-create policy cut_planning_insert on public.cut_planning for insert to authenticated with check (public.is_methode_user() and status = 'todo' and order_id is null);
+create policy cut_planning_insert on public.cut_planning for insert to authenticated with check (public.is_methode_user() and status = 'todo');
+
+create policy cut_suppliers_select on public.cut_suppliers for select to authenticated using (public.is_methode_user());
+create policy cut_suppliers_insert on public.cut_suppliers for insert to authenticated with check (public.is_methode_user());
+create policy cut_suppliers_update on public.cut_suppliers for update to authenticated using (public.is_methode_user()) with check (public.is_methode_user());
+create policy cut_suppliers_delete on public.cut_suppliers for delete to authenticated using (public.is_methode_user());
 create policy cut_planning_update on public.cut_planning for update to authenticated using (public.is_methode_user()) with check (public.is_methode_user());
 create policy cut_planning_delete on public.cut_planning for delete to authenticated using (public.is_methode_user());
 
@@ -430,7 +461,7 @@ begin
       end if;
       v_total := v_chute.length;
     elsif b->>'source' = 'barre' then
-      v_total := s.bar_length;
+      v_total := coalesce(v_section.bar_length, s.bar_length);
     else
       raise exception 'Plan invalide.' using errcode = 'P0001';
     end if;
@@ -467,7 +498,7 @@ begin
       delete from public.cut_chutes where id = (b->>'chute_id')::uuid returning * into v_chute;
       v_total := v_chute.length;
     else
-      v_total := s.bar_length;
+      select coalesce(bar_length, s.bar_length) into v_total from public.cut_sections where id = (b->>'section_id')::uuid;
     end if;
     v_rem := floor(v_total - public.cut_used_length(v_pieces, v_total, s.kerf));
     v_keep := v_rem > 0 and v_rem >= public.cut_min_keep((b->>'section_id')::uuid);
@@ -506,7 +537,7 @@ security definer
 set search_path = public
 as $$
 declare
-  s public.cut_settings%rowtype;
+  v_bar integer;
   v_min integer;
   v_keep boolean;
   v_num integer;
@@ -515,12 +546,14 @@ begin
   if not public.is_active_user() then
     raise exception 'Accès refusé.' using errcode = '42501';
   end if;
-  select * into s from public.cut_settings where id = 1;
-  if not exists (select 1 from public.cut_sections where id = p_section and active) then
+  select coalesce(sc.bar_length, s.bar_length) into v_bar
+  from public.cut_sections sc cross join public.cut_settings s
+  where sc.id = p_section and sc.active and s.id = 1;
+  if not found then
     raise exception 'Section inconnue ou désactivée.' using errcode = 'P0001';
   end if;
-  if p_length is null or p_length <= 0 or p_length > s.bar_length then
-    raise exception 'Longueur invalide (1 à % mm).', s.bar_length using errcode = 'P0001';
+  if p_length is null or p_length <= 0 or p_length > v_bar then
+    raise exception 'Longueur invalide (1 à % mm).', v_bar using errcode = 'P0001';
   end if;
   perform pg_advisory_xact_lock(hashtext('tdm_cut_stock'));
   v_min := public.cut_min_keep(p_section);
@@ -606,36 +639,81 @@ begin
 end;
 $$;
 
--- Ajout manuel d'une chute (Espace méthode)
-create or replace function public.cut_add_chute(p_section uuid, p_length integer)
-returns integer
+-- Ajout manuel de chutes (Espace méthode), une ou plusieurs (inventaire)
+--   p_items : [{ length, num (facultatif : numéro déjà écrit sur la chute) }]
+--   Renvoie la liste des numéros attribués
+create or replace function public.cut_add_chutes(p_section uuid, p_items jsonb)
+returns jsonb
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
   v_bar integer;
+  e jsonb;
+  v_len integer;
   v_num integer;
+  v_explicit integer[] := '{}';
+  v_nums jsonb := '[]'::jsonb;
 begin
   if not public.is_methode_user() then
     raise exception 'Réservé au Bureau Méthode et aux administrateurs.' using errcode = '42501';
   end if;
-  select bar_length into v_bar from public.cut_settings where id = 1;
-  if p_length is null or p_length <= 0 or p_length > v_bar then
-    raise exception 'Longueur invalide (1 à % mm).', v_bar using errcode = 'P0001';
-  end if;
-  if not exists (select 1 from public.cut_sections where id = p_section) then
+  select coalesce(sc.bar_length, s.bar_length) into v_bar
+  from public.cut_sections sc cross join public.cut_settings s
+  where sc.id = p_section and s.id = 1;
+  if not found then
     raise exception 'Section introuvable.' using errcode = 'P0001';
   end if;
+  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 500 then
+    raise exception 'Liste vide ou trop longue (500 chutes maximum).' using errcode = 'P0001';
+  end if;
   perform pg_advisory_xact_lock(hashtext('tdm_cut_stock'));
-  v_num := public.cut_next_num();
-  insert into public.cut_chutes (num, section_id, length, created_by) values (v_num, p_section, p_length, public.current_actor_id());
-  return v_num;
+
+  -- 1) Contrôle de toute la liste avant d'ajouter quoi que ce soit
+  for e in select value from jsonb_array_elements(p_items) loop
+    v_len := round((e->>'length')::numeric)::integer;
+    if v_len is null or v_len <= 0 or v_len > v_bar then
+      raise exception 'Longueur invalide : % (1 à % mm).', coalesce(e->>'length', '?'), v_bar using errcode = 'P0001';
+    end if;
+    if nullif(e->>'num', '') is not null then
+      v_num := round((e->>'num')::numeric)::integer;
+      if v_num <= 0 then
+        raise exception 'Numéro de chute invalide : %.', e->>'num' using errcode = 'P0001';
+      end if;
+      if v_num = any (v_explicit) then
+        raise exception 'Le numéro % apparaît deux fois dans la liste.', v_num using errcode = 'P0001';
+      end if;
+      if exists (select 1 from public.cut_chutes where num = v_num) then
+        raise exception 'La chute n° % est déjà en stock.', v_num using errcode = 'P0001';
+      end if;
+      v_explicit := v_explicit || v_num;
+    end if;
+  end loop;
+
+  -- 2) Les numéros automatiques continuent après les numéros repris
+  if cardinality(v_explicit) > 0 then
+    update public.cut_settings set next_chute_num = greatest(next_chute_num, (select max(x) from unnest(v_explicit) x) + 1) where id = 1;
+  end if;
+
+  -- 3) Ajout, dans l'ordre de la liste
+  for e in select value from jsonb_array_elements(p_items) loop
+    v_len := round((e->>'length')::numeric)::integer;
+    if nullif(e->>'num', '') is not null then
+      v_num := round((e->>'num')::numeric)::integer;
+    else
+      v_num := public.cut_next_num();
+    end if;
+    insert into public.cut_chutes (num, section_id, length, created_by) values (v_num, p_section, v_len, public.current_actor_id());
+    v_nums := v_nums || to_jsonb(v_num);
+  end loop;
+  return v_nums;
 end;
 $$;
 
--- Créer un bon de commande (commande immédiate ou ligne du planning)
+-- Créer les bons de commande (commande immédiate ou ligne du planning) : un bon par fournisseur
 --   p_lines : [{ section_id, qty }]
+--   Renvoie [{ id, number, supplier }]
 create or replace function public.cut_create_order(p_lines jsonb, p_kind text, p_ref text default null, p_arrival date default null, p_planning uuid default null)
 returns jsonb
 language plpgsql
@@ -644,9 +722,13 @@ set search_path = public
 as $$
 declare
   c public.cut_order_settings%rowtype;
+  sup public.cut_suppliers%rowtype;
+  g record;
+  v_default uuid;
   v_id uuid;
   v_number text;
   v_count integer;
+  v_result jsonb := '[]'::jsonb;
 begin
   if not public.is_methode_user() then
     raise exception 'Réservé au Bureau Méthode et aux administrateurs.' using errcode = '42501';
@@ -659,13 +741,18 @@ begin
   end if;
   perform pg_advisory_xact_lock(hashtext('tdm_cut_orders'));
 
-  create temporary table if not exists cut_tmp_lines (section_id uuid, qty integer) on commit drop;
+  select id into v_default from public.cut_suppliers where active order by position, name limit 1;
+  create temporary table if not exists cut_tmp_lines (section_id uuid, qty integer, supplier_id uuid) on commit drop;
   delete from cut_tmp_lines where true; -- condition requise par safeupdate (PostgREST)
   insert into cut_tmp_lines
-  select (e->>'section_id')::uuid, sum(round((e->>'qty')::numeric))::integer
-  from jsonb_array_elements(p_lines) e
-  where coalesce(round((e->>'qty')::numeric), 0) > 0
-  group by 1;
+  select x.section_id, x.qty, coalesce(sc.supplier_id, v_default)
+  from (
+    select (e->>'section_id')::uuid as section_id, sum(round((e->>'qty')::numeric))::integer as qty
+    from jsonb_array_elements(p_lines) e
+    where coalesce(round((e->>'qty')::numeric), 0) > 0
+    group by 1
+  ) x
+  left join public.cut_sections sc on sc.id = x.section_id;
   select count(*) into v_count from cut_tmp_lines;
   if v_count = 0 then
     raise exception 'Aucune quantité à commander.' using errcode = 'P0001';
@@ -677,26 +764,47 @@ begin
     raise exception 'Cette ligne du planning a déjà été traitée.' using errcode = 'P0001';
   end if;
 
-  update public.cut_order_settings set next_order_num = next_order_num + 1, updated_at = now() where id = 1
-  returning * into c;
-  v_number := c.order_prefix || lpad((c.next_order_num - 1)::text, 5, '0');
+  for g in
+    select t.supplier_id
+    from cut_tmp_lines t left join public.cut_suppliers su on su.id = t.supplier_id
+    group by t.supplier_id, su.position, su.name
+    order by su.position nulls last, su.name
+  loop
+    sup := null;
+    if g.supplier_id is not null then
+      select * into sup from public.cut_suppliers where id = g.supplier_id;
+    end if;
+    -- Prochain numéro libre (le compteur peut avoir été modifié dans les paramètres)
+    loop
+      update public.cut_order_settings set next_order_num = next_order_num + 1, updated_at = now() where id = 1
+      returning * into c;
+      v_number := c.order_prefix || lpad((c.next_order_num - 1)::text, 5, '0');
+      exit when not exists (select 1 from public.cut_orders where number = v_number);
+    end loop;
 
-  insert into public.cut_orders (number, kind, ref, arrival_date, supplier, contact_name, contact_email, payment_terms, delivery_address, vat, created_by, created_by_name)
-  values (v_number, p_kind, nullif(left(trim(coalesce(p_ref, '')), 160), ''), p_arrival, c.supplier, c.contact_name, c.contact_email,
-          c.payment_terms, c.delivery_address, c.vat, public.current_actor_id(), public.current_actor_name())
-  returning id into v_id;
+    insert into public.cut_orders (number, kind, ref, arrival_date, supplier_id, planning_id, supplier_name, supplier,
+                                   contact_name, contact_email, payment_terms, delivery_address, vat, notes, created_by, created_by_name)
+    values (v_number, p_kind, nullif(left(trim(coalesce(p_ref, '')), 160), ''), p_arrival, g.supplier_id, p_planning,
+            coalesce(sup.name, ''), concat_ws(E'\n', nullif(sup.address, ''), nullif(sup.contact, '')),
+            c.contact_name, c.contact_email, coalesce(sup.payment_terms, ''), c.delivery_address, c.vat, c.notes,
+            public.current_actor_id(), public.current_actor_name())
+    returning id into v_id;
 
-  insert into public.cut_order_lines (order_id, section_id, section_name, supplier_ref, qty, unit_price)
-  select v_id, t.section_id, sc.name, coalesce(pr.supplier_ref, ''), t.qty, coalesce(pr.unit_price, 0)
-  from cut_tmp_lines t
-  join public.cut_sections sc on sc.id = t.section_id
-  left join public.cut_section_prices pr on pr.section_id = t.section_id
-  order by sc.position, sc.name;
+    insert into public.cut_order_lines (order_id, section_id, section_name, supplier_ref, qty, unit_price)
+    select v_id, t.section_id, sc.name, coalesce(pr.supplier_ref, ''), t.qty, coalesce(pr.unit_price, 0)
+    from cut_tmp_lines t
+    join public.cut_sections sc on sc.id = t.section_id
+    left join public.cut_section_prices pr on pr.section_id = t.section_id
+    where t.supplier_id is not distinct from g.supplier_id
+    order by sc.position, sc.name;
+
+    v_result := v_result || jsonb_build_object('id', v_id, 'number', v_number, 'supplier', coalesce(sup.name, ''));
+  end loop;
 
   if p_planning is not null then
-    update public.cut_planning set status = 'ordered', order_id = v_id where id = p_planning;
+    update public.cut_planning set status = 'ordered' where id = p_planning;
   end if;
-  return jsonb_build_object('id', v_id, 'number', v_number);
+  return v_result;
 end;
 $$;
 
@@ -745,7 +853,10 @@ begin
     raise exception 'Seule une commande pas encore reçue peut être annulée.' using errcode = 'P0001';
   end if;
   update public.cut_orders set status = 'cancelled' where id = p_order;
-  update public.cut_planning set status = 'todo', order_id = null where order_id = p_order;
+  if v_order.planning_id is not null then
+    -- Les autres bons encore en cours restent comptés « à recevoir » : seul le manque sera recommandé
+    update public.cut_planning set status = 'todo' where id = v_order.planning_id and status = 'ordered';
+  end if;
   return jsonb_build_object('number', v_order.number);
 end;
 $$;
@@ -756,7 +867,7 @@ declare
 begin
   foreach f in array array[
     'cut_apply_plan(jsonb, text, text)', 'cut_miscut(uuid, integer)', 'cut_undo_last(uuid)',
-    'cut_adjust_bruts(uuid, integer, text)', 'cut_add_chute(uuid, integer)',
+    'cut_adjust_bruts(uuid, integer, text)', 'cut_add_chutes(uuid, jsonb)',
     'cut_create_order(jsonb, text, text, date, uuid)', 'cut_receive_order(uuid)', 'cut_cancel_order(uuid)',
     'cut_min_keep(uuid)', 'cut_used_length(integer[], numeric, numeric)'
   ] loop
@@ -765,6 +876,17 @@ begin
   end loop;
 end;
 $$;
+
+-- ---------------------------------------------------------------------
+-- Photos des sections et des machines (Supabase Storage, lecture publique)
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('decoupe', 'decoupe', true, 5242880, array['image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do nothing;
+create policy "Découpe - lecture" on storage.objects for select to anon, authenticated using (bucket_id = 'decoupe');
+create policy "Découpe - ajout" on storage.objects for insert to authenticated with check (bucket_id = 'decoupe' and public.is_methode_user());
+create policy "Découpe - modification" on storage.objects for update to authenticated using (bucket_id = 'decoupe' and public.is_methode_user());
+create policy "Découpe - suppression" on storage.objects for delete to authenticated using (bucket_id = 'decoupe' and public.is_methode_user());
 
 -- ---------------------------------------------------------------------
 -- Données de départ (listes de l'outil Gestion-Chute)

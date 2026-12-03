@@ -54,9 +54,19 @@ function ProfileDrawing({ name, className }: { name: string; className?: string 
   );
 }
 
-/** Photo de la goulotte ou dessin du profilé. */
-export function SectionVisual({ name, family, className }: { name: string; family: "profile" | "goulotte"; className?: string }) {
-  const photo = sectionPhoto(name, family);
+/** Photo importée, sinon photo de la goulotte ou dessin du profilé. */
+export function SectionVisual({
+  name,
+  family,
+  photoUrl,
+  className,
+}: {
+  name: string;
+  family: "profile" | "goulotte";
+  photoUrl?: string | null;
+  className?: string;
+}) {
+  const photo = photoUrl || sectionPhoto(name, family);
   if (photo) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={photo} alt="" draggable={false} className={cn("object-contain", className)} />;

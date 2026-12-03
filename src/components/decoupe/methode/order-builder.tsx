@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form";
 import { Modal } from "@/components/ui/modal";
-import { formatEuro, machinePhoto, shortName } from "@/lib/decoupe/labels";
+import { formatEuro, machineImage, shortName } from "@/lib/decoupe/labels";
 import type { CutData } from "@/lib/decoupe/load";
 import { machinePieces, newBarsBySection, optimise, roundLot } from "@/lib/decoupe/optimise";
+import { cutParamsOf } from "@/lib/decoupe/plan-utils";
 import { cn } from "@/lib/utils";
 import { Stepper } from "../atelier";
 import { SectionVisual } from "../visuals";
+import { openCreatedOrders } from "./orders-list";
 
 /**
  * Commande immédiate : choisir les machines à fabriquer, calculer les barres à acheter
@@ -25,11 +27,14 @@ export function OrderBuilder({
   pending,
   prices,
   nextNumber,
+  suppliers,
 }: {
   data: CutData;
   pending: Record<string, number>;
   prices: Record<string, { supplierRef: string; unitPrice: number }>;
   nextNumber: string;
+  /** Nom du fournisseur de chaque section */
+  suppliers: Record<string, string>;
 }) {
   const router = useRouter();
   const { sections, machines, settings } = data;
@@ -50,7 +55,7 @@ export function OrderBuilder({
       return;
     }
     const pieces = machinePieces(chosen.map((m) => ({ pieces: m.pieces, count: counts[m.id] })));
-    const bars = optimise(pieces, data.chutes, order, { barLength: settings.barLength, kerf: settings.kerf });
+    const bars = optimise(pieces, data.chutes, order, cutParamsOf(settings, sections));
     const n = newBarsBySection(bars);
     setNeed(n);
     const q: Record<string, string> = {};
@@ -64,6 +69,16 @@ export function OrderBuilder({
 
   const lines = sections.map((s) => ({ s, qty: Math.max(0, Math.round(Number(qty[s.id] ?? 0)) || 0) }));
   const total = lines.reduce((t, l) => t + l.qty, 0);
+  const multi = new Set(Object.values(suppliers)).size > 1;
+  const groups: [string, typeof lines][] = [];
+  for (const l of lines) {
+    if (l.qty <= 0) continue;
+    const key = suppliers[l.s.id] ?? "";
+    const g = groups.find(([k]) => k === key);
+    if (g) g[1].push(l);
+    else groups.push([key, [l]]);
+  }
+  const bonCount = groups.length;
   const totalHt = lines.reduce((t, l) => t + l.qty * (prices[l.s.id]?.unitPrice ?? 0), 0);
 
   function validate() {
@@ -78,13 +93,12 @@ export function OrderBuilder({
         toast.error(res.error);
         return;
       }
-      toast.success(`Bon de commande ${res.data!.number} créé. Les barres entreront en stock à la réception.`);
       setConfirm(false);
       setCounts({});
       setNeed(null);
       setQty({});
       setRef("");
-      router.push(`/decoupe/methode/bons/${res.data!.id}`);
+      openCreatedOrders(res.data!, router.push);
     });
   }
 
@@ -100,7 +114,7 @@ export function OrderBuilder({
             return (
               <div key={m.id} className={cn("flex items-center gap-4 rounded-2xl px-4 py-3 ring-1 transition-colors", c ? "bg-primary/[0.05] ring-primary/40" : "bg-sunken/60 ring-line")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={machinePhoto(m.image)} alt="" className="h-16 w-16 object-contain" />
+                <img src={machineImage(m)} alt="" className="h-16 w-16 object-contain" />
                 <div className="min-w-0 flex-1">
                   <p className="font-head text-[19px] font-bold text-fg">{m.name}</p>
                   <Stepper value={c} min={0} max={50} onChange={(v) => setCounts((x) => ({ ...x, [m.id]: v }))} label={`Nombre de ${m.name}`} />
@@ -136,15 +150,18 @@ export function OrderBuilder({
                 <tr key={s.id} className={cn("border-t border-line", q > 0 && "bg-accent/[0.06]")}>
                   <td className="py-2 pr-3">
                     <span className="flex items-center gap-3">
-                      <SectionVisual name={s.name} family={s.family} className="h-8 w-11" />
+                      <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-8 w-11" />
                       <span>
                         <b className="block font-head text-[16px] leading-tight">{shortName(s.name)}</b>
-                        <span className="text-[12px] text-subtle">{s.family === "goulotte" ? "Goulotte" : "Profilé"}</span>
+                        <span className="text-[12px] text-subtle">
+                          {s.family === "goulotte" ? "Goulotte" : "Profilé"}
+                          {multi && suppliers[s.id] ? ` · ${suppliers[s.id]}` : ""}
+                        </span>
                       </span>
                     </span>
                   </td>
                   <td className="px-3 text-right font-mono">{need ? (need[s.id] ?? 0) : "—"}</td>
-                  <td className={cn("px-3 text-right font-mono", s.brutQty <= settings.alertThreshold && "font-semibold text-danger")}>{s.brutQty}</td>
+                  <td className={cn("px-3 text-right font-mono", s.brutQty <= s.alertThreshold && "font-semibold text-danger")}>{s.brutQty}</td>
                   <td className="px-3 text-right font-mono text-muted">{pending[s.id] ?? 0}</td>
                   <td className="px-3 text-right">
                     <Input
@@ -192,22 +209,39 @@ export function OrderBuilder({
         open={confirm}
         onClose={() => !saving && setConfirm(false)}
         size="sm"
-        title={`Bon de commande ${nextNumber}`}
-        description={`${total} barre${total > 1 ? "s" : ""} : ${lines
-          .filter((l) => l.qty > 0)
-          .map((l) => `${l.s.name} × ${l.qty}`)
-          .join(", ")}. Les barres entreront en stock quand vous cliquerez « Réception reçue ».`}
+        title={bonCount > 1 ? `${bonCount} bons de commande (un par fournisseur)` : `Bon de commande ${nextNumber}`}
+        description={"Les barres entreront en stock quand vous cliquerez «\u00a0Réception reçue\u00a0»."}
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirm(false)} disabled={saving}>
               Annuler
             </Button>
             <Button loading={saving} onClick={validate} data-autofocus>
-              Créer le bon
+              {bonCount > 1 ? `Créer les ${bonCount} bons` : "Créer le bon"}
             </Button>
           </>
         }
-      />
+      >
+        <ul className="space-y-3">
+          {groups.map(([supplier, items]) => (
+            <li key={supplier}>
+              {bonCount > 1 || supplier ? <p className="text-[13px] font-semibold uppercase tracking-wide text-subtle">{supplier || "Fournisseur à renseigner"}</p> : null}
+              <p className="mt-0.5 text-[15px] text-fg">
+                {items.map((l) => `${l.s.name} × ${l.qty}`).join(", ")}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 border-t border-line pt-3 text-[14px] text-muted">
+          Total : <b className="font-mono text-fg">{total}</b> barre{total > 1 ? "s" : ""}
+          {totalHt ? (
+            <>
+              {" "}
+              · <b className="font-mono text-fg">{formatEuro(totalHt)}</b> HT
+            </>
+          ) : null}
+        </p>
+      </Modal>
     </Card>
   );
 }

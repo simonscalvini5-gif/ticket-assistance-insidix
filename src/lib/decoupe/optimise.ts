@@ -10,7 +10,11 @@
  * Le trait de scie n'est compté que s'il reste de la matière après la coupe.
  */
 
-export type CutParams = { barLength: number; kerf: number };
+/** `barLengths` : longueur d'une barre neuve par section (sinon `barLength`). */
+export type CutParams = { barLength: number; kerf: number; barLengths?: Record<string, number> };
+
+/** Longueur d'une barre neuve pour une section. */
+export const barLengthOf = (params: CutParams, sectionId: string) => params.barLengths?.[sectionId] ?? params.barLength;
 export type Piece = { sectionId: string; length: number };
 export type StockChute = { id: string; num: number; sectionId: string; length: number };
 export type Bar = {
@@ -60,9 +64,10 @@ type Options = { timeLimitMs?: number; nodeLimit?: number };
 export function optimise(pieces: Piece[], stock: StockChute[] | false, sectionOrder: string[], params: CutParams, opts: Options = {}): Bar[] {
   const bars: Bar[] = [];
   const order = [...sectionOrder, ...[...new Set(pieces.map((p) => p.sectionId))].filter((id) => !sectionOrder.includes(id))];
-  const { barLength, kerf } = params;
+  const { kerf } = params;
 
   for (const sectionId of order) {
+    const barLength = barLengthOf(params, sectionId);
     const list = pieces
       .filter((p) => p.sectionId === sectionId)
       .map((p) => p.length)
@@ -125,7 +130,7 @@ export function optimise(pieces: Piece[], stock: StockChute[] | false, sectionOr
 /** Recherche exacte (séparation et évaluation) ; ne renvoie un plan que s'il est strictement meilleur. */
 function exactPack(sectionId: string, lengths: number[], stock: StockChute[], greedy: Bar[], params: CutParams, opts: Options): Bar[] | null {
   const k = params.kerf;
-  const L = params.barLength;
+  const L = barLengthOf(params, sectionId);
   const limitMs = opts.timeLimitMs ?? 700;
   const nodeLimit = opts.nodeLimit ?? 400000;
   let bestNew = greedy.filter((b) => b.source === "barre").length;

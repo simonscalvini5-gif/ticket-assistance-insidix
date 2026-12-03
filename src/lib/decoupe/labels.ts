@@ -19,6 +19,9 @@ export function sectionPhoto(name: string, family: "profile" | "goulotte") {
 
 export const machinePhoto = (image: "cp3" | "cp3xl") => (image === "cp3xl" ? "/img/machine-compact3-xl.webp" : "/img/machine-compact3.webp");
 
+/** Visuel d'une machine : photo importée, sinon visuel CP3 / CP3 XL. */
+export const machineImage = (m: { image: "cp3" | "cp3xl"; photoUrl?: string | null }) => m.photoUrl || machinePhoto(m.image);
+
 export const formatMm = (n: number) => `${n.toLocaleString("fr-FR")} mm`;
 
 export const formatEuro = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });

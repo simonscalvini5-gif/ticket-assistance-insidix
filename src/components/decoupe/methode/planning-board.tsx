@@ -11,10 +11,10 @@ import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label, Select } from "@/components/ui/form";
 import { EmptyState } from "@/components/ui/misc";
-import { machinePhoto } from "@/lib/decoupe/labels";
+
 import { weekMondayIso } from "@/lib/decoupe/weeks";
 import { cn } from "@/lib/utils";
-import { ReceiveButton } from "./orders-list";
+import { openCreatedOrders, ReceiveButton } from "./orders-list";
 
 export type PlanningView = {
   id: string;
@@ -24,12 +24,14 @@ export type PlanningView = {
   qty: number;
   status: "todo" | "ordered" | "nothing";
   machineName: string;
-  machineImage: "cp3" | "cp3xl";
+  /** Adresse du visuel de la machine */
+  machineImage: string;
   future: boolean;
   need: Record<string, number>;
   withChutes: Record<string, number>;
   buy: Record<string, number>;
-  order: { id: string; number: string; status: "ordered" | "received" | "cancelled"; late: boolean; receivedAt: string | null } | null;
+  /** Bons liés (un par fournisseur), hors bons annulés */
+  orders: { id: string; number: string; status: "ordered" | "received" | "cancelled"; supplierName: string }[];
   orderFrom: string;
   orderFromLabel: string;
   due: boolean;
@@ -94,8 +96,7 @@ export function PlanningBoard({
       });
       setBusyRow(null);
       if (!res.ok) return void toast.error(res.error);
-      toast.success(`Bon de commande ${res.data!.number} créé.`);
-      router.push(`/decoupe/methode/bons/${res.data!.id}`);
+      openCreatedOrders(res.data!, router.push);
     });
   }
 
@@ -178,7 +179,7 @@ export function PlanningBoard({
                     <td className="px-3 py-3.5">
                       <span className="flex items-center gap-2.5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={machinePhoto(r.machineImage)} alt="" className="h-9 w-9 object-contain" />
+                        <img src={r.machineImage} alt="" className="h-9 w-9 object-contain" />
                         <b className="font-head text-[16px]">{r.machineName}</b>
                       </span>
                     </td>
@@ -202,7 +203,7 @@ export function PlanningBoard({
                     <td className="px-5 py-3.5 text-right">
                       <ConfirmButton
                         title={`Supprimer ${r.qty} × ${r.machineName} (${r.weekLabel}) ?`}
-                        description={r.order ? "Le bon de commande déjà créé reste dans la liste des bons." : undefined}
+                        description={r.orders.length ? "Les bons de commande déjà créés restent dans la liste des bons." : undefined}
                         confirmLabel="Supprimer"
                         ariaLabel="Supprimer la ligne"
                         icon={<Trash2 className="size-4" />}
@@ -230,23 +231,24 @@ export function PlanningBoard({
   );
 }
 
+function LinkedOrders({ orders }: { orders: PlanningView["orders"] }) {
+  return (
+    <span className="flex flex-col items-start gap-1.5">
+      {orders.map((o) => (
+        <span key={o.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link href={`/decoupe/methode/bons/${o.id}`} className="inline-flex items-center gap-1.5 font-mono font-semibold text-brand hover:underline">
+            <FileText className="size-4" /> {o.number}
+          </Link>
+          {o.supplierName && <span className="text-[12px] text-subtle">{o.supplierName}</span>}
+          {o.status === "received" ? <span className="text-[12.5px] font-semibold text-success">Reçue ✓</span> : <ReceiveButton id={o.id} number={o.number} />}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function OrderCell({ r, busy, onCreate, onNothing }: { r: PlanningView; busy: boolean; onCreate: () => void; onNothing: (v: boolean) => void }) {
-  if (r.status === "ordered" && r.order) {
-    return (
-      <span className="flex flex-col items-start gap-1.5">
-        <Link href={`/decoupe/methode/bons/${r.order.id}`} className="inline-flex items-center gap-1.5 font-mono font-semibold text-brand hover:underline">
-          <FileText className="size-4" /> {r.order.number}
-        </Link>
-        {r.order.status === "received" ? (
-          <span className="text-[12.5px] font-semibold text-success">Reçue ✓</span>
-        ) : r.order.status === "ordered" ? (
-          <ReceiveButton id={r.order.id} number={r.order.number} />
-        ) : (
-          <span className="text-[12.5px] text-subtle">Annulée</span>
-        )}
-      </span>
-    );
-  }
+  if (r.status === "ordered") return r.orders.length ? <LinkedOrders orders={r.orders} /> : <span className="text-subtle">Commandée</span>;
   if (!r.future) return <span className="text-subtle">Fabriquée</span>;
   if (r.status === "nothing")
     return (
@@ -260,6 +262,7 @@ function OrderCell({ r, busy, onCreate, onNothing }: { r: PlanningView; busy: bo
   const hasBuy = Object.keys(r.buy).length > 0;
   return (
     <span className="flex flex-col items-start gap-1.5">
+      {r.orders.length > 0 && <LinkedOrders orders={r.orders} />}
       {r.due ? (
         <span className="rounded-full bg-accent/30 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-fg">À commander maintenant</span>
       ) : (

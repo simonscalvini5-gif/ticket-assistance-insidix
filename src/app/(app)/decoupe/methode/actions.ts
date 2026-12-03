@@ -10,6 +10,14 @@ import { friendlyError } from "@/lib/utils";
 const refresh = () => revalidatePath("/decoupe", "layout");
 const uuid = z.string().uuid();
 
+/** Photo importée dans le stockage « decoupe » du projet (aucune adresse extérieure). */
+const photoUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((u) => u === "" || u.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/decoupe/`), "Photo invalide : importez-la depuis cet écran.")
+  .transform((u) => u || null);
+
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const r = schema.safeParse(input);
   if (!r.success) throw new ActionError(r.error.issues[0]?.message ?? "Saisie invalide.");
@@ -49,7 +57,7 @@ export async function createOrder(input: z.input<typeof orderSchema>) {
     });
     check(error);
     refresh();
-    return data as { id: string; number: string };
+    return data as { id: string; number: string; supplier: string }[];
   });
 }
 
@@ -120,14 +128,29 @@ export async function adjustBruts(input: { sectionId: string; delta: number; rea
   }, input.delta > 0 ? "Barres ajoutées au stock." : "Barres retirées du stock.");
 }
 
-export async function addChute(input: { sectionId: string; length: number }) {
+/** Ajoute une ou plusieurs chutes ; `num` = numéro déjà écrit sur la chute (sinon numéro suivant). */
+export async function addChutes(input: { sectionId: string; items: { length: number; num?: number | null }[] }) {
   return runAction(async () => {
-    const v = parse(z.object({ sectionId: uuid, length: z.number().int().positive("Longueur invalide.") }), input);
+    const v = parse(
+      z.object({
+        sectionId: uuid,
+        items: z
+          .array(z.object({ length: z.number().int().positive("Longueur invalide."), num: z.number().int().positive("Numéro invalide.").nullable().optional() }))
+          .min(1, "Aucune chute à ajouter.")
+          .max(500, "500 chutes maximum à la fois."),
+      }),
+      input,
+    );
+    const nums = v.items.map((i) => i.num).filter((n): n is number => n != null);
+    if (new Set(nums).size !== nums.length) throw new ActionError("Un même numéro de chute est saisi deux fois.");
     const supabase = await db();
-    const { data, error } = await supabase.rpc("cut_add_chute", { p_section: v.sectionId, p_length: v.length });
+    const { data, error } = await supabase.rpc("cut_add_chutes", {
+      p_section: v.sectionId,
+      p_items: v.items.map((i) => (i.num ? { length: i.length, num: i.num } : { length: i.length })),
+    });
     check(error);
     refresh();
-    return { num: data as number };
+    return { nums: data as number[] };
   });
 }
 
@@ -156,8 +179,9 @@ export async function undoLastCut(operationId: string) {
 const settingsSchema = z.object({
   barLength: z.number().int().min(100, "Barre brute : 100 à 12 000 mm.").max(12000, "Barre brute : 100 à 12 000 mm."),
   kerf: z.number().min(0, "Trait de scie : 0 à 50 mm.").max(50, "Trait de scie : 0 à 50 mm."),
-  minKeep: z.number().int().min(0).max(12000),
-  alertThreshold: z.number().int().min(0).max(1000),
+  minKeep: z.number().int().min(0, "Chute mini : 0 à 12 000 mm.").max(12000, "Chute mini : 0 à 12 000 mm."),
+  alertThreshold: z.number().int().min(0, "Alerte : 0 à 1 000 barres.").max(1000, "Alerte : 0 à 1 000 barres."),
+  nextChuteNum: z.number().int().min(1, "Prochain numéro de chute : 1 ou plus.").max(9999999),
 });
 
 export async function saveCutSettings(input: z.input<typeof settingsSchema>) {
@@ -166,7 +190,14 @@ export async function saveCutSettings(input: z.input<typeof settingsSchema>) {
     const supabase = await db();
     const { error } = await supabase
       .from("cut_settings")
-      .update({ bar_length: v.barLength, kerf: Math.round(v.kerf * 10) / 10, min_keep: v.minKeep, alert_threshold: v.alertThreshold, updated_at: new Date().toISOString() })
+      .update({
+        bar_length: v.barLength,
+        kerf: Math.round(v.kerf * 10) / 10,
+        min_keep: v.minKeep,
+        alert_threshold: v.alertThreshold,
+        next_chute_num: v.nextChuteNum,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", 1);
     check(error);
     refresh();
@@ -179,9 +210,13 @@ const sectionSchema = z.object({
   family: z.enum(["profile", "goulotte"]),
   minKeep: z.number().int().min(0).max(12000).nullable(),
   lotSize: z.number().int().min(1, "Lot d'achat : 1 à 500.").max(500, "Lot d'achat : 1 à 500."),
+  barLength: z.number().int().min(100, "Longueur de barre : 100 à 12 000 mm.").max(12000, "Longueur de barre : 100 à 12 000 mm.").nullable(),
+  alertThreshold: z.number().int().min(0, "Alerte : 0 à 1 000 barres.").max(1000, "Alerte : 0 à 1 000 barres.").nullable(),
+  supplierId: uuid.nullable(),
+  photoUrl,
   active: z.boolean(),
   supplierRef: z.string().trim().max(80),
-  unitPrice: z.number().min(0).max(100000),
+  unitPrice: z.number().min(0, "Prix invalide.").max(100000, "Prix invalide."),
 });
 
 export async function saveSection(input: z.input<typeof sectionSchema>) {
@@ -189,7 +224,17 @@ export async function saveSection(input: z.input<typeof sectionSchema>) {
     const v = parse(sectionSchema, input);
     const supabase = await db();
     let id = v.id;
-    const row = { name: v.name, family: v.family, min_keep: v.minKeep, lot_size: v.lotSize, active: v.active };
+    const row = {
+      name: v.name,
+      family: v.family,
+      min_keep: v.minKeep,
+      lot_size: v.lotSize,
+      bar_length: v.barLength,
+      alert_threshold: v.alertThreshold,
+      supplier_id: v.supplierId,
+      photo_url: v.photoUrl,
+      active: v.active,
+    };
     if (id) {
       const { error } = await supabase.from("cut_sections").update(row).eq("id", id);
       check(error);
@@ -223,6 +268,7 @@ const machineSchema = z.object({
   id: uuid.optional(),
   name: z.string().trim().min(1, "Nom de la machine obligatoire.").max(40),
   image: z.enum(["cp3", "cp3xl"]),
+  photoUrl,
   active: z.boolean(),
   pieces: z
     .array(z.object({ sectionId: uuid, length: z.number().int().min(1, "Longueur invalide.").max(12000), qty: z.number().int().min(1, "Quantité : 1 à 100.").max(100) }))
@@ -235,13 +281,13 @@ export async function saveMachine(input: z.input<typeof machineSchema>) {
     const supabase = await db();
     let id = v.id;
     if (id) {
-      const { error } = await supabase.from("cut_machines").update({ name: v.name, image: v.image, active: v.active }).eq("id", id);
+      const { error } = await supabase.from("cut_machines").update({ name: v.name, image: v.image, photo_url: v.photoUrl, active: v.active }).eq("id", id);
       check(error);
     } else {
       const { data: last } = await supabase.from("cut_machines").select("position").order("position", { ascending: false }).limit(1).maybeSingle();
       const { data, error } = await supabase
         .from("cut_machines")
-        .insert({ name: v.name, image: v.image, active: v.active, position: (last?.position ?? 0) + 10 })
+        .insert({ name: v.name, image: v.image, photo_url: v.photoUrl, active: v.active, position: (last?.position ?? 0) + 10 })
         .select("id")
         .single();
       check(error);
@@ -270,14 +316,15 @@ export async function deleteMachine(id: string) {
 }
 
 const orderSettingsSchema = z.object({
-  supplier: z.string().trim().max(400),
   contactName: z.string().trim().max(80),
   contactEmail: z.union([z.literal(""), z.string().trim().email("E-mail du contact invalide.").max(120)]),
-  paymentTerms: z.string().trim().max(120),
-  vat: z.number().min(0).max(100),
+  vat: z.number().min(0, "TVA : 0 à 100 %.").max(100, "TVA : 0 à 100 %."),
   deliveryAddress: z.string().trim().max(400),
-  leadWeeks: z.number().int().min(0).max(12),
+  leadWeeks: z.number().int().min(0, "Délai : 0 à 12 semaines.").max(12, "Délai : 0 à 12 semaines."),
+  lateDays: z.number().int().min(1, "Relance : 1 à 90 jours.").max(90, "Relance : 1 à 90 jours."),
+  notes: z.string().trim().max(600, "Mentions : 600 caractères maximum."),
   orderPrefix: z.string().trim().toUpperCase().regex(/^[A-Z]{0,4}$/, "Préfixe : 0 à 4 lettres."),
+  nextOrderNum: z.number().int().min(1, "Prochain numéro de bon : 1 ou plus.").max(9999999),
 });
 
 export async function saveOrderSettings(input: z.input<typeof orderSettingsSchema>) {
@@ -287,18 +334,70 @@ export async function saveOrderSettings(input: z.input<typeof orderSettingsSchem
     const { error } = await supabase
       .from("cut_order_settings")
       .update({
-        supplier: v.supplier,
         contact_name: v.contactName,
         contact_email: v.contactEmail,
-        payment_terms: v.paymentTerms,
         vat: v.vat,
         delivery_address: v.deliveryAddress,
         lead_weeks: v.leadWeeks,
+        late_days: v.lateDays,
+        notes: v.notes,
         order_prefix: v.orderPrefix,
+        next_order_num: v.nextOrderNum,
         updated_at: new Date().toISOString(),
       })
       .eq("id", 1);
     check(error);
     refresh();
   }, "Réglages des bons de commande enregistrés.");
+}
+
+/* ---------------- Fournisseurs ---------------- */
+
+const supplierSchema = z.object({
+  id: uuid.optional(),
+  name: z.string().trim().min(1, "Nom du fournisseur obligatoire.").max(80),
+  address: z.string().trim().max(400),
+  contact: z.string().trim().max(200),
+  paymentTerms: z.string().trim().max(120),
+  active: z.boolean(),
+});
+
+export async function saveSupplier(input: z.input<typeof supplierSchema>) {
+  return runAction(async () => {
+    const v = parse(supplierSchema, input);
+    const supabase = await db();
+    const row = { name: v.name, address: v.address, contact: v.contact, payment_terms: v.paymentTerms, active: v.active };
+    if (v.id) {
+      const { error } = await supabase.from("cut_suppliers").update(row).eq("id", v.id);
+      check(error);
+    } else {
+      const { data: last } = await supabase.from("cut_suppliers").select("position").order("position", { ascending: false }).limit(1).maybeSingle();
+      const { error } = await supabase.from("cut_suppliers").insert({ ...row, position: (last?.position ?? 0) + 10 });
+      check(error);
+    }
+    refresh();
+  }, "Fournisseur enregistré.");
+}
+
+/** Met un fournisseur en premier : il devient le fournisseur par défaut. */
+export async function makeDefaultSupplier(id: string) {
+  return runAction(async () => {
+    const supabase = await db();
+    const { data: first } = await supabase.from("cut_suppliers").select("position").order("position").limit(1).maybeSingle();
+    const { error } = await supabase
+      .from("cut_suppliers")
+      .update({ position: (first?.position ?? 0) - 10, active: true })
+      .eq("id", parse(uuid, id));
+    check(error);
+    refresh();
+  }, "Fournisseur par défaut modifié.");
+}
+
+export async function deleteSupplier(id: string) {
+  return runAction(async () => {
+    const supabase = await db();
+    const { error } = await supabase.from("cut_suppliers").delete().eq("id", parse(uuid, id));
+    check(error);
+    refresh();
+  }, "Fournisseur supprimé : ses sections passent au fournisseur par défaut.");
 }

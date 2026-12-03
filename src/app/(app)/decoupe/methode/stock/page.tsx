@@ -19,8 +19,6 @@ export default async function DecoupeStockPage() {
       sections={data.sections}
       chutes={data.chutes}
       pending={pending}
-      threshold={data.settings.alertThreshold}
-      barLength={data.settings.barLength}
       moves={(movesRes.data ?? []).map((m) => ({ id: m.id, sectionId: m.section_id, delta: m.delta, reason: m.reason, createdAt: m.created_at, by: m.created_by_name }))}
     />
   );

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, CircleCheck, PackageX, Truck } from "lucide-react";
+import { CalendarClock, CircleCheck, Factory, PackageX, Truck } from "lucide-react";
 import { OrderBuilder } from "@/components/decoupe/methode/order-builder";
 import { OrdersList } from "@/components/decoupe/methode/orders-list";
 import { SectionTitle } from "@/components/ui/misc";
 import { loadCutData } from "@/lib/decoupe/load";
-import { LATE_DAYS, loadAlerts, loadOrderSettings, loadOrders, loadPending, loadPrices } from "@/lib/decoupe/methode";
+import { loadAlerts, loadOrderSettings, loadOrders, loadPending, loadPrices, loadSuppliers, supplierNames } from "@/lib/decoupe/methode";
 import { weekLabel } from "@/lib/decoupe/weeks";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,23 +14,33 @@ export const metadata: Metadata = { title: "Découpe · Commandes" };
 /** Commandes de barres brutes : points d'attention, nouvelle commande, bons de commande. */
 export default async function DecoupeCommandesPage() {
   const supabase = await createClient();
-  const [data, orders, pending, prices, alerts, orderSettings] = await Promise.all([
+  const [data, orders, pending, prices, alerts, orderSettings, suppliers] = await Promise.all([
     loadCutData(supabase),
     loadOrders(supabase),
     loadPending(supabase),
     loadPrices(supabase),
     loadAlerts(supabase),
     loadOrderSettings(supabase),
+    loadSuppliers(supabase),
   ]);
   const nextNumber = `${orderSettings.orderPrefix}${String(orderSettings.nextOrderNum).padStart(5, "0")}`;
 
   const items = [
+    alerts.noSupplier && {
+      key: "supplier",
+      icon: <Factory />,
+      tone: "warning" as const,
+      title: "Fournisseur à renseigner",
+      text: "Ajoutez votre fournisseur (nom, adresse, conditions) : il sera repris sur les bons de commande.",
+      href: "/decoupe/methode/parametres#fournisseurs",
+      cta: "Ouvrir les paramètres",
+    },
     alerts.lowStock.length > 0 && {
       key: "stock",
       icon: <PackageX />,
       tone: "danger" as const,
       title: "Stock de barres bas",
-      text: `${alerts.lowStock.map((s) => `${s.name} : ${s.qty}`).join(" · ")} (seuil : ${alerts.threshold})`,
+      text: `${alerts.lowStock.map((s) => `${s.name} : ${s.qty} (alerte à ${s.threshold})`).join(" · ")}`,
       href: "/decoupe/methode/stock",
       cta: "Voir le stock",
     },
@@ -48,7 +58,7 @@ export default async function DecoupeCommandesPage() {
       icon: <Truck />,
       tone: "danger" as const,
       title: "Réception non validée",
-      text: `${alerts.lateOrders.map((o) => o.number).join(", ")} : commandé il y a plus de ${LATE_DAYS} jours. Livraison arrivée ? Cliquez « Réception reçue ». Sinon, relancez le fournisseur.`,
+      text: `${alerts.lateOrders.map((o) => o.number).join(", ")} : commandé il y a plus de ${alerts.lateDays} jours. Livraison arrivée ? Cliquez « Réception reçue ». Sinon, relancez le fournisseur.`,
       href: "#bons",
       cta: "Voir les bons",
     },
@@ -92,7 +102,7 @@ export default async function DecoupeCommandesPage() {
 
       <section>
         <SectionTitle title="Nouvelle commande" aside={<p className="text-[14px] text-subtle">Prochain bon : <b className="font-mono text-fg">{nextNumber}</b></p>} />
-        <OrderBuilder data={data} pending={pending} prices={prices} nextNumber={nextNumber} />
+        <OrderBuilder data={data} pending={pending} prices={prices} nextNumber={nextNumber} suppliers={supplierNames(data.sections, suppliers)} />
       </section>
 
       <section id="bons" className="scroll-mt-28">

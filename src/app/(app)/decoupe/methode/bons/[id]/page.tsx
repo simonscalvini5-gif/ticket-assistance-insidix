@@ -22,7 +22,7 @@ export default async function BonDeCommandePage({ params }: { params: Promise<{ 
   const [{ data: o }, list] = await Promise.all([
     supabase
       .from("cut_orders")
-      .select("id, number, kind, ref, status, arrival_date, supplier, contact_name, contact_email, payment_terms, delivery_address, vat, created_at, created_by_name")
+      .select("id, number, kind, ref, status, arrival_date, supplier_name, supplier, contact_name, contact_email, payment_terms, delivery_address, vat, notes, created_at, created_by_name")
       .eq("id", id)
       .maybeSingle(),
     loadOrders(supabase, 200),
@@ -68,7 +68,14 @@ export default async function BonDeCommandePage({ params }: { params: Promise<{ 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div className="rounded-xl border border-[#d9dee6] p-4">
               {label("Fournisseur")}
-              <p className="whitespace-pre-line text-[14px] leading-relaxed">{o.supplier || "— à renseigner dans Paramètres › Bons de commande —"}</p>
+              {o.supplier_name || o.supplier ? (
+                <>
+                  {o.supplier_name && <p className="text-[15px] font-semibold">{o.supplier_name}</p>}
+                  <p className="whitespace-pre-line text-[14px] leading-relaxed">{o.supplier}</p>
+                </>
+              ) : (
+                <p className="text-[14px] text-[#7a8291]">— à renseigner dans Paramètres › Fournisseurs —</p>
+              )}
             </div>
             <div className="rounded-xl border border-[#d9dee6] p-4">
               {label("Adresse de livraison")}
@@ -139,6 +146,8 @@ export default async function BonDeCommandePage({ params }: { params: Promise<{ 
               </table>
             )}
           </div>
+
+          {o.notes && <p className="mt-8 whitespace-pre-line rounded-xl bg-[#f2f4f7] px-4 py-3 text-[13px] leading-relaxed text-[#1f2a44]">{o.notes}</p>}
 
           <footer className="mt-10 border-t border-[#d9dee6] pt-4 text-center text-[11.5px] text-[#7a8291]">
             TDM by INSIDIX · Bon de commande {o.number} · émis le {frDate(o.created_at)}

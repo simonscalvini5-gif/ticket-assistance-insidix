@@ -2,17 +2,20 @@
 
 import { useState, useTransition, type CSSProperties } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
-import { deleteMachine, deleteSection, saveMachine, saveSection } from "@/app/(app)/decoupe/methode/actions";
+import { Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { deleteMachine, deleteSection, deleteSupplier, makeDefaultSupplier, saveMachine, saveSection, saveSupplier } from "@/app/(app)/decoupe/methode/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { Field, Input, Label, Select, Switch } from "@/components/ui/form";
+import { Field, Input, Label, Select, Switch, Textarea } from "@/components/ui/form";
 import { Modal } from "@/components/ui/modal";
-import { FAMILY_LABELS, formatEuro, formatMm, machinePhoto, shortName } from "@/lib/decoupe/labels";
+import { FAMILY_LABELS, formatEuro, formatMm, machineImage, machinePhoto, shortName } from "@/lib/decoupe/labels";
 import type { CutMachine, CutSection } from "@/lib/decoupe/load";
+import type { Supplier } from "@/lib/decoupe/methode";
 import { cn } from "@/lib/utils";
 import { SectionVisual } from "../visuals";
+import { PhotoField } from "./photo-field";
+import { NumberField } from "./settings-forms";
 
 type Family = "profile" | "goulotte";
 type SectionRow = CutSection & { supplierRef: string; unitPrice: number };
@@ -28,7 +31,11 @@ function Off() {
 /*  Sections                                                          */
 /* ------------------------------------------------------------------ */
 
-export function SectionsEditor({ sections, defaultMinKeep }: { sections: SectionRow[]; defaultMinKeep: number }) {
+type Defaults = { minKeep: number; barLength: number; alertThreshold: number };
+
+export function SectionsEditor({ sections, defaults, suppliers }: { sections: SectionRow[]; defaults: Defaults; suppliers: Supplier[] }) {
+  const defaultSupplier = suppliers.find((x) => x.active);
+  const supplierName = (id: string | null) => (id ? suppliers.find((x) => x.id === id)?.name : defaultSupplier?.name) ?? "";
   const [editing, setEditing] = useState<SectionRow | "new" | null>(null);
   const [round, setRound] = useState(0);
   const open = (s: SectionRow | "new") => {
@@ -46,7 +53,7 @@ export function SectionsEditor({ sections, defaultMinKeep }: { sections: Section
               style={{ "--i": i } as CSSProperties}
               className={cn("animate-rise grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:px-5", !s.active && "opacity-60")}
             >
-              <SectionVisual name={s.name} family={s.family} className="h-12 w-16" />
+              <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-12 w-16" />
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-head text-[17px]">{shortName(s.name)}</b>
@@ -59,12 +66,19 @@ export function SectionsEditor({ sections, defaultMinKeep }: { sections: Section
                     {s.minKeep == null && <span className="text-subtle"> (auto)</span>}
                   </span>
                   <span>
+                    barre <b className="font-mono text-fg">{formatMm(s.barLength)}</b>
+                  </span>
+                  <span>
+                    alerte ≤ <b className="font-mono text-fg">{s.alertThreshold}</b>
+                  </span>
+                  <span>
                     lot <b className="font-mono text-fg">{s.lotSize}</b>
                   </span>
                   <span>
                     {s.unitPrice > 0 ? <b className="font-mono text-fg">{formatEuro(s.unitPrice)}</b> : <span className="text-subtle">prix non renseigné</span>}
                     {s.supplierRef && <span className="font-mono text-subtle"> · {s.supplierRef}</span>}
                   </span>
+                  {suppliers.length > 1 && supplierName(s.supplierId) && <span className="text-subtle">{supplierName(s.supplierId)}</span>}
                 </p>
               </div>
               <Button variant="ghost" size="sm" icon={<Pencil className="size-4" />} onClick={() => open(s)}>
@@ -79,12 +93,12 @@ export function SectionsEditor({ sections, defaultMinKeep }: { sections: Section
           </Button>
         </div>
       </Card>
-      {editing && <SectionModal key={round} section={editing === "new" ? null : editing} defaultMinKeep={defaultMinKeep} onClose={() => setEditing(null)} />}
+      {editing && <SectionModal key={round} section={editing === "new" ? null : editing} defaults={defaults} suppliers={suppliers} onClose={() => setEditing(null)} />}
     </>
   );
 }
 
-function SectionModal({ section, defaultMinKeep, onClose }: { section: SectionRow | null; defaultMinKeep: number; onClose: () => void }) {
+function SectionModal({ section, defaults, suppliers, onClose }: { section: SectionRow | null; defaults: Defaults; suppliers: Supplier[]; onClose: () => void }) {
   const [name, setName] = useState(section?.name ?? "");
   const [family, setFamily] = useState<Family>(section?.family ?? "profile");
   const [minKeep, setMinKeep] = useState(section?.minKeep != null ? String(section.minKeep) : "");
@@ -92,8 +106,14 @@ function SectionModal({ section, defaultMinKeep, onClose }: { section: SectionRo
   const [ref, setRef] = useState(section?.supplierRef ?? "");
   const [price, setPrice] = useState(section?.unitPrice ? String(section.unitPrice).replace(".", ",") : "");
   const [active, setActive] = useState(section?.active ?? true);
+  const [barLength, setBarLength] = useState(section?.ownBarLength != null ? String(section.ownBarLength) : "");
+  const [alert, setAlert] = useState(section?.ownAlertThreshold != null ? String(section.ownAlertThreshold) : "");
+  const [supplierId, setSupplierId] = useState(section?.supplierId ?? "");
+  const [photo, setPhoto] = useState(section?.photoUrl ?? "");
   const [pending, start] = useTransition();
-  const auto = section?.autoMinKeep ?? defaultMinKeep;
+  const auto = section?.autoMinKeep ?? defaults.minKeep;
+  const defaultSupplier = suppliers.find((x) => x.active);
+  const opt = (v: string) => (v.trim() === "" ? null : num(v));
 
   function save() {
     start(async () => {
@@ -101,8 +121,12 @@ function SectionModal({ section, defaultMinKeep, onClose }: { section: SectionRo
         id: section?.id,
         name,
         family,
-        minKeep: minKeep.trim() === "" ? null : num(minKeep),
+        minKeep: opt(minKeep),
         lotSize: num(lot),
+        barLength: opt(barLength),
+        alertThreshold: opt(alert),
+        supplierId: supplierId || null,
+        photoUrl: photo,
         active,
         supplierRef: ref,
         unitPrice: price.trim() === "" ? 0 : num(price),
@@ -197,6 +221,44 @@ function SectionModal({ section, defaultMinKeep, onClose }: { section: SectionRo
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[14px] text-subtle">€</span>
           </div>
         </Field>
+        <NumberField
+          id="sec-bar"
+          label="Longueur d'une barre neuve"
+          unit="mm"
+          required={false}
+          value={barLength}
+          onChange={setBarLength}
+          placeholder={`général · ${defaults.barLength}`}
+          hint="Vide = réglage général."
+        />
+        <NumberField
+          id="sec-alert"
+          label="Alerte stock bas"
+          unit="barres"
+          required={false}
+          value={alert}
+          onChange={setAlert}
+          placeholder={`général · ${defaults.alertThreshold}`}
+          hint="Vide = réglage général."
+        />
+        <Field label="Fournisseur" htmlFor="sec-supplier" hint={suppliers.length ? "Les barres de cette section seront commandées chez lui." : "Ajoutez vos fournisseurs dans la rubrique « Fournisseurs »."}>
+          <Select id="sec-supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} disabled={!suppliers.length}>
+            <option value="">Par défaut{defaultSupplier ? ` (${defaultSupplier.name})` : ""}</option>
+            {suppliers.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+                {x.active ? "" : " (désactivé)"}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <PhotoField
+          folder="sections"
+          value={photo}
+          onChange={setPhoto}
+          hint="Facultatif : sinon photo ou dessin par défaut."
+          preview={<SectionVisual name={name || "40X40"} family={family} className="h-full w-full" />}
+        />
         <div className="sm:col-span-2">
           <Switch id="sec-active" checked={active} onChange={setActive} label="Section active" description="Désactivée : elle disparaît de l'atelier, des machines et des commandes." />
         </div>
@@ -231,14 +293,14 @@ export function MachinesEditor({ machines, sections }: { machines: CutMachine[];
             <Card key={m.id} style={{ "--i": i } as CSSProperties} className={cn("animate-rise flex flex-col p-5", !m.active && "opacity-60")}>
               <div className="flex items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={machinePhoto(m.image)} alt="" className="h-16 w-16 object-contain" />
+                <img src={machineImage(m)} alt="" className="h-16 w-16 object-contain" />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2">
                     <b className="font-head text-[20px]">{m.name}</b>
                     {!m.active && <Off />}
                   </p>
                   <p className="text-[13px] text-subtle">
-                    {m.pieces.reduce((s, p) => s + p.qty, 0)} pièces · {m.image === "cp3xl" ? "visuel CP3 XL" : "visuel CP3"}
+                    {m.pieces.reduce((s, p) => s + p.qty, 0)} pièces · {m.photoUrl ? "photo importée" : m.image === "cp3xl" ? "visuel CP3 XL" : "visuel CP3"}
                   </p>
                 </div>
               </div>
@@ -276,6 +338,7 @@ function MachineModal({ machine, sections, onClose }: { machine: CutMachine | nu
   const [name, setName] = useState(machine?.name ?? "");
   const [image, setImage] = useState<"cp3" | "cp3xl">(machine?.image ?? "cp3");
   const [active, setActive] = useState(machine?.active ?? true);
+  const [photo, setPhoto] = useState(machine?.photoUrl ?? "");
   const [pieces, setPieces] = useState<PieceDraft[]>(
     machine?.pieces.map((p, i) => ({ key: i, sectionId: p.sectionId, length: String(p.length), qty: String(p.qty) })) ?? [],
   );
@@ -297,6 +360,7 @@ function MachineModal({ machine, sections, onClose }: { machine: CutMachine | nu
         id: machine?.id,
         name,
         image,
+        photoUrl: photo,
         active,
         pieces: pieces.map((p) => ({ sectionId: p.sectionId, length: Math.round(num(p.length)), qty: Math.round(num(p.qty)) })),
       });
@@ -366,6 +430,19 @@ function MachineModal({ machine, sections, onClose }: { machine: CutMachine | nu
           </div>
         </div>
         <div className="sm:col-span-2">
+          <PhotoField
+            folder="machines"
+            label="Photo de la machine (facultatif)"
+            value={photo}
+            onChange={setPhoto}
+            hint="Remplace le visuel CP3 / CP3 XL, par exemple pour un nouveau modèle."
+            preview={
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={machinePhoto(image)} alt="" className="h-full w-full object-contain p-1" />
+            }
+          />
+        </div>
+        <div className="sm:col-span-2">
           <Switch id="m-active" checked={active} onChange={setActive} label="Machine active" description="Désactivée : elle n'est plus proposée dans l'atelier ni le planning." />
         </div>
       </div>
@@ -409,6 +486,157 @@ function MachineModal({ machine, sections, onClose }: { machine: CutMachine | nu
           Ajouter une pièce
         </Button>
       </div>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fournisseurs                                                      */
+/* ------------------------------------------------------------------ */
+
+export function SuppliersEditor({ suppliers, sectionCounts }: { suppliers: Supplier[]; sectionCounts: Record<string, number> }) {
+  const [editing, setEditing] = useState<Supplier | "new" | null>(null);
+  const [round, setRound] = useState(0);
+  const [pending, start] = useTransition();
+  const open = (x: Supplier | "new") => {
+    setRound((r) => r + 1);
+    setEditing(x);
+  };
+  const def = suppliers.find((x) => x.active);
+
+  return (
+    <>
+      <Card className="overflow-hidden">
+        {suppliers.length === 0 ? (
+          <p className="px-5 py-5 text-[14px] text-muted sm:px-6">Aucun fournisseur. Ajoutez-en un : son nom, son adresse et ses conditions de paiement seront repris sur les bons de commande.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {suppliers.map((x) => (
+              <li key={x.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6", !x.active && "opacity-60")}>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <b className="font-head text-[17px]">{x.name}</b>
+                    {x.id === def?.id && (
+                      <span className="rounded-full bg-accent/25 px-2 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-fg">par défaut</span>
+                    )}
+                    {!x.active && <Off />}
+                  </p>
+                  <p className="mt-0.5 truncate text-[13px] text-muted">
+                    {[x.address.replace(/\s*\n\s*/g, ", "), x.paymentTerms].filter(Boolean).join(" · ") || "Adresse à compléter"}
+                    {sectionCounts[x.id] ? <span className="text-subtle"> · {sectionCounts[x.id]} section{sectionCounts[x.id] > 1 ? "s" : ""}</span> : null}
+                  </p>
+                </div>
+                {x.id !== def?.id && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={<Star className="size-4" />}
+                    disabled={pending}
+                    onClick={() =>
+                      start(async () => {
+                        const res = await makeDefaultSupplier(x.id);
+                        if (res.ok) toast.success(res.message ?? "Fournisseur par défaut modifié.");
+                        else toast.error(res.error);
+                      })
+                    }
+                  >
+                    Par défaut
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" icon={<Pencil className="size-4" />} onClick={() => open(x)}>
+                  Modifier
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="border-t border-line bg-sunken/50 px-5 py-3 sm:px-6">
+          <Button variant="secondary" icon={<Plus className="size-4" />} onClick={() => open("new")}>
+            Nouveau fournisseur
+          </Button>
+        </div>
+      </Card>
+      {editing && <SupplierModal key={round} supplier={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+function SupplierModal({ supplier, onClose }: { supplier: Supplier | null; onClose: () => void }) {
+  const [v, setV] = useState({
+    name: supplier?.name ?? "",
+    address: supplier?.address ?? "",
+    contact: supplier?.contact ?? "",
+    paymentTerms: supplier?.paymentTerms ?? "30 jours fin de mois",
+  });
+  const [active, setActive] = useState(supplier?.active ?? true);
+  const [pending, start] = useTransition();
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
+
+  function save() {
+    start(async () => {
+      const res = await saveSupplier({ id: supplier?.id, ...v, active });
+      if (!res.ok) return void toast.error(res.error);
+      toast.success(res.message ?? "Fournisseur enregistré.");
+      onClose();
+    });
+  }
+
+  return (
+    <Modal
+      open
+      onClose={() => !pending && onClose()}
+      title={supplier ? `Fournisseur ${supplier.name}` : "Nouveau fournisseur"}
+      size="md"
+      footer={
+        <>
+          {supplier && (
+            <ConfirmButton
+              variant="ghost"
+              className="mr-auto text-danger"
+              icon={<Trash2 className="size-4" />}
+              title={`Supprimer le fournisseur ${supplier.name} ?`}
+              description="Ses sections passent au fournisseur par défaut. Les bons déjà créés restent inchangés."
+              confirmLabel="Supprimer"
+              onConfirm={async () => {
+                const res = (await deleteSupplier(supplier.id)) as Result;
+                if (res.ok) onClose();
+                return res;
+              }}
+            >
+              Supprimer
+            </ConfirmButton>
+          )}
+          <Button variant="secondary" onClick={onClose} disabled={pending}>
+            Annuler
+          </Button>
+          <Button loading={pending} onClick={save}>
+            Enregistrer
+          </Button>
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+        className="grid gap-5"
+      >
+        <Field label="Nom" htmlFor="sup-name" required>
+          <Input id="sup-name" value={v.name} onChange={set("name")} maxLength={80} required data-autofocus />
+        </Field>
+        <Field label="Adresse" htmlFor="sup-address" hint="Telle qu'elle apparaît sur le bon de commande.">
+          <Textarea id="sup-address" rows={3} value={v.address} onChange={set("address")} maxLength={400} placeholder={"Rue\nCode postal Ville"} />
+        </Field>
+        <Field label="Contact chez le fournisseur" htmlFor="sup-contact" hint="Nom, téléphone, e-mail : imprimé sous l'adresse.">
+          <Input id="sup-contact" value={v.contact} onChange={set("contact")} maxLength={200} />
+        </Field>
+        <Field label="Conditions de paiement" htmlFor="sup-terms">
+          <Input id="sup-terms" value={v.paymentTerms} onChange={set("paymentTerms")} maxLength={120} />
+        </Field>
+        <Switch id="sup-active" checked={active} onChange={setActive} label="Fournisseur actif" description="Désactivé : il n'est plus proposé par défaut." />
+        <button type="submit" hidden />
+      </form>
     </Modal>
   );
 }

@@ -10,10 +10,10 @@ import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/form";
 import { Modal } from "@/components/ui/modal";
 import { SectionTitle } from "@/components/ui/misc";
-import { FAMILY_LABELS, formatMm, machinePhoto, newBarLabel, shortName } from "@/lib/decoupe/labels";
+import { FAMILY_LABELS, formatMm, machineImage, newBarLabel, shortName } from "@/lib/decoupe/labels";
 import type { CutData, CutSection } from "@/lib/decoupe/load";
 import { findChute, machinePieces, optimise, remainderOf, summarise, type Piece, type StockChute } from "@/lib/decoupe/optimise";
-import { groupBars, missingBruts, type Plan } from "@/lib/decoupe/plan-utils";
+import { cutParamsOf, groupBars, missingBruts, type Plan } from "@/lib/decoupe/plan-utils";
 import { cn } from "@/lib/utils";
 import { CutGuide } from "./guide";
 import { BarDiagram, BarLegend, SectionVisual } from "./visuals";
@@ -24,7 +24,7 @@ type Stock = { chutes: StockChute[]; bruts: Record<string, number> };
 export function DecoupeAtelier({ data }: { data: CutData }) {
   const router = useRouter();
   const { sections, machines, settings } = data;
-  const params = { barLength: settings.barLength, kerf: settings.kerf };
+  const params = useMemo(() => cutParamsOf(settings, sections), [settings, sections]);
   const byId = useMemo(() => new Map(sections.map((s) => [s.id, s])), [sections]);
   const order = useMemo(() => sections.map((s) => s.id), [sections]);
 
@@ -127,7 +127,7 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
                   key={m.id}
                   index={i}
                   name={m.name}
-                  photo={machinePhoto(m.image)}
+                  photo={machineImage(m)}
                   pieceCount={m.pieces.reduce((n, p) => n + p.qty, 0)}
                   sectionsLabel={[...new Set(m.pieces.map((p) => byId.get(p.sectionId)?.name ?? ""))].join(" · ")}
                   busy={pending}
@@ -138,7 +138,7 @@ export function DecoupeAtelier({ data }: { data: CutData }) {
           )}
         </section>
 
-        <CustomCut sections={sections} barLength={settings.barLength} busy={pending} onCompute={showPlan} />
+        <CustomCut sections={sections} busy={pending} onCompute={showPlan} />
 
         <MiscutCard sections={sections} onDone={() => router.refresh()} />
       </div>
@@ -183,7 +183,7 @@ function SearchCard({
     const len = Math.round(Number(length));
     if (!section) return setError("Choisissez une section.");
     if (!(len > 0)) return setError("Saisissez la longueur en millimètres.");
-    if (len > settings.barLength) return setError(`${formatMm(len)} dépasse une barre neuve (${formatMm(settings.barLength)}).`);
+    if (len > section.barLength) return setError(`${formatMm(len)} dépasse une barre neuve (${formatMm(section.barLength)}).`);
     setError(null);
     start(async () => {
       const s = await reloadStock();
@@ -203,7 +203,7 @@ function SearchCard({
         toast.error(res.error);
         return;
       }
-      const total = r.kind === "chute" ? r.chute.length : settings.barLength;
+      const total = r.kind === "chute" ? r.chute.length : (section?.barLength ?? settings.barLength);
       setResult({
         kind: "done",
         sectionId: r.sectionId,
@@ -250,7 +250,7 @@ function SearchCard({
                               : "border-line bg-surface hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-glass)]",
                           )}
                         >
-                          <SectionVisual name={s.name} family={s.family} className="h-12 w-full" />
+                          <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-12 w-full" />
                           <span className={cn("font-head text-[15px] font-bold", on ? "text-brand" : "text-fg")}>{shortName(s.name)}</span>
                         </button>
                       );
@@ -267,7 +267,7 @@ function SearchCard({
                     type="number"
                     inputMode="numeric"
                     min={1}
-                    max={settings.barLength}
+                    max={section?.barLength ?? settings.barLength}
                     value={length}
                     onChange={(e) => {
                       setLength(e.target.value);
@@ -292,7 +292,7 @@ function SearchCard({
             {section && (
               <p className="text-[13px] text-subtle">
                 {shortName(section.name)} : {count} chute{count > 1 ? "s" : ""} en stock · {bruts[section.id] ?? 0} {section.family === "goulotte" ? "goulotte" : "barre"}
-                {(bruts[section.id] ?? 0) > 1 ? "s" : ""} brute{(bruts[section.id] ?? 0) > 1 ? "s" : ""} de {formatMm(settings.barLength)}
+                {(bruts[section.id] ?? 0) > 1 ? "s" : ""} brute{(bruts[section.id] ?? 0) > 1 ? "s" : ""} de {formatMm(section.barLength)}
               </p>
             )}
           </form>
@@ -360,7 +360,7 @@ function SearchAnswer({
       </div>
     );
   }
-  const total = result.kind === "chute" ? result.chute.length : settings.barLength;
+  const total = result.kind === "chute" ? result.chute.length : section.barLength;
   const rest = remainderOf([result.len], total, settings.kerf);
   const kept = rest > 0 && rest >= section.effectiveMinKeep;
   const noBrut = result.kind === "barre" && (bruts[section.id] ?? 0) <= 0;
@@ -377,7 +377,7 @@ function SearchAnswer({
         <>
           <Verdict tone="warning" icon={<X />} label={result.noChute ? "NON – aucune chute assez longue" : newBarLabel(section.family)} />
           <p className="mt-3 text-[15px] text-muted">
-            Prendre une <b className="text-fg">{newBarLabel(section.family).toLowerCase()}</b> de <b className="font-mono text-fg">{formatMm(settings.barLength)}</b> ({name}).
+            Prendre une <b className="text-fg">{newBarLabel(section.family).toLowerCase()}</b> de <b className="font-mono text-fg">{formatMm(section.barLength)}</b> ({name}).
           </p>
         </>
       )}
@@ -489,7 +489,7 @@ export function Stepper({ value, onChange, min = 0, max = 99, label }: { value: 
 
 type Line = { key: number; sectionId: string; length: string; qty: string };
 
-function CustomCut({ sections, barLength, busy, onCompute }: { sections: CutSection[]; barLength: number; busy: boolean; onCompute: (pieces: Piece[], ref: string) => void }) {
+function CustomCut({ sections, busy, onCompute }: { sections: CutSection[]; busy: boolean; onCompute: (pieces: Piece[], ref: string) => void }) {
   const first = sections.find((s) => s.family === "goulotte")?.id ?? sections[0]?.id ?? "";
   const [lines, setLines] = useState<Line[]>([{ key: 1, sectionId: first, length: "", qty: "1" }]);
   const [ref, setRef] = useState("");
@@ -504,6 +504,7 @@ function CustomCut({ sections, barLength, busy, onCompute }: { sections: CutSect
       const len = Math.round(Number(l.length));
       const qty = Math.round(Number(l.qty));
       if (!(len > 0) || !(qty > 0)) return setError("Vérifiez les longueurs et quantités (nombres positifs).");
+      const barLength = sections.find((s) => s.id === l.sectionId)?.barLength ?? 0;
       if (len > barLength) return setError(`${formatMm(len)} dépasse une barre neuve (${formatMm(barLength)}).`);
       if (qty > 500) return setError("Quantité trop grande (500 maximum par ligne).");
       for (let i = 0; i < qty; i++) pieces.push({ sectionId: l.sectionId, length: len });
@@ -753,7 +754,7 @@ function PlanView({
             return (
               <div key={g.sectionId}>
                 <div className="mb-3 flex items-center gap-3">
-                  <SectionVisual name={s.name} family={s.family} className="h-10 w-14" />
+                  <SectionVisual name={s.name} family={s.family} photoUrl={s.photoUrl} className="h-10 w-14" />
                   <h3 className="font-head text-[21px] font-bold text-fg">{shortName(s.name)}</h3>
                   <span className="text-[13.5px] text-subtle">
                     {g.items.length} barre{g.items.length > 1 ? "s" : ""}

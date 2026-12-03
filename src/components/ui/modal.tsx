@@ -24,6 +24,7 @@ export function Modal({
   size?: "sm" | "md" | "lg" | "xl";
 }) {
   const titleId = useId();
+  const hasBody = children !== undefined && children !== null && children !== false;
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function Modal({
               { sm: "sm:max-w-md", md: "sm:max-w-lg", lg: "sm:max-w-2xl", xl: "sm:max-w-4xl" }[size],
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
+            <div className={cn("flex items-start justify-between gap-4 px-6 py-4", hasBody && "border-b border-line")}>
               <div>
                 <h2 id={titleId} className="text-lg font-semibold tracking-tight text-fg">
                   {title}
@@ -90,7 +91,7 @@ export function Modal({
                 <X className="size-5" />
               </button>
             </div>
-            <div className="scroll-thin flex-1 overflow-y-auto px-6 py-5">{children}</div>
+            {hasBody && <div className="scroll-thin flex-1 overflow-y-auto px-6 py-5">{children}</div>}
             {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-sunken/60 px-6 py-3.5">{footer}</div>}
           </motion.div>
         </div>

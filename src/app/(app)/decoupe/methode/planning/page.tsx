@@ -4,6 +4,8 @@ import { SectionTitle } from "@/components/ui/misc";
 import { nowMs } from "@/lib/format";
 import { loadCutData } from "@/lib/decoupe/load";
 import { loadOrderSettings, loadOrders, loadPending, loadPlanning } from "@/lib/decoupe/methode";
+import { cutParamsOf } from "@/lib/decoupe/plan-utils";
+import { machineImage, machinePhoto } from "@/lib/decoupe/labels";
 import { computePlanning } from "@/lib/decoupe/planning";
 import { addWeeks, isoWeek, weekLabel, weekMondayLabel } from "@/lib/decoupe/weeks";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +32,7 @@ export default async function DecoupePlanningPage() {
     pending,
     lots: Object.fromEntries(data.sections.map((s) => [s.id, s.lotSize])),
     sectionOrder: data.sections.map((s) => s.id),
-    params: { barLength: data.settings.barLength, kerf: data.settings.kerf },
+    params: cutParamsOf(data.settings, data.sections),
     thisWeek,
   });
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -38,7 +40,7 @@ export default async function DecoupePlanningPage() {
   const view: PlanningView[] = results.map((r) => {
     const row = byId.get(r.id)!;
     const m = machines.get(row.machineId);
-    const order = row.orderId ? orders.find((o) => o.id === row.orderId) : undefined;
+    const linked = orders.filter((o) => o.planningId === row.id && o.status !== "cancelled");
     const orderFrom = addWeeks(row.week, -orderSettings.leadWeeks);
     return {
       ...r,
@@ -48,8 +50,8 @@ export default async function DecoupePlanningPage() {
       qty: row.qty,
       status: row.status,
       machineName: m?.name ?? "?",
-      machineImage: m?.image ?? "cp3",
-      order: order ? { id: order.id, number: order.number, status: order.status, late: order.late, receivedAt: order.receivedAt } : null,
+      machineImage: m ? machineImage(m) : machinePhoto("cp3"),
+      orders: linked.map((o) => ({ id: o.id, number: o.number, status: o.status, supplierName: o.supplierName })),
       orderFrom,
       orderFromLabel: weekLabel(orderFrom),
       due: r.future && orderFrom <= thisWeek,

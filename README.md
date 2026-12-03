@@ -35,6 +35,8 @@ pilote l'atelier avec un dashboard et règle tout le site depuis la rubrique **P
 | **Bureau Méthode** `/methode` | Tous les tickets : recherche, filtres (statut, criticité, catégorie, atelier, poste, machine, personne, dates, retard, archives), tri, assignation directe, export Excel |
 | **Dashboard** `/methode/dashboard` | KPI (ouverts, critiques, délai de prise en charge, délai de résolution, % de respect des délais, temps d'arrêt…), graphiques (évolution, catégories, criticité, postes/machines, top 5 récurrents, suggestions proposées vs réalisées…), filtres période/atelier/catégorie/criticité, exports **Excel** et **PDF** |
 | **Paramètres** `/methode/parametres` | Utilisateurs, rôles et droits, listes de l'atelier, criticité et délais, formulaire de ticket, e-mails et notifications, apparence, dashboard, données (export complet, archivage, journal des actions) |
+| **Découpe – atelier** `/decoupe` | Profilés Elcom et goulottes : choisir une machine (ou des longueurs libres), le site calcule le plan de coupe le plus économe en reprenant d'abord les chutes numérotées, puis retire du stock les barres et chutes utilisées et numérote les restes à garder. Erreur de coupe, plan imprimable, guide pas à pas |
+| **Découpe – Espace méthode** `/decoupe/methode` | Réservé au Bureau Méthode et aux administrateurs. **Commandes** (besoin calculé, un bon par fournisseur, réception = entrée en stock, alertes stock bas et retards), **Planning** des machines, **Stock** (barres, chutes, inventaire en lot), **Historique** (avec annulation), **Paramètres**, bons imprimables en PDF |
 
 Statuts : Nouveau → Pris en charge → En attente d'infos → En cours → Résolu → Clôturé (ou Rejeté avec motif).
 Numérotation automatique : `TDM-AAAA-0001` (préfixe réglable).
@@ -295,6 +297,18 @@ base ; le dernier administrateur ne peut pas être supprimé ; les paramètres s
   dans **Paramètres › Apparence** (avec le nom du site, le message d'accueil et la couleur principale).
 - **Listes, criticités, champs du formulaire, droits, e-mails, dashboard** : tout se règle dans
   **Paramètres**, sans toucher au code.
+- **Découpe** : tout se règle dans **Découpe › Espace méthode › Paramètres**, sans mise à jour du site :
+  - *Réglages de coupe* : longueur d'une barre neuve, trait de scie, chute mini à garder, seuil
+    d'alerte stock bas, prochain numéro de chute (valeurs par défaut) ;
+  - *Sections* : ajout de profilés ou de goulottes, et pour chacune sa longueur de barre, sa chute mini,
+    son alerte, son lot d'achat, sa référence et son prix, son fournisseur et sa photo ;
+  - *Machines* : liste des pièces à couper, photo ;
+  - *Fournisseurs* : adresse, contact, conditions de paiement, fournisseur par défaut ;
+  - *Bons de commande* : adresse de livraison, contact Insidix, TVA, délai de commande, relance des
+    livraisons en retard, préfixe et prochain numéro, mentions en bas du bon.
+
+  Le stock existant se saisit dans **Stock** : barres (« Ajouter ») et chutes déjà numérotées
+  (« Plusieurs chutes (inventaire) », une ligne `numéro longueur` par chute, copier-coller depuis Excel possible).
 - **Évolution du schéma** : ajoutez une migration dans `supabase/migrations/`, appliquez-la
   (`npx supabase db reset` en local, `npx supabase db push` en production), puis régénérez les types :
   `npm run db:types`.

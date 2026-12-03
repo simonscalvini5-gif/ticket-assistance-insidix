@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { toast } from "sonner";
 import { FileText, PackageCheck } from "lucide-react";
 import { cancelOrder, receiveOrder } from "@/app/(app)/decoupe/methode/actions";
 import { LinkButton } from "@/components/ui/button";
@@ -10,6 +11,17 @@ import { EmptyState } from "@/components/ui/misc";
 import { formatEuro } from "@/lib/decoupe/labels";
 import type { Order } from "@/lib/decoupe/methode";
 import { cn } from "@/lib/utils";
+
+/** Après création : un seul bon → sa page ; plusieurs (un par fournisseur) → la liste des bons. */
+export function openCreatedOrders(list: { id: string; number: string; supplier: string }[], push: (href: string) => void) {
+  if (list.length === 1) {
+    toast.success(`Bon de commande ${list[0].number} créé. Les barres entreront en stock à la réception.`);
+    push(`/decoupe/methode/bons/${list[0].id}`);
+  } else {
+    toast.success(`${list.length} bons créés, un par fournisseur : ${list.map((o) => `${o.number}${o.supplier ? ` (${o.supplier})` : ""}`).join(", ")}.`, { duration: 9000 });
+    push("/decoupe/methode#bons");
+  }
+}
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -58,6 +70,7 @@ export function OrdersList({ orders }: { orders: Order[] }) {
               <p className="flex flex-wrap items-center gap-2 text-[14.5px] text-fg">
                 <StatusPill order={o} />
                 <span className="truncate">{o.ref || (o.kind === "planned" ? "Commande planifiée" : "Commande immédiate")}</span>
+                {o.supplierName && <span className="rounded-full bg-sunken px-2.5 py-0.5 text-[12.5px] text-muted ring-1 ring-line">{o.supplierName}</span>}
               </p>
               <p className="mt-1 text-[13.5px] text-muted">
                 {o.lines.map((l) => `${l.sectionName} × ${l.qty}`).join(" · ")}

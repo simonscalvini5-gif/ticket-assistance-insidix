@@ -24,52 +24,97 @@ function useSave() {
 
 const num = (v: string) => (v.trim() === "" ? NaN : Number(v.replace(",", ".")));
 
-function Unit({ children }: { children: string }) {
+export function Unit({ children }: { children: string }) {
   return <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[14px] text-subtle">{children}</span>;
 }
 
-export function CutSettingsForm({ initial }: { initial: { barLength: number; kerf: number; minKeep: number; alertThreshold: number } }) {
+/** Champ numérique avec unité à droite. */
+export function NumberField({
+  id,
+  label,
+  hint,
+  unit,
+  value,
+  onChange,
+  placeholder,
+  required = true,
+  decimal,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  unit?: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  required?: boolean;
+  decimal?: boolean;
+}) {
+  return (
+    <Field label={label} htmlFor={id} hint={hint} required={required}>
+      <div className="relative">
+        <Input
+          id={id}
+          inputMode={decimal ? "decimal" : "numeric"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={unit ? "pr-20 font-mono" : "font-mono"}
+          required={required}
+        />
+        {unit && <Unit>{unit}</Unit>}
+      </div>
+    </Field>
+  );
+}
+
+export function CutSettingsForm({ initial }: { initial: { barLength: number; kerf: number; minKeep: number; alertThreshold: number; nextChuteNum: number } }) {
   const [v, setV] = useState({
     barLength: String(initial.barLength),
     kerf: String(initial.kerf).replace(".", ","),
     minKeep: String(initial.minKeep),
     alertThreshold: String(initial.alertThreshold),
+    nextChuteNum: String(initial.nextChuteNum),
   });
   const [pending, run] = useSave();
-  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value }));
-
-  const fields: { k: keyof typeof v; label: string; unit: string; hint: string; mode?: "decimal" }[] = [
-    { k: "barLength", label: "Longueur d'une barre neuve", unit: "mm", hint: "Longueur des barres brutes livrées." },
-    { k: "kerf", label: "Trait de scie", unit: "mm", hint: "Matière perdue à chaque coupe.", mode: "decimal" },
-    { k: "minKeep", label: "Chute mini à garder", unit: "mm", hint: "En dessous, le reste est jeté. Utilisé si la section n'a ni réglage propre ni pièce machine." },
-    { k: "alertThreshold", label: "Alerte stock bas", unit: "barres", hint: "Alerte quand il reste ce nombre de barres neuves ou moins." },
-  ];
+  const set = (k: keyof typeof v) => (val: string) => setV((s) => ({ ...s, [k]: val }));
 
   return (
     <Card>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => saveCutSettings({ barLength: num(v.barLength), kerf: num(v.kerf), minKeep: num(v.minKeep), alertThreshold: num(v.alertThreshold) }));
+          run(() =>
+            saveCutSettings({
+              barLength: num(v.barLength),
+              kerf: num(v.kerf),
+              minKeep: num(v.minKeep),
+              alertThreshold: num(v.alertThreshold),
+              nextChuteNum: num(v.nextChuteNum),
+            }),
+          );
         }}
         className="p-5 sm:p-6"
       >
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {fields.map((f) => (
-            <Field key={f.k} label={f.label} htmlFor={`cs-${f.k}`} hint={f.hint} required>
-              <div className="relative">
-                <Input
-                  id={`cs-${f.k}`}
-                  inputMode={f.mode ?? "numeric"}
-                  value={v[f.k]}
-                  onChange={set(f.k)}
-                  className="pr-16 font-mono"
-                  required
-                />
-                <Unit>{f.unit}</Unit>
-              </div>
-            </Field>
-          ))}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <NumberField id="cs-barLength" label="Longueur d'une barre neuve" unit="mm" hint="Par défaut ; une section peut avoir la sienne." value={v.barLength} onChange={set("barLength")} />
+          <NumberField id="cs-kerf" label="Trait de scie" unit="mm" hint="Matière perdue à chaque coupe." value={v.kerf} onChange={set("kerf")} decimal />
+          <NumberField
+            id="cs-minKeep"
+            label="Chute mini à garder"
+            unit="mm"
+            hint="En dessous, le reste est jeté. Utilisé si la section n'a ni réglage propre ni pièce machine."
+            value={v.minKeep}
+            onChange={set("minKeep")}
+          />
+          <NumberField id="cs-alert" label="Alerte stock bas" unit="barres" hint="Alerte quand il reste ce nombre de barres neuves ou moins (par défaut)." value={v.alertThreshold} onChange={set("alertThreshold")} />
+          <NumberField
+            id="cs-nextNum"
+            label="Prochain numéro de chute"
+            hint="Numéro écrit sur la prochaine chute gardée, pour continuer votre numérotation. Toujours au-dessus des numéros en stock."
+            value={v.nextChuteNum}
+            onChange={set("nextChuteNum")}
+          />
         </div>
         <div className="mt-6 flex justify-end">
           <Button type="submit" loading={pending} icon={<Save className="size-4" />}>
@@ -83,68 +128,64 @@ export function CutSettingsForm({ initial }: { initial: { barLength: number; ker
 
 export function OrderSettingsForm({ initial }: { initial: OrderSettings }) {
   const [v, setV] = useState({
-    supplier: initial.supplier,
     contactName: initial.contactName,
     contactEmail: initial.contactEmail,
-    paymentTerms: initial.paymentTerms,
     vat: String(initial.vat).replace(".", ","),
     deliveryAddress: initial.deliveryAddress,
     leadWeeks: String(initial.leadWeeks),
+    lateDays: String(initial.lateDays),
+    notes: initial.notes,
     orderPrefix: initial.orderPrefix,
+    nextOrderNum: String(initial.nextOrderNum),
   });
   const [pending, run] = useSave();
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((s) => ({ ...s, [k]: e.target.value }));
+  const setNum = (k: keyof typeof v) => (val: string) => setV((s) => ({ ...s, [k]: val }));
   const prefix = v.orderPrefix.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  const next = Math.max(1, Math.round(num(v.nextOrderNum)) || 1);
 
   return (
     <Card>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => saveOrderSettings({ ...v, orderPrefix: prefix, vat: num(v.vat), leadWeeks: num(v.leadWeeks) }));
+          run(() =>
+            saveOrderSettings({
+              ...v,
+              orderPrefix: prefix,
+              vat: num(v.vat),
+              leadWeeks: num(v.leadWeeks),
+              lateDays: num(v.lateDays),
+              nextOrderNum: num(v.nextOrderNum),
+            }),
+          );
         }}
         className="p-5 sm:p-6"
       >
         <div className="grid gap-5 lg:grid-cols-2">
-          <Field label="Fournisseur" htmlFor="os-supplier" hint="Nom et adresse, tels qu'ils apparaissent sur le bon.">
-            <Textarea id="os-supplier" rows={4} value={v.supplier} onChange={set("supplier")} maxLength={400} placeholder={"Nom du fournisseur\nAdresse\nCode postal Ville"} />
-          </Field>
           <Field label="Adresse de livraison" htmlFor="os-delivery">
             <Textarea id="os-delivery" rows={4} value={v.deliveryAddress} onChange={set("deliveryAddress")} maxLength={400} />
           </Field>
-          <Field label="Contact (nom)" htmlFor="os-contact" hint="Vide : le nom de la personne qui crée le bon.">
-            <Input id="os-contact" value={v.contactName} onChange={set("contactName")} maxLength={80} />
-          </Field>
-          <Field label="Contact (e-mail)" htmlFor="os-email">
-            <Input id="os-email" type="email" value={v.contactEmail} onChange={set("contactEmail")} maxLength={120} />
-          </Field>
-          <Field label="Conditions de paiement" htmlFor="os-terms">
-            <Input id="os-terms" value={v.paymentTerms} onChange={set("paymentTerms")} maxLength={120} placeholder="ex. 30 jours fin de mois" />
-          </Field>
-          <div className="grid grid-cols-3 gap-4">
-            <Field label="TVA" htmlFor="os-vat" required>
-              <div className="relative">
-                <Input id="os-vat" inputMode="decimal" value={v.vat} onChange={set("vat")} className="pr-10 font-mono" required />
-                <Unit>%</Unit>
-              </div>
+          <div className="grid content-start gap-5">
+            <Field label="Contact Insidix (nom)" htmlFor="os-contact" hint="Vide : le nom de la personne qui crée le bon.">
+              <Input id="os-contact" value={v.contactName} onChange={set("contactName")} maxLength={80} />
             </Field>
-            <Field label="Délai" htmlFor="os-lead" required>
-              <div className="relative">
-                <Input id="os-lead" inputMode="numeric" value={v.leadWeeks} onChange={set("leadWeeks")} className="pr-14 font-mono" required />
-                <Unit>sem.</Unit>
-              </div>
+            <Field label="Contact Insidix (e-mail)" htmlFor="os-email">
+              <Input id="os-email" type="email" value={v.contactEmail} onChange={set("contactEmail")} maxLength={120} />
             </Field>
-            <Field label="Préfixe n°" htmlFor="os-prefix">
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-2 lg:grid-cols-5">
+            <NumberField id="os-vat" label="TVA" unit="%" value={v.vat} onChange={setNum("vat")} decimal />
+            <NumberField id="os-lead" label="Délai de commande" unit="sem." hint="Bon à créer ce nombre de semaines avant la fabrication." value={v.leadWeeks} onChange={setNum("leadWeeks")} />
+            <NumberField id="os-late" label="Relance après" unit="jours" hint="Alerte si la livraison n'est pas reçue." value={v.lateDays} onChange={setNum("lateDays")} />
+            <Field label="Préfixe des n°" htmlFor="os-prefix" hint="0 à 4 lettres.">
               <Input id="os-prefix" value={v.orderPrefix} onChange={set("orderPrefix")} maxLength={4} className="font-mono uppercase" />
             </Field>
-            <p className="col-span-3 -mt-2 text-[13px] text-subtle">
-              Délai : nombre de semaines entre le bon et la fabrication (planning). Prochain numéro :{" "}
-              <b className="font-mono text-fg">
-                {prefix}
-                {String(initial.nextOrderNum).padStart(5, "0")}
-              </b>
-            </p>
+            <NumberField id="os-next" label="Prochain n° de bon" value={v.nextOrderNum} onChange={setNum("nextOrderNum")} hint={`Prochain bon : ${prefix}${String(next).padStart(5, "0")}`} />
           </div>
+          <Field label="Mentions en bas du bon" htmlFor="os-notes" hint="ex. « Merci de rappeler le numéro de commande sur le bon de livraison. »" className="lg:col-span-2">
+            <Textarea id="os-notes" rows={3} value={v.notes} onChange={set("notes")} maxLength={600} />
+          </Field>
         </div>
         <div className="mt-6 flex justify-end">
           <Button type="submit" loading={pending} icon={<Save className="size-4" />}>

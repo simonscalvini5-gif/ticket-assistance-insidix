@@ -105,7 +105,9 @@ describe("Découpe : droits et stock", () => {
       p_ref: "Test intégration",
     });
     expect(created.error).toBeNull();
-    const order = created.data as { id: string; number: string };
+    const list = created.data as { id: string; number: string; supplier: string }[];
+    expect(list).toHaveLength(1);
+    const order = list[0];
     expect(order.number).toMatch(/^[A-Z]{0,4}\d{5}$/);
     const lines = await methode.from("cut_order_lines").select("qty, section_name").eq("order_id", order.id);
     expect(lines.data).toEqual([{ qty: 2, section_name: "Goulotte 40x60" }]);
@@ -118,6 +120,89 @@ describe("Découpe : droits et stock", () => {
 
     // Remise en état
     expect((await methode.rpc("cut_adjust_bruts", { p_section: sectionId, p_delta: -2, p_reason: "Test" })).error).toBeNull();
+  });
+
+  it("un bon par fournisseur quand les sections ont des fournisseurs différents", async () => {
+    const sup = await admin.from("cut_suppliers").insert({ name: "Fournisseur Test Intégration", payment_terms: "45 jours", position: 10000 }).select("id").single();
+    expect(sup.error).toBeNull();
+    const other = (await admin.from("cut_sections").select("id, supplier_id").eq("name", "Goulotte 40x80").single()).data!;
+    await admin.from("cut_sections").update({ supplier_id: sup.data!.id }).eq("id", other.id);
+    try {
+      const created = await methode.rpc("cut_create_order", {
+        p_lines: [
+          { section_id: sectionId, qty: 1 },
+          { section_id: other.id, qty: 3 },
+        ],
+        p_kind: "immediate",
+      });
+      expect(created.error).toBeNull();
+      const list = created.data as { id: string; number: string; supplier: string }[];
+      expect(list).toHaveLength(2);
+      expect(new Set(list.map((o) => o.number)).size).toBe(2);
+      const mine = list.find((o) => o.supplier === "Fournisseur Test Intégration")!;
+      const bon = (await methode.from("cut_orders").select("supplier_name, payment_terms").eq("id", mine.id).single()).data!;
+      expect(bon).toEqual({ supplier_name: "Fournisseur Test Intégration", payment_terms: "45 jours" });
+      expect((await methode.from("cut_order_lines").select("qty, section_name").eq("order_id", mine.id)).data).toEqual([{ qty: 3, section_name: "Goulotte 40x80" }]);
+      // Annulation : rien n'entre en stock
+      for (const o of list) expect((await methode.rpc("cut_cancel_order", { p_order: o.id })).error).toBeNull();
+      expect((await methode.rpc("cut_receive_order", { p_order: list[0].id })).error).not.toBeNull();
+    } finally {
+      await admin.from("cut_sections").update({ supplier_id: other.supplier_id }).eq("id", other.id);
+      await admin.from("cut_orders").update({ supplier_id: null }).eq("supplier_id", sup.data!.id);
+      await admin.from("cut_suppliers").delete().eq("id", sup.data!.id);
+    }
+  });
+
+  it("ajout de chutes existantes : numéro repris ou attribué, doublon et longueur refusés", async () => {
+    const maxNum = (await admin.from("cut_settings").select("next_chute_num").single()).data!.next_chute_num;
+    const wanted = maxNum + 100;
+    expect((await operator.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 500 }] })).error).not.toBeNull();
+
+    const res = await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 1200, num: wanted }, { length: 640 }] });
+    expect(res.error).toBeNull();
+    const nums = res.data as number[];
+    expect(nums[0]).toBe(wanted);
+    expect(nums[1]).toBe(wanted + 1); // la numérotation continue après le numéro repris
+    try {
+      const dup = await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 300, num: wanted }] });
+      expect(dup.error?.message).toMatch(/déjà en stock/);
+      // Liste mélangée : le numéro automatique ne prend pas un numéro écrit plus bas dans la liste
+      const mixed = await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 700 }, { length: 800, num: wanted + 2 }] });
+      expect(mixed.error).toBeNull();
+      expect(mixed.data).toEqual([wanted + 3, wanted + 2]);
+      nums.push(...(mixed.data as number[]));
+      const twice = await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 300, num: wanted + 50 }, { length: 310, num: wanted + 50 }] });
+      expect(twice.error?.message).toMatch(/deux fois/);
+      const tooLong = await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 2001 }] });
+      expect(tooLong.error?.message).toMatch(/Longueur invalide/);
+      // Tout ou rien : la ligne valide n'est pas ajoutée si une autre est refusée
+      const before = (await admin.from("cut_chutes").select("id")).data!.length;
+      await methode.rpc("cut_add_chutes", { p_section: sectionId, p_items: [{ length: 400 }, { length: 0 }] });
+      expect((await admin.from("cut_chutes").select("id")).data!.length).toBe(before);
+    } finally {
+      await admin.from("cut_chutes").delete().in("num", nums);
+      await admin.from("cut_settings").update({ next_chute_num: maxNum }).eq("id", 1);
+    }
+  });
+
+  it("longueur de barre propre à une section : utilisée pour la découpe", async () => {
+    // Refusée tant que la section utilise la longueur générale (2000 mm)
+    const refused = await operator.rpc("cut_apply_plan", { p_bars: [{ section_id: sectionId, source: "barre", pieces: [2500] }], p_kind: "cut" });
+    expect(refused.error).not.toBeNull();
+
+    expect((await methode.from("cut_sections").update({ bar_length: 3000 }).eq("id", sectionId)).error).toBeNull();
+    try {
+      const before = await bruts(sectionId);
+      const { data, error } = await operator.rpc("cut_apply_plan", { p_bars: [{ section_id: sectionId, source: "barre", pieces: [2500] }], p_kind: "cut" });
+      expect(error).toBeNull();
+      const res = data as { operation_id: string; kept: (number | null)[] };
+      const kept = await admin.from("cut_chutes").select("length").eq("num", res.kept[0]!).single();
+      expect(kept.data!.length).toBe(3000 - 2500 - 5);
+      expect((await methode.rpc("cut_undo_last", { p_operation: res.operation_id })).error).toBeNull();
+      expect(await bruts(sectionId)).toBe(before);
+    } finally {
+      await methode.from("cut_sections").update({ bar_length: null }).eq("id", sectionId);
+    }
   });
 
   it("le stock de barres ne peut pas devenir négatif", async () => {
